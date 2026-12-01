@@ -122,9 +122,9 @@ const D = {
     km: '{n} km',
   },
   fr: {
-    docTitle: 'La France à vélo',
+    docTitle: 'À Vélo à Travers la France',
     loading: 'Chargement…',
-    titleH1: 'La France à vélo<br><span>Les 21 étapes</span>',
+    titleH1: 'À Vélo à Travers la France<br><span>Les 21 étapes</span>',
     sub: 'De Barcelone à Paris, roulez les 21 étapes de la course autour de la France 2026 <b>au 1/10e de la distance</b>.<br>Combien de coureurs du peloton allez-vous dépasser ?',
     cont: 'Continuer', choose: 'Choisir une étape', howto: 'Comment jouer', reset: 'Effacer les records', lang: 'Langue',
     credit: 'Parcours reconstitués d’après le tracé publié de la course cycliste autour de la France 2026 (départ, arrivée, distance et principales ascensions). Équipes et coureurs fictifs.<br>Jeu non officiel réalisé par des fans, sans lien avec une course réelle ni ses organisateurs.',
