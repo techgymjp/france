@@ -40,9 +40,12 @@ $('muteBtn').textContent = sfx.muted ? '🔇' : '🔊';
 
 // ---------- ゲームの状態 ----------
 const game = { state: 'title', stage: 0, course: null, race: null, countdown: 0, lastPassed: 0, saveT: 0, shake: 0, msgT: 0, placeShown: new Set() };
+let UNLOCK = false;
+// web-only:start
+// 確認用 (Web 版だけ。アプリ用のビルドでは取り除く): ?debug で開発者ツールから触れる、?unlock で全ステージを選べる (記録は変えない)
 if (location.search.includes('debug')) { window.game = game; window.world = world; window.renderer = renderer; window.THREE = THREE; }
-// 確認用: ?unlock をつけると全ステージを選べる (記録は変えない)
-const UNLOCK = /[?&](unlock|debug)\b/.test(location.search);
+UNLOCK = /[?&](unlock|debug)\b/.test(location.search);
+// web-only:end
 // 記録: 各ステージの星・順位・タイム・抜いた人数、累計の山岳・ポイント
 const progress = store.get('progress', { cleared: 0, stages: {} });
 
@@ -127,7 +130,7 @@ function openIntro(i) {
   drawProfile($('introProfile'), c, null, true);
   $('introClimbs').innerHTML = c.climbs.map((k) => `<span>${t('climbInfo', { cat: catName(k.cat), name: climbName(k.name), at: realKm(k.top).toFixed(1), len: realKm(k.len).toFixed(1), avg: k.avg.toFixed(1) })}</span>`).join('') + (c.sprint ? `<span>${t('sprintAt', { at: realKm(c.sprint).toFixed(0) })}</span>` : '');
   $('introDesc').textContent = descText(st);
-  $('goBtn').onclick = () => startStage(i, null);
+  $('goBtn').onclick = () => withInterstitial(() => startStage(i, null));
 }
 
 function startStage(i, saveData) {
@@ -152,6 +155,7 @@ function startStage(i, saveData) {
     sfx.playBgm(ty === 'mountain' ? 'montagne' : ty === 'itt' || ty === 'ttt' ? 'chrono' : 'campagne'); sfx.setBgmVolume(0.3);
     game.lastPassed = game.race.passedCount();
     game.saveT = 0;
+    game.redoUsed = 0; game.redoAt = 0; snaps.length = 0; game.snapT = 0;
     if (game.introLm) setTimeout(() => { if (game.state === 'countdown' && game.introLm) flash(lmName(game.introLm.kind) || '', 2.6, 'place'); }, 2700);
     flash(saveData ? t('resumeFlash', { no: STAGES[i].no }) : t('startFlash', { no: STAGES[i].no, from: fromName(STAGES[i]), to: toName(STAGES[i]) }), 2.6, 'place');
     sfx.resume();
@@ -177,43 +181,148 @@ function togglePause() {
   }
 }
 function toggleMute() { sfx.setMute(!sfx.muted); store.set('mute', sfx.muted); $('muteBtn').textContent = sfx.muted ? '🔇' : '🔊'; }
-document.addEventListener('visibilitychange', () => { if (document.hidden && (game.state === 'play' || game.state === 'countdown')) togglePause(); });
+// 裏に回ったら一時停止して音を止める (広告の表示中は広告側が音を止めている)
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    if (game.state === 'play' || game.state === 'countdown') togglePause();
+    else if (game.state === 'redo') closeRedo();
+    window.AdsAudio.suspend();
+  } else if (!Ads.showing && !sfx.paused) window.AdsAudio.resume();
+});
 addEventListener('pagehide', saveNow);
 
 $('pauseBtn').onclick = (e) => { e.stopPropagation(); togglePause(); };
 $('pauseBtn').addEventListener('pointerdown', (e) => e.stopPropagation());
 $('muteBtn').onclick = () => toggleMute();
-$('resumeBtn').onclick = () => togglePause();
-$('restartBtn').onclick = () => { store.del('save'); startStage(game.stage, null); };
-$('quitBtn').onclick = () => { saveNow(); toTitle(); };
-$('contBtn').onclick = () => { const sv = store.get('save', null); if (sv) startStage(sv.stage, sv.race); };
+$('resumeBtn').onclick = () => withInterstitial(() => { if (game.state === 'pause') togglePause(); });
+$('restartBtn').onclick = () => withInterstitial(() => { store.del('save'); startStage(game.stage, null); });
+$('quitBtn').onclick = () => withInterstitial(() => { saveNow(); toTitle(); });
+$('contBtn').onclick = () => withInterstitial(() => { const sv = store.get('save', null); if (sv) startStage(sv.stage, sv.race); });
 $('newBtn').onclick = () => openSelect();
 $('selBack').onclick = () => toTitle();
 $('introBack').onclick = () => openSelect();
 $('howtoBtn').onclick = () => show('howto');
-$('howtoBack').onclick = () => { show('title'); $('hud').classList.add('hidden'); };
+$('howtoBack').onclick = () => withInterstitial(() => { show('title'); $('hud').classList.add('hidden'); });
 $('resetBtn').onclick = () => { if (confirm(t('confirmReset'))) { store.del('progress'); store.del('save'); progress.cleared = 0; progress.stages = {}; toTitle(); } };
-$('nextBtn').onclick = () => { const n = Math.min(20, game.stage + 1); openIntro(n); };
-$('retryBtn').onclick = () => startStage(game.stage, null);
+$('nextBtn').onclick = () => withInterstitial(() => { const n = Math.min(20, game.stage + 1); openIntro(n); });
+$('retryBtn').onclick = () => withInterstitial(() => startStage(game.stage, null));
 // 結果のシェア: スマホは共有シート、パソコンはクリップボードへコピー。𝕏 ボタンは投稿画面を開く
 const SHARE_URL = 'https://techgym.jp/column/claude-code-game-france/';
 function shareText() {
   const st = STAGES[game.stage], r = game.result || {};
-  return t('shareText', { game: t('docTitle'), no: st.no, route: `${fromName(st)} → ${toName(st)}`, rank: rankStr(r.rank || 0), passed: r.passes || 0, total: game.race ? game.race.total : 0, time: fmtTime(r.time), stars: '★'.repeat(r.stars || 0) + '☆'.repeat(3 - (r.stars || 0)) }) + (game.stage === 20 ? t('shareFinal') : '');
+  const rd = r.redo ? t('shareRedo', { n: r.redo }) : '';
+  return t('shareText', { game: t('docTitle'), no: st.no, route: `${fromName(st)} → ${toName(st)}`, rank: rankStr(r.rank || 0), passed: r.passes || 0, total: game.race ? game.race.total : 0, time: fmtTime(r.time), stars: '★'.repeat(r.stars || 0) + '☆'.repeat(3 - (r.stars || 0)) }) + rd + (game.stage === 20 ? t('shareFinal') : '');
 }
 $('shareBtn').onclick = async () => {
   const text = shareText();
   try {
+    const sh = plugin('Share');
+    if (sh) { await sh.share({ title: t('docTitle'), text, url: SHARE_URL, dialogTitle: t('share') }); return; }
     if (navigator.share) { await navigator.share({ title: t('docTitle'), text, url: SHARE_URL }); return; }
-  } catch (e) { if (e && e.name === 'AbortError') return; }
+  } catch (e) { if (e && (e.name === 'AbortError' || /cancel/i.test(e.message || ''))) return; }
   try { await navigator.clipboard.writeText(`${text}\n${SHARE_URL}`); $('shareMsg').textContent = t('copied'); }
   catch (e) { $('shareMsg').textContent = `${text} ${SHARE_URL}`; }
 };
 $('xBtn').onclick = () => { window.open(`https://x.com/intent/post?text=${encodeURIComponent(shareText())}&url=${encodeURIComponent(SHARE_URL)}`, '_blank', 'noopener'); };
-$('resTitleBtn').onclick = () => toTitle();
+$('resTitleBtn').onclick = () => withInterstitial(() => toTitle());
 for (const b of document.querySelectorAll('.panel button')) b.addEventListener('click', () => sfx.resume());
 // 最初に画面を触ったときに音を出せるようにする (ブラウザの決まり)
 addEventListener('pointerdown', () => sfx.resume());
+
+// ---------- アプリ (Android) ----------
+// Capacitor で動いているか。Web 版では Capacitor がないので何もしない
+const NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+function plugin(name) { return NATIVE && window.Capacitor.Plugins ? window.Capacitor.Plugins[name] : null; }
+const Ads = window.Ads || { available: false, canReward: false, showing: false, privacyOptionsRequired: false, initDone: Promise.resolve(), showInterstitial: async () => {}, showRewarded: async () => 'unavailable', setBanner() {}, showPrivacyOptions: async () => {} };
+// 広告を出している間は音を止める (ポーズ中は止めたまま)
+window.AdsAudio = { suspend() { try { if (sfx.ctx) sfx.ctx.suspend(); } catch (e) { /* なし */ } }, resume() { try { if (sfx.ctx && !sfx.paused) sfx.ctx.resume(); } catch (e) { /* なし */ } } };
+// 全画面広告: 「プレイを始める」「タイトルへ戻る」「ポーズからの再開」「もう一度 / 次のステージ」のたびに出してから進む
+let adBusy = false;
+async function withInterstitial(next) {
+  if (adBusy) return;
+  if (Ads.available) { adBusy = true; await Ads.showInterstitial(3000); adBusy = false; }
+  next();
+}
+// Android の戻るボタン: プレイ中はポーズ (ポーズ中なら再開)、各画面では一つ前へ、タイトル・結果画面ではアプリを閉じる
+if (plugin('App')) {
+  plugin('App').addListener('backButton', () => {
+    const open = (id) => !$(id).classList.contains('hidden');
+    if (!$('loading').classList.contains('hidden') || adBusy) return;
+    if (game.state === 'redo') closeRedo();
+    else if (game.state === 'play' || game.state === 'countdown') togglePause();
+    else if (game.state === 'pause') $('resumeBtn').onclick();
+    else if (open('howto')) $('howtoBack').onclick();
+    else if (open('intro')) openSelect();
+    else if (open('select')) toTitle();
+    else if (open('title') || open('result')) plugin('App').exitApp();
+  });
+}
+// バナー: タイトル・遊び方・ポーズ・結果画面だけ (プレイ中は操作ボタンと重なるので出さない)
+let bannerOn = null;
+function updateBanner() {
+  const want = ['title', 'howto', 'pause', 'result'].some((id) => !$(id).classList.contains('hidden')) && $('loading').classList.contains('hidden');
+  if (want === bannerOn) return;
+  bannerOn = want;
+  Ads.setBanner(want);
+  // バナー (画面の下、高さ 50) が出ているときは、パネルを上に寄せてボタンが隠れないように
+  document.body.classList.toggle('banner', want && Ads.available);
+}
+// タイトル画面の下: バージョン (アプリ版)・プライバシーポリシー・広告の設定 (EU など)
+if (window.APP_VERSION && window.APP_VERSION !== 'dev') $('buildInfo').textContent = 'v' + window.APP_VERSION;
+Ads.initDone.then(() => { if (Ads.privacyOptionsRequired) $('adPrivacy').hidden = false; });
+$('adPrivacyLink').onclick = (e) => { e.preventDefault(); Ads.showPrivacyOptions(); };
+
+// ---------- リワード広告のチート: 落車したら、広告を見て落車の少し前から走り直す (アプリのみ・1 ステージ 5 回まで) ----------
+// 落車した様子を見届けられるよう少し待ってから案内を出す。案内の間はレースを止めておく
+const REDO_DELAY = 1.0, REDO_WAIT = 6, REDO_MAX = 5;
+const snaps = [];
+const redo = { active: false, busy: false, t: 0 };
+function offerRedo() {
+  if (game.state !== 'play' || !Ads.canReward) return;
+  game.state = 'redo';
+  sfx.pauseAll();
+  Object.assign(redo, { active: true, busy: false, t: REDO_WAIT });
+  $('redoWatch').disabled = false;
+  $('redoWatch').textContent = t('redoWatch');
+  $('redoNote').textContent = t('redoNote', { n: REDO_MAX - (game.redoUsed || 0) });
+  $('redoNext').textContent = t('redoNext', { s: REDO_WAIT });
+  $('redo').classList.remove('hidden');
+}
+function closeRedo() {
+  redo.active = false;
+  $('redo').classList.add('hidden');
+  if (game.state === 'redo') { game.state = 'play'; sfx.resumeAll(); }
+}
+function updateRedo(dt) {
+  if (!redo.active || redo.busy) return;
+  redo.t -= dt;
+  $('redoNext').textContent = t('redoNext', { s: Math.max(0, Math.ceil(redo.t)) });
+  if (redo.t <= 0) closeRedo();
+}
+$('redoNext').onclick = () => closeRedo();
+$('redoWatch').onclick = async () => {
+  if (!redo.active || redo.busy) return;
+  redo.busy = true;
+  $('redoWatch').disabled = true;
+  $('redoWatch').textContent = t('redoLoading');
+  const result = await Ads.showRewarded();
+  if (result === 'unavailable') { $('redoNote').textContent = t('redoFail'); setTimeout(closeRedo, 1500); return; }
+  if (result !== 'rewarded') { closeRedo(); return; }
+  // 約 3 秒前の状態に戻す (タイム・順位も落車の前に戻る)
+  const sn = snaps.length > 3 ? snaps[snaps.length - 3] : snaps[0];
+  redo.active = false;
+  $('redo').classList.add('hidden');
+  if (sn) {
+    game.race.load(sn);
+    Object.assign(game.race.P, { crashT: 0, lat: 0, dashLock: false, v: Math.min(sn.P.v, V_CRUISE), ghostT: 3 });
+    game.race.events.length = 0;
+    game.lastPassed = game.race.passedCount();
+  }
+  snaps.length = 0;
+  game.redoUsed = (game.redoUsed || 0) + 1;
+  sfx.resumeAll();
+  game.state = 'countdown'; game.countdown = 2.2;
+};
 
 // ---------- メッセージ ----------
 let flashTimer = null;
@@ -248,6 +357,7 @@ function handleEvents() {
     else if (e.type === 'graze') { popup(t('graze'), 'bad'); sfx.graze(); game.shake = 0.25; vibrate(30); }
     else if (e.type === 'crash') {
       flash(t('crash', { by: t('by_' + e.data) }), 2.2, 'warn'); sfx.crash(); game.shake = 0.8; fx('red'); vibrate([80, 40, 120]);
+      if (Ads.canReward && (game.redoUsed || 0) < REDO_MAX) game.redoAt = REDO_DELAY;
     } else if (e.type === 'respawn') { popup(t('respawn')); }
     else if (e.type === 'kom') { const d = e.data; flash(t('komFlash', { cat: catName(d.cat), name: climbName(d.name), rank: rankStr(d.rank), pts: d.pts ? t('ptsPlus', { pts: d.pts }) : '' }), 2.8, 'kom'); sfx.bell(); }
     else if (e.type === 'sprint') { flash(t('sprintFlash', { rank: rankStr(e.data.rank), pts: e.data.pts ? t('sprintPts', { pts: e.data.pts }) : t('noPts') }), 2.2, 'place'); sfx.bell(); }
@@ -274,7 +384,7 @@ function finishStage() {
   progress.cleared = Math.max(progress.cleared, Math.min(20, game.stage + 1));
   if (game.stage === 20) progress.allDone = true;
   store.set('progress', progress);
-  game.result = { rank, time, passes, stars, fpts };
+  game.result = { rank, time, passes, stars, fpts, redo: game.redoUsed || 0 };
   flash(rank === 1 ? t('stageWin') : t('finishRank', { rank: rankStr(rank) }), 3, 'place');
   sfx.fanfare(); fx('');
 }
@@ -289,7 +399,7 @@ function showResult() {
   $('resStats').innerHTML = [
     t('resTime', { t: fmtTime(r.time) }),
     t('resPassed', { p: r.passes, total }),
-    t('resCrashes', { n: race.crashes || 0 }),
+    t('resCrashes', { n: race.crashes || 0 }) + (r.redo ? `　${t('resRedo', { n: r.redo })}` : ''),
     race.komLog.length ? t('resKom', { list: race.komLog.map((k) => t('komItem', { name: climbName(k.name), rank: rankStr(k.rank), pts: k.pts ? ` +${k.pts}` : '' })).join(t('sep')) }) : '',
     t('resPts', { pts: race.pts, s: race.sprintRank ? t('sprintRank', { rank: rankStr(race.sprintRank) }) : t('none'), f: r.fpts }),
   ].filter(Boolean).join('<br>');
@@ -359,7 +469,7 @@ function updateHud() {
   $('hNext').textContent = next;
   const passed = race.passedCount();
   $('hPassed').textContent = `${passed}`;
-  $('hRank').textContent = rankStr(race.total - passed + 1);
+  $('hRank').innerHTML = `${rankStr(race.total - passed + 1)}<small>/${race.total}</small>`;
   const g = c.grade(P.d) * 100;
   const ge = $('hGrade');
   ge.textContent = t(g >= 0 ? 'gradeUp' : 'gradeDown', { g: Math.abs(g).toFixed(1) });
@@ -404,7 +514,9 @@ function loop(now) {
   const dt = Math.min(0.05, (now - last) / 1000);
   last = now;
   // ゲームの時計: ポーズ中は進めない (観客・旗・木・ペダルが止まる)
-  const paused = game.state === 'pause';
+  const paused = game.state === 'pause' || game.state === 'redo';
+  updateRedo(dt);
+  updateBanner();
   if (!paused) game.clock = (game.clock || 0) + dt;
   const time = game.clock || 0;
   if (!game.race) { renderer.render(world.scene, camera); return; }
@@ -436,6 +548,9 @@ function loop(now) {
     if (cl && cl !== game.lastClimb && P.d - cl.start < 40) { game.lastClimb = cl; flash(t('climbFlash', { cat: catName(cl.cat), name: climbName(cl.name), len: realKm(cl.len).toFixed(1), avg: cl.avg.toFixed(1) }), 3, 'kom'); }
     if (!game.flammeShown && c.L - P.d < 1000 * SCALE && c.L > 300) { game.flammeShown = true; flash(t('lastKm'), 1.8, 'warn'); }
     if (P.cobble) { game.cobT = (game.cobT || 0) - dt; if (game.cobT <= 0) { game.cobT = Math.max(0.07, 0.6 / (P.v + 1)); game.shake = Math.max(game.shake, 0.07); sfx.cobble(); } }
+    // やり直し用に 1 秒ごとの状態を覚えておく (アプリでリワード広告が使えるときだけ)
+    if (Ads.canReward && game.state === 'play' && P.crashT <= 0) { game.snapT -= dt; if (game.snapT <= 0) { game.snapT = 1; snaps.push(structuredClone(race.save())); if (snaps.length > 6) snaps.shift(); } }
+    if (game.redoAt > 0 && game.state === 'play') { game.redoAt -= dt; if (game.redoAt <= 0) offerRedo(); }
     // 自動セーブ
     game.saveT -= dt;
     if (game.saveT <= 0 && game.state === 'play') { game.saveT = 3; saveNow(); }
@@ -508,10 +623,12 @@ function loop(now) {
   camLook.lerp(tl, Math.min(1, dt * 8));
   camera.position.copy(camPos);
   if (game.shake > 0) { game.shake = Math.max(0, game.shake - dt); camera.position.x += (Math.random() - 0.5) * game.shake * 0.6; camera.position.y += (Math.random() - 0.5) * game.shake * 0.6; }
+  // web-only:start
   if (window.dbgCam) { // 確認用: 横や前から見る
     const o = window.dbgCam, q = c.world(P.d + o[0], P.u + o[1], {});
     camera.position.set(q.x, q.y + o[2], q.z); camLook.set(...(() => { const w = c.world(P.d + (o[3] || 0), P.u, {}); return [w.x, w.y + 0.9, w.z]; })());
   }
+  // web-only:end
   camera.lookAt(camLook);
   camera.fov = (66 + sp * 8) * (1 - (game.showW || 0)) + SHOW_FOV * (game.showW || 0); camera.updateProjectionMatrix();
   // 音

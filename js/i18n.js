@@ -36,6 +36,8 @@ const D = {
     <li>ゴールすると<b>クリア</b>、次のステージに進めます。走っている途中は<b>自動でセーブ</b>。ポーズしてタイトルに戻っても「つづきから」で同じ地点から再開できます</li>
   </ul>`,
     pause: 'ポーズ', pauseNote: 'いまの地点まで自動でセーブしました', resume: 'つづける', restart: 'ステージを最初から',
+    privacy: 'プライバシーポリシー', privacyUrl: 'https://techgym.jp/privacy-policy/', adSettings: '広告の設定',
+    redoWatch: '▶ 広告を見て、落車の前から走り直す', redoNote: '落車をなかったことにして、少し前から走り直せます（このステージであと {n} 回）', redoNext: 'このまま再スタート（{s}）', redoLoading: '広告を読み込んでいます…', redoFail: '広告を読み込めませんでした', resRedo: 'やり直し {n} 回', shareRedo: '（やり直し {n} 回）',
     next: '次のステージへ', retry: 'もう一度', share: 'シェアする', copied: '結果をコピーしました',
     shareText: '{game} 第{no}ステージ {route}\n{rank} ({passed}/{total}人抜き) タイム {time} {stars}',
     shareFinal: '\n🏆 全21ステージ完走！',
@@ -94,6 +96,8 @@ const D = {
     <li>Reach the finish to <b>clear</b> the stage and unlock the next. Your ride is <b>saved automatically</b>; pause and go back to the title any time, then pick "Continue" to resume from the same spot</li>
   </ul>`,
     pause: 'Paused', pauseNote: 'Your progress has been saved', resume: 'Resume', restart: 'Restart stage',
+    privacy: 'Privacy policy', privacyUrl: 'https://techgym.jp/privacy-policy-en/', adSettings: 'Ad settings',
+    redoWatch: '▶ Watch an ad to undo the crash', redoNote: 'Ride again from just before the crash ({n} left on this stage)', redoNext: 'Restart from here ({s})', redoLoading: 'Loading ad…', redoFail: 'The ad could not be loaded', resRedo: 'Retries {n}', shareRedo: ' (retries: {n})',
     next: 'Next stage', retry: 'Retry', share: 'Share', copied: 'Result copied to clipboard',
     shareText: '{game} Stage {no} {route}\nFinished {rank} (passed {passed}/{total}) · Time {time} {stars}',
     shareFinal: '\n🏆 All 21 stages completed!',
@@ -152,6 +156,8 @@ const D = {
     <li>Franchissez la ligne pour <b>valider</b> l’étape et débloquer la suivante. La course est <b>sauvegardée automatiquement</b> : mettez en pause, revenez à l’accueil, puis « Continuer » pour repartir du même endroit</li>
   </ul>`,
     pause: 'Pause', pauseNote: 'Progression sauvegardée', resume: 'Reprendre', restart: 'Recommencer l’étape',
+    privacy: 'Politique de confidentialité', privacyUrl: 'https://techgym.jp/privacy-policy-en/', adSettings: 'Paramètres des annonces',
+    redoWatch: '▶ Regarder une pub pour annuler la chute', redoNote: 'Repartez juste avant la chute (encore {n} sur cette étape)', redoNext: 'Repartir d’ici ({s})', redoLoading: 'Chargement de la pub…', redoFail: 'Impossible de charger la pub', resRedo: 'Reprises {n}', shareRedo: ' (reprises : {n})',
     next: 'Étape suivante', retry: 'Rejouer', share: 'Partager', copied: 'Résultat copié',
     shareText: '{game} Étape {no} {route}\nArrivée {rank} ({passed}/{total} dépassés) · Temps {time} {stars}',
     shareFinal: '\n🏆 Les 21 étapes terminées !',

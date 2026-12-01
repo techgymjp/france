@@ -10,6 +10,34 @@
 - Web 版: https://techgymjp.github.io/france/
 - 手元で動かす: このフォルダで `python3 -m http.server 8000` → http://localhost:8000/ （ES Modules を使うので `file://` では動きません）
 
+## Android アプリ
+
+Capacitor で Web 版のファイルをアプリに同梱しています（オフラインで遊べます）。パッケージ名は `jp.techgym.france`、横画面固定。
+
+- 動作確認用 APK（テスト広告）: https://github.com/techgymjp/france/releases/tag/android-latest
+- APK を直接: https://github.com/techgymjp/france/releases/latest/download/france-ride.apk
+
+<img src="docs/apk-qr.png" width="200" alt="Android 版のリリース画面の QR コード">
+
+- ビルドは GitHub Actions（`.github/workflows/android.yml`）。`main` に push すると、上のリリース画面の APK が差し替わります
+- GitHub Secrets（`ANDROID_KEYSTORE_BASE64`・`ANDROID_KEYSTORE_PASSWORD`・`ANDROID_KEY_ALIAS`・`ANDROID_KEY_PASSWORD`）を登録すると、Google Play 用の署名付き AAB（本番広告）も Artifacts に出ます
+- 広告（`js/ads.js`）
+  - バナー: タイトル・遊び方・ポーズ・結果画面だけ（プレイ中は出さない）
+  - 全画面広告: ステージを始めるとき・つづきから・タイトルに戻るとき・ポーズからの再開・もう一度 / 次のステージのたび
+  - リワード広告: 落車したときに見ると、落車の約3秒前から走り直せる（1 ステージ 5 回まで。結果とシェア文に「やり直し」の回数）
+- 本番の広告ユニット ID は `js/ads.js` の `production`、AdMob のアプリ ID は `android/app/src/main/res/values/strings.xml` の `admob_app_id`（今はどちらも Google のテスト用）
+- Android の戻るボタン: プレイ中はポーズ（ポーズ中なら再開）、各画面では一つ前へ、タイトル・結果画面ではアプリを閉じる
+- アプリは `npm run build:app` で作ります。Web 版だけの部分（`?debug`・`?unlock` などの確認用のパラメータ）は `// web-only:start` 〜 `// web-only:end` の目印で囲み、アプリ用のビルドでは取り除きます
+- アイコンの元絵は `assets/icon.svg`
+
+手元でビルドするとき（Android Studio が必要）:
+
+```sh
+npm ci
+npm run android:sync
+npm run android:open
+```
+
 ## 操作（皇居一周と同じ）
 
 | | パソコン | スマホ |

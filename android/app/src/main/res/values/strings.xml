@@ -1,0 +1,10 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <!-- ホーム画面に出る短い名前 (ストアのアプリ名は「フランス自転車大冒険」) -->
+    <string name="app_name">自転車大冒険</string>
+    <string name="title_activity_main">フランス自転車大冒険</string>
+    <string name="package_name">jp.techgym.france</string>
+    <string name="custom_url_scheme">jp.techgym.france</string>
+    <!-- AdMob のアプリ ID。いまは Google 公式のサンプル ID。AdMob で「フランス自転車大冒険」(Android) を登録したら差し替える -->
+    <string name="admob_app_id">ca-app-pub-3940256099942544~3347511713</string>
+</resources>

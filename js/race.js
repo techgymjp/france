@@ -372,12 +372,18 @@ export class Race {
   // 接触事故: その地点からやり直し (空いている所から、少しのあいだ当たらない)
   respawn() {
     const P = this.P, half = this.half;
-    let best = 0, bestScore = -1;
+    // 中央分離帯の途中で止まったら、分離帯を過ぎた所から再スタートする (分離帯の上や係の人の中から始めない)
+    for (const o of this.obst) if (o.kind === 'island' && P.d > o.d - 3 && P.d < o.d + o.len + 3) P.d = o.d + o.len + 3;
+    let best = 0, bestScore = -Infinity;
     for (let k = 0; k <= 12; k++) {
       const u = -half + 0.6 + (k / 12) * (half * 2 - 1.2);
       let score = 99;
       for (const r of this.near(P.d, 6, 30)) score = Math.min(score, Math.abs(r.u - u) + Math.max(0, r.d - P.d - 4) / 8);
-      for (const o of this.obst) if (Math.abs(o.d - P.d) < 14 && o.kind !== 'fan') score = Math.min(score, Math.abs(o.u - u));
+      for (const o of this.obst) {
+        if (o.kind === 'fan' || P.d < o.d - 14 || P.d > o.d + (o.len || 1) + 6) continue;
+        const du = Math.abs(o.u - u) - (o.w || 0.4);
+        score = Math.min(score, du < 0.6 ? -1 : du);
+      }
       if (score > bestScore) { bestScore = score; best = u; }
     }
     P.u = best; P.v = 0; P.lat = 0; P.ghostT = 2.5; P.stamina = Math.max(P.stamina, 50);

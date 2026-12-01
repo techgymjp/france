@@ -813,13 +813,15 @@ export class World {
     for (; k < this.pool.length; k++) this.pool[k].g.visible = false;
     // 障害物
     for (const [o, mesh] of this.obMeshes) {
-      if (o.kind === 'island') continue;
+      // カメラのすぐ前をふさがないように、カメラが分離帯の係の人・標識の所にいる間は分離帯を隠す
+      if (o.kind === 'island') { const cd = Pl.d - 5; mesh.visible = !(cd > o.d - 2.5 && cd < o.d + 3); continue; }
       const dd = o.d - Pl.d;
       mesh.visible = dd > -40 && dd < 300;
       if (!mesh.visible) continue;
       const p = c.world(o.d, o.u, _w);
       mesh.position.set(p.x, p.y, p.z);
       mesh.rotation.y = p.hd + (o.kind === 'fan' ? (o.side > 0 ? Math.PI / 2 : -Math.PI / 2) : 0);
+      if (mesh.position.distanceToSquared(cam.position) < 2.2 * 2.2) { mesh.visible = false; continue; } // カメラに近すぎる物は出さない
       if (o.kind === 'fan' && mesh.userData.arms) mesh.userData.arms.rotation.z = Math.sin(time * 7 + o.d) * 0.35;
     }
     for (const s2 of race.feedStaff) if (s2.mesh) s2.mesh.visible = !s2.got || Pl.d - s2.d > 3;

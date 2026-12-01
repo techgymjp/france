@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0d1520">
 <title>フランス自転車大冒険</title>
-<meta name="description" content="バルセロナからパリまで、フランス一周の自転車レース全21ステージを1/10の距離で走るブラウザ3Dゲーム。前を走る大集団を何人抜けるか！">
+<meta name="description" content="パリ郊外からアルプス、ピレネー、そしてパリへ。フランスを巡る全21ステージを1/10の距離で走るブラウザ3D自転車ゲーム。前を走る大集団を何人抜けるか！">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -41,13 +41,14 @@
 <div id="title" class="panel hidden">
   <div class="tdf">21 STAGES · PARIS → PARIS</div>
   <h1 data-i18n-html="titleH1">フランス自転車大冒険<br><span>全21ステージ</span></h1>
-  <p class="sub" data-i18n-html="sub">バルセロナからパリまで、2026年の全21ステージを<b>1/10の距離</b>で走破しよう。<br>前を走る大集団を、何人抜けるか！</p>
+  <p class="sub" data-i18n-html="sub">パリ郊外からパリまで、フランスを巡る全21ステージを<b>1/10の距離</b>で走破しよう。<br>前を走る大集団を、何人抜けるか！</p>
   <button id="contBtn" class="big hidden" data-i18n="cont">つづきから</button>
   <div id="contInfo" class="note"></div>
   <button id="newBtn" class="big" data-i18n="choose">ステージを選ぶ</button>
   <div id="tour"></div>
   <div class="row"><button id="howtoBtn" data-i18n="howto">遊び方</button><button id="resetBtn" class="small" data-i18n="reset">記録を消す</button></div>
   <div class="row"><span data-i18n="lang">言語 / Language</span><div id="langSel" class="seg"><button data-v="ja">日本語</button><button data-v="en">English</button><button data-v="fr">Français</button></div></div>
+  <p id="legal" class="credit"><span id="buildInfo"></span> <a id="privacyLink" href="https://techgym.jp/privacy-policy/" target="_blank" rel="noopener" data-i18n="privacy">プライバシーポリシー</a><span id="adPrivacy" hidden> | <a href="#" id="adPrivacyLink" data-i18n="adSettings">広告の設定</a></span></p>
   <p class="credit" data-i18n-html="credit"></p>
 </div>
 
@@ -62,8 +63,10 @@
   <canvas id="introProfile" width="1040" height="260"></canvas>
   <div id="introClimbs"></div>
   <p id="introDesc"></p>
-  <button id="goBtn" class="big" data-i18n="start">スタート</button>
-  <button id="introBack" data-i18n="back">もどる</button>
+  <div class="introBtns">
+    <button id="goBtn" class="big" data-i18n="start">スタート</button>
+    <button id="introBack" data-i18n="back">もどる</button>
+  </div>
 </div>
 
 <div id="howto" class="panel hidden">
@@ -92,6 +95,15 @@
   <button id="resTitleBtn" data-i18n="toTitle">タイトルへ</button>
 </div>
 
+<div id="redo" class="panel small hidden">
+  <button id="redoWatch" class="big"></button>
+  <div id="redoNote" class="note"></div>
+  <button id="redoNext"></button>
+</div>
+
+<script src="ads-config.js"></script>
+<script src="build-info.js"></script>
+<script src="js/ads.js"></script>
 <script type="module" src="js/main.js"></script>
 </body>
 </html>
