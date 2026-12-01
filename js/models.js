@@ -1,5 +1,9 @@
 // 3D モデル (選手・名所・バナー)。単純な形を組み合わせて、色は頂点カラーで 1 つのメッシュにまとめる
 import * as THREE from '../vendor/three.module.min.js';
+import { LM_PARIS } from './lm/paris.js';
+import { LM_WEST } from './lm/west.js';
+import { LM_SOUTH } from './lm/south.js';
+import { LM_EAST } from './lm/east.js';
 
 const tmpM = new THREE.Matrix4();
 const tmpQ = new THREE.Quaternion();
@@ -590,7 +594,11 @@ export const LANDMARKS = {
 };
 
 export function makeLandmark(kind) {
+  // 地域ごとのファイルの名所 (細かく作り直したもの) を優先
+  const ex = LM_PARIS[kind] || LM_WEST[kind] || LM_SOUTH[kind] || LM_EAST[kind];
+  if (ex) return ex();
   if (kind === 'versailles') return makeVersailles();
+  if (kind === 'rouen') return makeRouen();
   const f = LANDMARKS[kind];
   if (!f) return null;
   const b = new Builder();
@@ -603,12 +611,12 @@ export function makeLandmark(kind) {
 // 赤レンガの壁にクリーム色の石の付け柱と窓枠、アーチの窓と金の枠、胸像の飾り、
 // 青いスレートのマンサード屋根と金の飾り・丸い屋根窓、屋根の欄干と彫像、
 // 中央の棟の金の時計・金のバルコニー・赤大理石の柱、白黒の大理石の中庭、金の門
-function vTex(w, h, draw, rx = 1, ry = 1) {
+export function vTex(w, h, draw, rx = 1, ry = 1) {
   const t = canvasTex(w, h, draw, true);
   t.repeat.set(rx, ry);
   return t;
 }
-function drawBrickBay(g, W, H, opts = {}) {
+export function drawBrickBay(g, W, H, opts = {}) {
   // レンガ
   g.fillStyle = '#b0503a'; g.fillRect(0, 0, W, H);
   for (let y = 0; y < H; y += 8) for (let x = (y / 8) % 2 ? -10 : 0; x < W; x += 20) { const v = Math.random() * 30 - 15; g.fillStyle = `rgb(${176 + v},${82 + v * 0.6},${58 + v * 0.5})`; g.fillRect(x + 1, y + 1, 18, 6); }
@@ -741,5 +749,84 @@ export function makeVersailles() {
     grp.add(b.mesh());
   }
   // 大きさ: 道から見て正面が +z
+  return grp;
+}
+
+// ---------- ルーアン大聖堂 ----------
+// 左: サン・ロマン塔 (スレートのとがった屋根)、右: バターの塔 (八角形の王冠)、まん中: 小尖塔が林立するゴシックの正面とバラ窓、
+// 奥: 交差部の塔 (緑青の小塔) の上に、透かし模様の鋳鉄の尖塔 (151m)
+export function gothicTex(rx, ry, opts = {}) {
+  return vTex(128, 256, (g, W, H) => {
+    g.fillStyle = '#d6cdb9'; g.fillRect(0, 0, W, H);
+    for (let k = 0; k < 400; k++) { const v = 190 + Math.random() * 50; g.fillStyle = `rgba(${v},${v - 4},${v - 14},0.5)`; g.fillRect(Math.random() * W, Math.random() * H, 3 + Math.random() * 8, 2 + Math.random() * 6); }
+    // 控え壁の縦の線
+    g.fillStyle = 'rgba(0,0,0,0.18)'; g.fillRect(0, 0, 6, H); g.fillRect(W - 6, 0, 6, H);
+    g.fillStyle = 'rgba(255,255,255,0.25)'; g.fillRect(6, 0, 3, H);
+    // とがったアーチの窓 (ランセット) と石の飾り格子
+    const lw = W * 0.42, x0 = (W - lw) / 2, y0 = H * 0.22, lh = H * (opts.tall ? 0.7 : 0.5);
+    g.fillStyle = '#b9ae98'; g.beginPath(); g.moveTo(x0 - 6, y0 + lh); g.lineTo(x0 - 6, y0); g.quadraticCurveTo(W / 2, y0 - lw * 0.9, x0 + lw + 6, y0); g.lineTo(x0 + lw + 6, y0 + lh); g.fill();
+    g.fillStyle = opts.open ? '#1c1f24' : '#3a4250'; g.beginPath(); g.moveTo(x0, y0 + lh); g.lineTo(x0, y0); g.quadraticCurveTo(W / 2, y0 - lw * 0.8, x0 + lw, y0); g.lineTo(x0 + lw, y0 + lh); g.fill();
+    g.strokeStyle = '#c9bfa9'; g.lineWidth = 3; g.beginPath(); g.moveTo(W / 2, y0 - lw * 0.35); g.lineTo(W / 2, y0 + lh); g.stroke();
+    g.beginPath(); g.arc(W / 2, y0 - lw * 0.05, lw * 0.18, 0, 7); g.stroke();
+    // 小さな尖頭の飾り (上)
+    g.fillStyle = '#c9bfa9'; g.beginPath(); g.moveTo(W / 2 - 14, y0 - lw * 0.45); g.lineTo(W / 2, y0 - lw * 0.95); g.lineTo(W / 2 + 14, y0 - lw * 0.45); g.fill();
+    // 階の帯と雨だれの汚れ
+    g.fillStyle = 'rgba(0,0,0,0.15)'; g.fillRect(0, H - 8, W, 3);
+    for (let k = 0; k < 8; k++) { const x = Math.random() * W; const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, 'rgba(40,40,40,0)'); gr.addColorStop(1, 'rgba(40,40,40,0.18)'); g.fillStyle = gr; g.fillRect(x, 0, 4 + Math.random() * 8, H); }
+  }, rx, ry);
+}
+export function latticeTex() {
+  const t = canvasTex(64, 128, (g, W, H) => {
+    g.clearRect(0, 0, W, H);
+    g.strokeStyle = '#26292d'; g.lineWidth = 5;
+    g.strokeRect(2, 2, W - 4, H - 4);
+    for (let y = 0; y < H; y += 32) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y + 32); g.moveTo(W, y); g.lineTo(0, y + 32); g.stroke(); }
+    g.lineWidth = 3; for (let y = 16; y < H; y += 32) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
+  }, true);
+  t.repeat.set(2, 14);
+  return t;
+}
+export function makeRouen() {
+  const grp = new THREE.Group();
+  const lam = (map, color = '#ffffff', extra = {}) => new THREE.MeshLambertMaterial({ map, color, ...extra });
+  const stone = (rx, ry, o) => lam(gothicTex(rx, ry, o));
+  const box = (w, h, d, x, y, z, mat, top = '#8a8676') => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), [mat, mat, lam(null, top), lam(null, top), mat, mat]); m.position.set(x, y + h / 2, z); grp.add(m); return m; };
+  const b = new Builder();
+  const S = '#d3cab6', SL = '#4c5462', CU = '#5f9a84', IRON = '#2a2d31';
+  // 身廊 (奥へ長い) と屋根
+  box(32, 30, 120, 0, 0, -72, stone(8, 2));
+  b.add(new THREE.CylinderGeometry(0.01, 23, 22, 4, 1), SL, 0, 41, -72, 0, Math.PI / 4, 0, 1, 1, 3.7);
+  // 翼廊 (十字の横)
+  box(70, 28, 24, 0, 0, -60, stone(6, 2));
+  b.add(new THREE.CylinderGeometry(0.01, 17, 18, 4, 1), SL, 0, 37, -60, 0, Math.PI / 4, 0, 2.9, 1, 1);
+  // 正面 (西のファサード): 小尖塔の並ぶ壁、3 つの入口、バラ窓
+  box(44, 40, 6, 0, 0, 0, stone(6, 3, { tall: true }));
+  for (let k = -3; k <= 3; k++) { b.cone(2.2, 14 + (k % 2 ? 0 : 6), S, k * 6.4, 40 + 7 + (k % 2 ? 0 : 3), 3.2, 4); b.box(1.4, 12, 1.4, S, k * 6.4, 34, 3.6); }
+  b.cone(9, 16, S, 0, 49, 3.2, 3);                                                  // 中央の破風
+  b.add(new THREE.CylinderGeometry(6, 6, 0.6, 24), '#5a4e70', 0, 26, 3.4, Math.PI / 2, 0, 0); // バラ窓
+  b.add(new THREE.CylinderGeometry(6.6, 6.6, 0.4, 24), S, 0, 26, 3.2, Math.PI / 2, 0, 0);
+  for (const [x, w] of [[0, 9], [-13, 6], [13, 6]]) { b.box(w + 3, 15, 1.2, '#c4b9a2', x, 7.5, 3.6); b.box(w, 12, 1.4, '#2f2a26', x, 6, 3.8); b.cone(w * 0.62, 8, '#c4b9a2', x, 18, 3.6, 3); }
+  // 左: サン・ロマン塔 (四角い塔 + スレートのとがった屋根)
+  box(14, 62, 14, -30, 0, -1, stone(3, 5, { tall: true, open: true }));
+  b.add(new THREE.CylinderGeometry(0.4, 9.6, 26, 4, 1), SL, -30, 75, -1, 0, Math.PI / 4, 0);
+  for (const [dx, dz] of [[-6, -6], [6, -6], [-6, 6], [6, 6]]) b.cone(1.2, 8, S, -30 + dx, 66, -1 + dz, 4);
+  b.box(0.3, 4, 0.3, '#333', -30, 90, -1);
+  // 右: バターの塔 (四角い塔 + 八角形の王冠)
+  box(16, 56, 16, 30, 0, -1, stone(3, 5, { tall: true }));
+  const oct = new THREE.Mesh(new THREE.CylinderGeometry(7.2, 7.6, 18, 8, 1, true), lam(gothicTex(8, 1, { tall: true, open: true }), '#ffffff', { side: THREE.DoubleSide }));
+  oct.position.set(30, 65, -1); grp.add(oct);
+  for (let k = 0; k < 8; k++) { const a = (k / 8) * Math.PI * 2; b.cone(1.0, 7, S, 30 + Math.cos(a) * 7.4, 77.5, -1 + Math.sin(a) * 7.4, 4); }
+  for (const [dx, dz] of [[-8, -8], [8, -8], [-8, 8], [8, 8]]) { b.box(1.6, 10, 1.6, S, 30 + dx, 61, -1 + dz); b.cone(1.4, 8, S, 30 + dx, 70, -1 + dz, 4); }
+  // 交差部の塔 (縦長の窓) + 緑青の小塔 + 鋳鉄の尖塔
+  box(18, 34, 18, 0, 36, -60, stone(3, 2, { tall: true, open: true }));
+  for (const [dx, dz] of [[-9, -9], [9, -9], [-9, 9], [9, 9]]) { b.cyl(1.6, 1.8, 16, CU, dx, 78, -60 + dz, 8); b.cone(1.9, 12, CU, dx, 92, -60 + dz, 8); }
+  b.cyl(7, 8.5, 14, CU, 0, 77, -60, 8);                                             // 緑青の土台
+  const spire = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 6.2, 68, 8, 1, true), new THREE.MeshLambertMaterial({ map: latticeTex(), color: IRON, alphaTest: 0.4, side: THREE.DoubleSide }));
+  spire.position.set(0, 84 + 34, -60); grp.add(spire);
+  b.cyl(0.2, 2.6, 66, IRON, 0, 117, -60, 8);                                        // 尖塔の芯
+  b.box(0.25, 5, 0.25, '#3a3d41', 0, 154, -60); b.box(2, 0.25, 0.25, '#3a3d41', 0, 155, -60); // 十字架
+  // 側面のフライング・バットレス
+  for (let k = 0; k < 7; k++) for (const sx of [-1, 1]) { b.box(2, 18, 2, S, sx * 22, 9, -20 - k * 14); b.box(1.2, 1.2, 9, S, sx * 19, 22, -20 - k * 14, 0, sx * Math.PI / 2, sx * 0.5); b.cone(1, 5, S, sx * 22, 20.5, -20 - k * 14, 4); }
+  grp.add(b.mesh());
   return grp;
 }

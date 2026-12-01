@@ -260,6 +260,7 @@ export const climbName = (n) => {
 // ---- 名所 ----
 const LM = {
   ja: {
+    stgermain: 'サン＝ジェルマン＝アン＝レー城', caen: 'カーンの男子修道院 (サン・テティエンヌ教会)', orleans: 'オルレアンのサント・クロワ大聖堂', blois: 'ブロワ城', amboise: 'アンボワーズ城', tours: 'トゥールのサン・ガシアン大聖堂', cognac: 'コニャック城', winechateau: 'ワインのシャトー', castillet: 'ペルピニャンのカスティエ', narbonne: 'ナルボンヌのサン・ジュスト大聖堂', lyon: 'リヨンのサン・ジャン大聖堂', annecy: 'アヌシーのパレ・ド・リル', closvougeot: 'クロ・ヴージョ城', dijon: 'ディジョンのブルゴーニュ公宮殿', reims: 'ランス大聖堂', metz: 'メス大聖堂', soissons: 'ソワソン大聖堂', compiegne: 'コンピエーニュ城',
     versailles: 'ヴェルサイユ宮殿', rouen: 'ルーアン大聖堂', etretat: 'エトルタの断崖', pontnormandie: 'ノルマンディー橋', chambord: 'シャンボール城', chenonceau: 'シュノンソー城',
     ramparts: 'サン＝マロの城壁', lighthouse: '灯台', menhir: 'メンヒル（巨石）', larochelle: 'ラ・ロシェルの旧港の塔', sernin: 'サン・セルナン大聖堂', capitole: 'キャピトル（トゥールーズ市庁舎）',
     bikes: 'オービスク峠の巨大な自転車', romanesque: 'ロマネスク様式の教会', flamingos: 'フラミンゴの群れ', pontdugard: 'ポン・デュ・ガール', lesbaux: 'レ・ボーの城塞跡', papes: '教皇庁宮殿', pontavignon: 'アヴィニョンの橋',
@@ -270,6 +271,7 @@ const LM = {
     eiffel: 'エッフェル塔', arc: '凱旋門', sacrecoeur: 'サクレ・クール寺院', louvre: 'ルーヴル美術館', cows: 'ノルマンディーの牛',
   },
   en: {
+    stgermain: 'Château de Saint-Germain-en-Laye', caen: "Abbaye aux Hommes, Caen", orleans: 'Orléans Cathedral', blois: 'Château de Blois', amboise: "Château d'Amboise", tours: 'Tours Cathedral', cognac: 'Château de Cognac', winechateau: 'Wine château', castillet: 'Le Castillet, Perpignan', narbonne: 'Narbonne Cathedral', lyon: 'Lyon Cathedral', annecy: "Palais de l'Isle, Annecy", closvougeot: 'Château du Clos de Vougeot', dijon: 'Palace of the Dukes of Burgundy', reims: 'Reims Cathedral', metz: 'Metz Cathedral', soissons: 'Soissons Cathedral', compiegne: 'Château de Compiègne',
     versailles: 'Palace of Versailles', rouen: 'Rouen Cathedral', etretat: 'Cliffs of Étretat', pontnormandie: 'Pont de Normandie', chambord: 'Château de Chambord', chenonceau: 'Château de Chenonceau',
     ramparts: 'Ramparts of Saint-Malo', lighthouse: 'Lighthouse', menhir: 'Standing stone', larochelle: 'Towers of La Rochelle', sernin: 'Basilica of Saint-Sernin', capitole: 'Capitole de Toulouse',
     bikes: 'Giant bikes of the Aubisque', romanesque: 'Romanesque church', flamingos: 'Flamingos', pontdugard: 'Pont du Gard', lesbaux: 'Castle ruins of Les Baux', papes: "Palais des Papes", pontavignon: "Pont d'Avignon",
@@ -280,6 +282,7 @@ const LM = {
     eiffel: 'Eiffel Tower', arc: 'Arc de Triomphe', sacrecoeur: 'Sacré-Cœur Basilica', louvre: 'The Louvre', cows: 'Normandy cows',
   },
   fr: {
+    stgermain: 'Château de Saint-Germain-en-Laye', caen: 'Abbaye aux Hommes', orleans: 'Cathédrale d’Orléans', blois: 'Château de Blois', amboise: 'Château d’Amboise', tours: 'Cathédrale de Tours', cognac: 'Château de Cognac', winechateau: 'Château viticole', castillet: 'Le Castillet', narbonne: 'Cathédrale de Narbonne', lyon: 'Cathédrale Saint-Jean de Lyon', annecy: 'Palais de l’Isle', closvougeot: 'Château du Clos de Vougeot', dijon: 'Palais des ducs de Bourgogne', reims: 'Cathédrale de Reims', metz: 'Cathédrale de Metz', soissons: 'Cathédrale de Soissons', compiegne: 'Château de Compiègne',
     versailles: 'Château de Versailles', rouen: 'Cathédrale de Rouen', etretat: 'Falaises d’Étretat', pontnormandie: 'Pont de Normandie', chambord: 'Château de Chambord', chenonceau: 'Château de Chenonceau',
     ramparts: 'Remparts de Saint-Malo', lighthouse: 'Phare', menhir: 'Menhir', larochelle: 'Tours de La Rochelle', sernin: 'Basilique Saint-Sernin', capitole: 'Capitole de Toulouse',
     bikes: 'Vélos géants de l’Aubisque', romanesque: 'Église romane', flamingos: 'Flamants roses', pontdugard: 'Pont du Gard', lesbaux: 'Château des Baux', papes: 'Palais des Papes', pontavignon: 'Pont d’Avignon',

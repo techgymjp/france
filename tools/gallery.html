@@ -1,0 +1,30 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>名所の確認</title>
+<style>html,body{margin:0;background:#9cc4e8;overflow:hidden}#l{position:fixed;left:8px;top:6px;font:bold 18px sans-serif;color:#111;background:rgba(255,255,255,.8);padding:2px 8px;border-radius:6px}</style></head>
+<body><div id="l"></div>
+<script type="module">
+// 確認用: ?k=名所の種類 で 1 つだけ描く (?v=0..3 で向き)。開発用のページでゲームでは使わない
+import * as THREE from '../vendor/three.module.min.js';
+import { makeLandmark } from '../js/models.js';
+const q = new URLSearchParams(location.search), k = q.get('k'), v = +(q.get('v') || 0);
+document.getElementById('l').textContent = k;
+const r = new THREE.WebGLRenderer({ antialias: true }); r.setSize(innerWidth, innerHeight); r.setPixelRatio(1);
+r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.12;
+document.body.appendChild(r.domElement);
+const s = new THREE.Scene(); s.background = new THREE.Color('#9cc4e8');
+s.add(new THREE.HemisphereLight(0xdfefff, 0x5a6a3a, 1.15));
+const sun = new THREE.DirectionalLight(0xfff3dd, 1.9); sun.position.set(300, 600, 400); s.add(sun);
+const m = makeLandmark(k);
+const g = new THREE.Mesh(new THREE.PlaneGeometry(20000, 20000), new THREE.MeshLambertMaterial({ color: '#8aa85a' })); g.rotation.x = -Math.PI / 2; s.add(g);
+if (m) {
+  s.add(m); m.updateMatrixWorld(true);
+  const box = new THREE.Box3().setFromObject(m), c = box.getCenter(new THREE.Vector3()), sz = box.getSize(new THREE.Vector3());
+  const R = Math.max(sz.x, sz.y * 1.4, sz.z) * 0.95;
+  const a = [0.55, -0.6, 0.0, Math.PI][v] ?? 0.55;
+  const cam = new THREE.PerspectiveCamera(45, innerWidth / innerHeight, 0.5, 50000);
+  cam.position.set(c.x + Math.sin(a) * R * 1.25, Math.max(4, c.y + R * 0.35), c.z + Math.cos(a) * R * 1.25);
+  cam.lookAt(c.x, c.y, c.z);
+  r.render(s, cam);
+}
+window.done = true;
+</script></body></html>
