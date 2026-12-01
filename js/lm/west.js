@@ -192,17 +192,17 @@ export const LM_WEST = {
     const chalkT = rockTex('#ece9de', 1 / 28, 1 / 28, 'rgba(70,70,70,0.28)');
     const chalk = lam(chalkT), grassM = lam(null, '#6f9a4a');
     // 本土の断崖 (平面図を押し出す、高さ 80m)。上は草
-    const plan = new THREE.Shape([[+00, 0], [-150, 6], [-90, -2], [-40, 8], [10, 4], [45, 14], [60, 30], [60, 150], [+00, 150]].map(([x, z]) => new THREE.Vector2(x, z)));
+    const plan = new THREE.Shape([[-220, 0], [-150, 6], [-90, -2], [-40, 8], [10, 4], [45, 14], [60, 30], [60, 150], [-220, 150]].map(([x, z]) => new THREE.Vector2(x, z)));
     const cg = new THREE.ExtrudeGeometry(plan, { depth: 80, bevelEnabled: false, curveSegments: 4 });
     const cliff = new THREE.Mesh(cg, [grassM, chalk]); cliff.rotation.x = Math.PI / 2; cliff.position.y = 80; cliff.scale.z = 1; grp.add(cliff);
     // ↑ rotation.x = 90° で shape の y が -z になる。押し出し (z) は下向き
     // アヴァルの門: 正面から見たアーチを押し出す (厚さ 34m)
     const arch = new THREE.Shape();
-    arch.moveTo(55, 0); arch.lineTo(62, 40); arch.lineTo(58, 80); arch.lineTo(150, 74); arch.quadraticCurveTo(162, 60, 160, 40);
-    arch.quadraticCurveTo(158, 12, 150, 0); arch.lineTo(136, 0); arch.quadraticCurveTo(140, 30, 128, 44); arch.quadraticCurveTo(110, 62, 92, 50); arch.quadraticCurveTo(80, 40, 82, 0); arch.lineTo(55, 0);
+    arch.moveTo(55, 0); arch.lineTo(62, 40); arch.lineTo(58, 80); arch.quadraticCurveTo(110, 76, 145, 58); arch.quadraticCurveTo(162, 44, 160, 24);
+    arch.quadraticCurveTo(160, 8, 154, 0); arch.lineTo(136, 0); arch.quadraticCurveTo(140, 30, 128, 44); arch.quadraticCurveTo(110, 62, 92, 50); arch.quadraticCurveTo(80, 40, 82, 0); arch.lineTo(55, 0);
     const ag = new THREE.ExtrudeGeometry(arch, { depth: 34, bevelEnabled: true, bevelThickness: 3, bevelSize: 2, bevelSegments: 2, curveSegments: 8 });
     const am = new THREE.Mesh(ag, chalk); am.position.z = -48; grp.add(am);
-    b.add(new THREE.BoxGeometry(94, 1.4, 34), '#6f9a4a', 104, 77.6, -31, 0, 0, -0.06);
+    b.add(new THREE.BoxGeometry(50, 1.4, 34), '#6f9a4a', 82, 79, -31, 0, 0, -0.08);
     // 針岩 (エギーユ、高さ 51m)
     const needle = new THREE.Mesh(new THREE.ConeGeometry(9, 54, 7, 4), lam(rockTex('#e6e2d4', 2, 3, 'rgba(60,60,60,0.25)')));
     needle.position.set(205, 26, -20); needle.rotation.z = -0.06; grp.add(needle);
@@ -421,7 +421,7 @@ export const LM_WEST = {
     // 花崗岩の家並み (5 階、急な屋根、たくさんの煙突)
     const house = (rx, ry) => lam(classicTex(rx, ry, { stone: '#a9a49a', tall: 0.55, frame: '#cfcabf' }));
     for (let k = 0; k < 13; k++) {
-      const x = -150 + k * 24, h = 20 + (k % 3) * 3;
+      const x = -150 + k * 24, h = 21 + (k % 2) * 2;
       wallBox(grp, 22, h, 14, x, 14, -14, house, 4.4, 4.2);
       roofMesh(grp, 22, 15, 8, x, 14 + h, -14, 0);
       for (const dx of [-8, 0, 8]) { b.box(1.4, 5, 3, '#9a958b', x + dx, 14 + h + 7, -14); b.box(1.6, 0.5, 3.2, '#8a857b', x + dx, 14 + h + 9.6, -14); }
@@ -440,8 +440,11 @@ export const LM_WEST = {
   lighthouse() {
     const grp = new THREE.Group(), b = new Builder();
     // ピンクの砂岩の断崖とヒース (紫と黄色)
-    wallBox(grp, 120, 40, 90, 0, 0, -20, (rx, ry) => lam(rockTex('#b98a74', rx, ry, 'rgba(60,30,20,0.2)')), 30, 40, '#7d6a5a');
-    for (let k = 0; k < 120; k++) { const x = (Math.random() - 0.5) * 110, z = -20 + (Math.random() - 0.5) * 80; b.sphere(1.2 + Math.random(), Math.random() < 0.55 ? '#8a5a9a' : '#d9b83a', x, 40.4, z, 1.4, 0.45, 1.2, 6); }
+    const plan = new THREE.Shape([[-80, -10], [-50, 4], [-20, -2], [0, 12], [25, 6], [50, 14], [75, -4], [80, -110], [-80, -110]].map(([x, z]) => new THREE.Vector2(x, -z)));
+    const cliff = new THREE.Mesh(new THREE.ExtrudeGeometry(plan, { depth: 40, bevelEnabled: false }), [lam(null, '#6f7a45'), lam(rockTex('#b07c66', 1 / 20, 1 / 20, 'rgba(60,30,20,0.2)'))]);
+    cliff.rotation.x = -Math.PI / 2; cliff.position.y = 0; grp.add(cliff);
+    for (let k = 0; k < 12; k++) b.add(new THREE.DodecahedronGeometry(3 + (k % 3), 0), '#9c6b58', -70 + k * 12, 1.5, 12 + (k % 3) * 3, k, k, 0);
+    for (let k = 0; k < 120; k++) { const x = (Math.random() - 0.5) * 110, z = -50 + (Math.random() - 0.5) * 90; b.sphere(1.2 + Math.random(), Math.random() < 0.55 ? '#8a5a9a' : '#d9b83a', x, 40.4, z, 1.4, 0.45, 1.2, 6); }
     // 灯台 (四角い塔、高さ 33m)
     const tower = (rx, ry) => lam(vTex(64, 128, (g, W, H) => { g.fillStyle = '#9a968c'; g.fillRect(0, 0, W, H); for (let y = 0; y < H; y += 8) for (let x = ((y / 8) % 2) * 8; x < W; x += 16) { const v = 140 + Math.random() * 30; g.fillStyle = `rgb(${v},${v - 3},${v - 10})`; g.fillRect(x + 1, y + 1, 14, 6); } g.fillStyle = '#2c3540'; g.fillRect(W / 2 - 5, 40, 10, 18); g.fillStyle = '#d8d4ca'; g.fillRect(W / 2 - 7, 38, 14, 2); }, rx, ry));
     wallBox(grp, 8, 33, 8, 10, 40, -10, tower, 8, 11, '#7f7b73');
@@ -453,7 +456,7 @@ export const LM_WEST = {
     b.cyl(3, 3.4, 15, '#a8a397', -28, 47.5, -30, 12); b.cyl(3.6, 3.6, 1, '#8f8a80', -28, 55.5, -30, 12);
     b.box(14, 6, 10, '#d9d4c7', 22, 43, -10); roofMesh(grp, 14, 10.5, 4, 22, 46, -10, 0, 0, null);
     grp.add(b.mesh());
-    water(grp, 260, 140, 0, 110, 0.35, '#2f7fa0');
+    water(grp, 260, 140, 0, 82, 0.35, '#2f7fa0');
     return grp;
   },
 
