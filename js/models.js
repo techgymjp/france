@@ -143,8 +143,8 @@ export function bannerTex(text, bg, fg, style = '') {
     if (style === 'polka') { g.fillStyle = '#d6001c'; for (let y = 10; y < h; y += 26) for (let x = (y / 26) % 2 ? 22 : 8; x < w; x += 30) { g.beginPath(); g.arc(x, y, 7, 0, 7); g.fill(); } }
     if (style === 'checker') { const s = 16; for (let y = 0; y < h; y += s) for (let x = 0; x < w; x += s) { g.fillStyle = ((x + y) / s) % 2 ? '#111' : '#fff'; g.fillRect(x, y, s, s); } g.fillStyle = 'rgba(255,255,255,0.88)'; g.fillRect(70, 18, w - 140, h - 36); }
     g.fillStyle = fg; g.font = 'bold 54px "Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
-    if (style === 'polka') { g.strokeStyle = '#fff'; g.lineWidth = 8; g.strokeText(text, w / 2, h / 2 + 3); }
-    g.fillText(text, w / 2, h / 2 + 3);
+    if (style === 'polka') { g.strokeStyle = '#fff'; g.lineWidth = 8; g.strokeText(text, w / 2, h / 2 + 3, w - 24); }
+    g.fillText(text, w / 2, h / 2 + 3, w - 24);
   });
 }
 
@@ -164,8 +164,8 @@ export function makeArch(w, text, bg, fg, style, h = 5.2) {
 const sideMats = new Map();
 function VMAT_side(c) { if (!sideMats.has(c)) sideMats.set(c, new THREE.MeshLambertMaterial({ color: c })); return sideMats.get(c); }
 // フラム・ルージュ (残り1km): 赤い三角の旗
-export function makeFlammeRouge(w) {
-  const g = makeArch(w, '残り 1 km', '#d6001c', '#fff', '', 5.0);
+export function makeFlammeRouge(w, text) {
+  const g = makeArch(w, text, '#d6001c', '#fff', '', 5.0);
   const b = new Builder();
   b.add(new THREE.ConeGeometry(0.9, 1.6, 3), '#d6001c', 0, 3.3, 0, Math.PI, 0, 0, 1, 1, 0.15);
   g.add(b.mesh());

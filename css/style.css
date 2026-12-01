@@ -25,6 +25,9 @@ button { font: inherit; cursor: pointer; }
 .rules { text-align: left; font-size: 13px; line-height: 1.6; padding-left: 20px; opacity: 0.92; }
 .credit { font-size: 10.5px; opacity: 0.55; line-height: 1.5; margin-top: 12px; }
 #tour { font-size: 13px; opacity: 0.85; }
+.seg { display: inline-flex; border-radius: 10px; overflow: hidden; border: 1px solid rgba(255, 255, 255, 0.25); }
+.panel .seg button { margin: 0 !important; background: transparent; color: #fff; border: 0 !important; border-radius: 0 !important; padding: 7px 12px !important; }
+.panel .seg button.on { background: #ffd400; color: #222; font-weight: bold; }
 
 #stageGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin: 8px 0 10px; }
 button.stage { text-align: left; padding: 8px 10px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.2); background: rgba(255, 255, 255, 0.06); color: #fff; line-height: 1.35; font-size: 12px; }

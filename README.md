@@ -3,6 +3,8 @@
 ツール・ド・フランス2026（7/4 バルセロナ → 7/26 パリ）の全21ステージを、**距離1/10**で走るブラウザ3Dゲームです（three.js）。
 前を走る大集団（逃げ・追走・メイン集団・グルペット…）を **何人抜けるか** がスコア。
 
+日本語 / English / Français に対応（ブラウザの言語で自動選択、タイトル画面で切り替え）。
+
 ## 遊ぶ
 
 - Web 版: https://techgymjp.github.io/france/
@@ -32,6 +34,6 @@
 ## ファイル
 
 - `js/stages.js` 21ステージのデータ ／ `js/course.js` 高低図と道の形 ／ `js/race.js` 選手・当たり判定・セーブ（描画なし、node でも動く）
-- `js/world.js` 3D の景色 ／ `js/models.js` 選手・名所のモデル ／ `js/main.js` 画面・操作・セーブ ／ `js/audio.js` 効果音
+- `js/world.js` 3D の景色 ／ `js/models.js` 選手・名所のモデル ／ `js/main.js` 画面・操作・セーブ ／ `js/audio.js` 効果音 ／ `js/i18n.js` 日本語・英語・フランス語の文言
 
 チーム・選手は架空です。本作は非公式のファンメイド作品で、A.S.O.・ツール・ド・フランスとは関係ありません。three.js は MIT ライセンス（`vendor/three.LICENSE`）。

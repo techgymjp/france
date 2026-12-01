@@ -1,6 +1,7 @@
 // ツール・ド・フランス 2026 ライド: 画面・操作・セーブ・ゲームの流れ
 import * as THREE from '../vendor/three.module.min.js';
-import { STAGES, CAT_NAME, TYPE_NAME } from './stages.js';
+import { STAGES } from './stages.js';
+import { t, getLang, setLang, catName, typeName, dateStr, fromName, toName, climbName, lmName, descText, rankStr } from './i18n.js';
 import { Course, SCALE } from './course.js';
 import { Race, V_CRUISE, FINISH_PTS } from './race.js';
 import { World } from './world.js';
@@ -17,15 +18,6 @@ const store = {
 const kmh = (v) => v * 3.6;
 const fmtTime = (t) => { const h = Math.floor(t / 3600), m = Math.floor((t % 3600) / 60), s = t % 60; const ss = `${s < 10 ? '0' : ''}${s.toFixed(1)}`; return h ? `${h}:${m < 10 ? '0' : ''}${m}:${ss}` : `${m}:${ss}`; };
 const realKm = (d) => d / SCALE / 1000;
-const LM_NAME = {
-  sagrada: 'サグラダ・ファミリア', harbor: 'バルセロナ港', palau: 'カタルーニャ美術館', tower: 'モンジュイックの塔', arena: 'アレナス・デ・バルセロナ', amphitheater: 'タラゴナの円形劇場',
-  monastery: '修道院', fort: 'モン・ルイの城塞', skistation: 'スキーリゾート', cite: 'カルカソンヌのシテ', foix: 'フォワ城', castle: '古城', chateaupau: 'ポー城',
-  picdumidi: 'ピック・デュ・ミディ', giant: 'トゥールマレーの巨人像', cirque: 'ガヴァルニー圏谷', bourse: 'ブルス広場', miroir: '水鏡', pontdepierre: 'ピエール橋', domes: 'サン・フロン大聖堂',
-  church: '村の教会', cathedral: 'サン・シール大聖堂', opera: 'ヴィシーのオペラ座', viaduct: '高架橋', puymary: 'ピュイ・マリー', cows: 'サレール牛', circuit: 'マニクール・サーキット',
-  lion: 'ベルフォールのライオン', citadel: 'ベルフォール城塞', alsace: 'アルザスの家並み', radar: 'グラン・バロンのレーダー', montblanc: 'モンブラン', meije: 'ラ・メイジュ', ecrinspeak: 'エクラン山塊',
-  granier: 'グラニエ山', cross: 'クロワ・ド・フェール (鉄の十字架)', desgrange: 'アンリ・デグランジュ記念碑', leman: 'レマン湖', palace: 'エヴィアンの宮殿', chateau: 'トワリー城', eiffel: 'エッフェル塔',
-  arc: '凱旋門', sacrecoeur: 'サクレ・クール寺院', louvre: 'ルーヴル美術館', lake: '湖', river: '川', pyreneesrange: 'ピレネー山脈', sea: '地中海',
-};
 
 // ---------- 描画の準備 ----------
 const renderer = new THREE.WebGLRenderer({ antialias: !isTouch, powerPreference: 'high-performance' });
@@ -93,10 +85,10 @@ function toTitle() {
   show('title');
   const sv = store.get('save', null);
   $('contBtn').classList.toggle('hidden', !sv);
-  $('contInfo').textContent = sv ? `第${STAGES[sv.stage].no}ステージ ${STAGES[sv.stage].from} → ${STAGES[sv.stage].to}　${realKm(sv.race.P.d).toFixed(1)}km 地点から` : '';
+  $('contInfo').textContent = sv ? t('contInfo', { no: STAGES[sv.stage].no, from: fromName(STAGES[sv.stage]), to: toName(STAGES[sv.stage]), km: realKm(sv.race.P.d).toFixed(1) }) : '';
   const n = Object.keys(progress.stages).length;
   let wins = 0, passes = 0; for (const k in progress.stages) { if (progress.stages[k].rank === 1) wins++; passes += progress.stages[k].passes; }
-  $('tour').innerHTML = n ? `完走 ${n} / 21 ステージ　ステージ優勝 ${wins}　抜いた人 合計 ${passes} 人` : '';
+  $('tour').innerHTML = n ? t('tourSummary', { n, wins, passes }) : '';
   $('hud').classList.add('hidden');
 }
 function openSelect() {
@@ -110,7 +102,7 @@ function openSelect() {
     b.className = 'stage' + (i === progress.cleared ? ' cur' : '');
     b.disabled = i > progress.cleared;
     const stars = rec ? '★'.repeat(rec.stars) + '☆'.repeat(3 - rec.stars) : i > progress.cleared ? '🔒' : '';
-    b.innerHTML = `<b>第${st.no}ステージ</b><span class="ty ${st.type}">${TYPE_NAME[st.type]}</span><br>${st.date} ${st.from} → ${st.to}<br>${st.km}km <span class="st">${stars}</span>${rec ? ` ${rec.rank}位` : ''}`;
+    b.innerHTML = `<b>${t('stageN', { no: st.no })}</b><span class="ty ${st.type}">${typeName(st.type)}</span><br>${dateStr(st.date)} ${fromName(st)} → ${toName(st)}<br>${st.km}km <span class="st">${stars}</span>${rec ? ` ${rankStr(rec.rank)}` : ''}`;
     b.onclick = () => openIntro(i);
     g.appendChild(b);
   });
@@ -120,16 +112,16 @@ function openIntro(i) {
   $('hud').classList.add('hidden');
   const st = STAGES[i];
   const c = new Course(st);
-  $('introHead').innerHTML = `<div class="no">第${st.no}ステージ　${st.date}　${TYPE_NAME[st.type]}</div><div class="route">${st.from} → ${st.to}</div><div class="meta">実際の距離 ${st.km} km → ゲームでは ${(c.L / 1000).toFixed(2)} km（1/10）</div>`;
+  $('introHead').innerHTML = `<div class="no">${t('stageN', { no: st.no })}　${dateStr(st.date)}　${typeName(st.type)}</div><div class="route">${fromName(st)} → ${toName(st)}</div><div class="meta">${t('realDist', { km: st.km, g: (c.L / 1000).toFixed(2) })}</div>`;
   drawProfile($('introProfile'), c, null, true);
-  $('introClimbs').innerHTML = c.climbs.map((k) => `<span>${CAT_NAME[k.cat]} ${k.name}（${realKm(k.top).toFixed(1)}km地点・${realKm(k.len).toFixed(1)}km・${k.avg.toFixed(1)}%）</span>`).join('') + (c.sprint ? `<span>中間スプリント ${realKm(c.sprint).toFixed(0)}km地点</span>` : '');
-  $('introDesc').textContent = st.desc;
+  $('introClimbs').innerHTML = c.climbs.map((k) => `<span>${t('climbInfo', { cat: catName(k.cat), name: climbName(k.name), at: realKm(k.top).toFixed(1), len: realKm(k.len).toFixed(1), avg: k.avg.toFixed(1) })}</span>`).join('') + (c.sprint ? `<span>${t('sprintAt', { at: realKm(c.sprint).toFixed(0) })}</span>` : '');
+  $('introDesc').textContent = descText(st);
   $('goBtn').onclick = () => startStage(i, null);
 }
 
 function startStage(i, saveData) {
   $('loading').classList.remove('hidden');
-  $('loadMsg').textContent = `第${STAGES[i].no}ステージのコースを作っています…`;
+  $('loadMsg').textContent = t('building', { no: STAGES[i].no });
   setTimeout(() => {
     loadStage(i);
     if (saveData) game.race.load(saveData);
@@ -140,7 +132,7 @@ function startStage(i, saveData) {
     game.countdown = 3.2;
     game.lastPassed = game.race.passedCount();
     game.saveT = 0;
-    flash(saveData ? `第${STAGES[i].no}ステージ　つづきから` : `第${STAGES[i].no}ステージ<small>${STAGES[i].from} → ${STAGES[i].to}</small>`, 2.6, 'place');
+    flash(saveData ? t('resumeFlash', { no: STAGES[i].no }) : t('startFlash', { no: STAGES[i].no, from: fromName(STAGES[i]), to: toName(STAGES[i]) }), 2.6, 'place');
     sfx.resume();
   }, 30);
 }
@@ -177,7 +169,7 @@ $('selBack').onclick = () => toTitle();
 $('introBack').onclick = () => openSelect();
 $('howtoBtn').onclick = () => show('howto');
 $('howtoBack').onclick = () => { show('title'); $('hud').classList.add('hidden'); };
-$('resetBtn').onclick = () => { if (confirm('クリアの記録とセーブを消しますか？')) { store.del('progress'); store.del('save'); progress.cleared = 0; progress.stages = {}; toTitle(); } };
+$('resetBtn').onclick = () => { if (confirm(t('confirmReset'))) { store.del('progress'); store.del('save'); progress.cleared = 0; progress.stages = {}; toTitle(); } };
 $('nextBtn').onclick = () => { const n = Math.min(20, game.stage + 1); openIntro(n); };
 $('retryBtn').onclick = () => startStage(game.stage, null);
 $('resTitleBtn').onclick = () => toTitle();
@@ -202,15 +194,14 @@ function fx(cls) { const el = $('flashFx'); el.className = 'on ' + cls; requestA
 function handleEvents() {
   const race = game.race;
   for (const e of race.events) {
-    if (e.type === 'noStamina') { flash('体力切れ！', 1.2, 'warn'); sfx.empty(); }
-    else if (e.type === 'feed') { flash('補給成功！<small>サコッシュを受け取って体力満タン</small>', 2); sfx.feed(); }
-    else if (e.type === 'graze') { popup('接触！', 'bad'); sfx.graze(); game.shake = 0.25; vibrate(30); }
+    if (e.type === 'noStamina') { flash(t('noStamina'), 1.2, 'warn'); sfx.empty(); }
+    else if (e.type === 'feed') { flash(t('feed'), 2); sfx.feed(); }
+    else if (e.type === 'graze') { popup(t('graze'), 'bad'); sfx.graze(); game.shake = 0.25; vibrate(30); }
     else if (e.type === 'crash') {
-      const by = { rider: '前の選手に追突', island: '中央分離帯に激突', moto: 'バイクに接触', fan: '観客と接触' }[e.data] || '';
-      flash(`落車！<small>${by}…その地点から再スタート</small>`, 2.2, 'warn'); sfx.crash(); game.shake = 0.8; fx('red'); vibrate([80, 40, 120]);
-    } else if (e.type === 'respawn') { popup('再スタート！'); }
-    else if (e.type === 'kom') { const d = e.data; flash(`<b>山岳賞 ${CAT_NAME[d.cat]}</b> ${d.name}<small>${d.rank}位で通過${d.pts ? `　+${d.pts} pt` : ''}</small>`, 2.8, 'kom'); sfx.bell(); }
-    else if (e.type === 'sprint') { flash(`中間スプリント ${e.data.rank}位<small>${e.data.pts ? `ポイント +${e.data.pts}` : 'ポイントなし'}</small>`, 2.2, 'place'); sfx.bell(); }
+      flash(t('crash', { by: t('by_' + e.data) }), 2.2, 'warn'); sfx.crash(); game.shake = 0.8; fx('red'); vibrate([80, 40, 120]);
+    } else if (e.type === 'respawn') { popup(t('respawn')); }
+    else if (e.type === 'kom') { const d = e.data; flash(t('komFlash', { cat: catName(d.cat), name: climbName(d.name), rank: rankStr(d.rank), pts: d.pts ? t('ptsPlus', { pts: d.pts }) : '' }), 2.8, 'kom'); sfx.bell(); }
+    else if (e.type === 'sprint') { flash(t('sprintFlash', { rank: rankStr(e.data.rank), pts: e.data.pts ? t('sprintPts', { pts: e.data.pts }) : t('noPts') }), 2.2, 'place'); sfx.bell(); }
     else if (e.type === 'finish') { finishStage(); }
   }
   race.events.length = 0;
@@ -235,33 +226,33 @@ function finishStage() {
   if (game.stage === 20) progress.allDone = true;
   store.set('progress', progress);
   game.result = { rank, time, passes, stars, fpts };
-  flash(rank === 1 ? 'ステージ優勝！！' : `ゴール！ ${rank}位`, 3, 'place');
+  flash(rank === 1 ? t('stageWin') : t('finishRank', { rank: rankStr(rank) }), 3, 'place');
   sfx.fanfare(); fx('');
 }
 function showResult() {
   const race = game.race, st = STAGES[game.stage], r = game.result;
   show('result');
-  $('resHead').textContent = `第${st.no}ステージ　${st.from} → ${st.to}`;
+  $('resHead').textContent = `${t('stageN', { no: st.no })}　${fromName(st)} → ${toName(st)}`;
   $('resStars').textContent = '★'.repeat(r.stars) + '☆'.repeat(3 - r.stars);
-  $('resRank').innerHTML = r.rank === 1 ? 'ステージ優勝！' : `${r.rank}位でゴール`;
+  $('resRank').innerHTML = r.rank === 1 ? t('resWin') : t('resRank', { rank: rankStr(r.rank) });
   const total = race.total;
   $('resStats').innerHTML = [
-    `タイム ${fmtTime(r.time)}`,
-    `抜いた人 <b>${r.passes} / ${total}</b> 人`,
-    `落車 ${race.crashes || 0} 回`,
-    race.komLog.length ? `山岳賞 ${race.komLog.map((k) => `${k.name} ${k.rank}位${k.pts ? ` +${k.pts}` : ''}`).join('、')}` : '',
-    `ポイント +${race.pts}（中間${race.sprintRank ? ` ${race.sprintRank}位` : 'なし'}・ゴール +${r.fpts}）`,
+    t('resTime', { t: fmtTime(r.time) }),
+    t('resPassed', { p: r.passes, total }),
+    t('resCrashes', { n: race.crashes || 0 }),
+    race.komLog.length ? t('resKom', { list: race.komLog.map((k) => t('komItem', { name: climbName(k.name), rank: rankStr(k.rank), pts: k.pts ? ` +${k.pts}` : '' })).join(t('sep')) }) : '',
+    t('resPts', { pts: race.pts, s: race.sprintRank ? t('sprintRank', { rank: rankStr(race.sprintRank) }) : t('none'), f: r.fpts }),
   ].filter(Boolean).join('<br>');
   // 累計
   let kom = 0, pts = 0, wins = 0, time = 0, n = 0, passes = 0;
   for (const k in progress.stages) { const s = progress.stages[k]; kom += s.kom || 0; pts += s.pts || 0; time += s.time; n++; passes += s.passes; if (s.rank === 1) wins++; }
   const j = [];
-  if (wins > 0) j.push(`<span class="jersey y">ステージ優勝 ${wins}</span>`);
-  if (pts > 0) j.push(`<span class="jersey g">ポイント ${pts}</span>`);
-  if (kom > 0) j.push(`<span class="jersey p">山岳 ${kom}</span>`);
-  j.push(`<span class="jersey w">抜いた人 ${passes}</span>`);
-  $('resTotal').innerHTML = `ここまでの成績（${n}/21 ステージ）　合計タイム ${fmtTime(time)}<br>${j.join(' ')}` +
-    (game.stage === 20 ? `<br><b style="color:#ffd400;font-size:18px">🏆 パリ・シャンゼリゼに到着！ ツール・ド・フランス完走おめでとう！</b>` : '');
+  if (wins > 0) j.push(`<span class="jersey y">${t('jWins', { n: wins })}</span>`);
+  if (pts > 0) j.push(`<span class="jersey g">${t('jPts', { n: pts })}</span>`);
+  if (kom > 0) j.push(`<span class="jersey p">${t('jKom', { n: kom })}</span>`);
+  j.push(`<span class="jersey w">${t('jPassed', { n: passes })}</span>`);
+  $('resTotal').innerHTML = `${t('totalLine', { n, t: fmtTime(time) })}<br>${j.join(' ')}` +
+    (game.stage === 20 ? `<br><b style="color:#ffd400;font-size:18px">${t('paris')}</b>` : '');
   $('nextBtn').classList.toggle('hidden', game.stage >= 20);
 }
 
@@ -309,24 +300,25 @@ function updateHud() {
   $('hDist').textContent = `${dk.toFixed(1)} / ${STAGES[game.stage].km.toFixed(1)} km`;
   $('hBar').style.width = `${Math.min(100, (P.d / c.L) * 100)}%`;
   // 次の目標
-  let next = `ゴールまで ${realKm(Math.max(0, c.L - P.d)).toFixed(1)}km`;
+  const toFin = t('toFinish', { km: realKm(Math.max(0, c.L - P.d)).toFixed(1) });
+  let next = toFin;
   const cl = c.climbs.find((k) => k.top > P.d);
-  if (cl && cl.top - P.d < c.L) next = `${cl.name}（${CAT_NAME[cl.cat]}）まで ${realKm(cl.top - P.d).toFixed(1)}km`;
-  if (c.sprint && c.sprint > P.d && (!cl || c.sprint < cl.top)) next = `中間スプリントまで ${realKm(c.sprint - P.d).toFixed(1)}km`;
-  if (!cl || c.L - P.d < 1000 * SCALE * 3) next = `ゴールまで ${realKm(Math.max(0, c.L - P.d)).toFixed(1)}km`;
+  if (cl && cl.top - P.d < c.L) next = t('toClimb', { name: climbName(cl.name), cat: catName(cl.cat), km: realKm(cl.top - P.d).toFixed(1) });
+  if (c.sprint && c.sprint > P.d && (!cl || c.sprint < cl.top)) next = t('toSprint', { km: realKm(c.sprint - P.d).toFixed(1) });
+  if (!cl || c.L - P.d < 1000 * SCALE * 3) next = toFin;
   $('hNext').textContent = next;
   const passed = race.passedCount();
   $('hPassed').textContent = `${passed}`;
-  $('hRank').textContent = `${race.total - passed + 1}位`;
+  $('hRank').textContent = rankStr(race.total - passed + 1);
   const g = c.grade(P.d) * 100;
   const ge = $('hGrade');
-  ge.textContent = `${g >= 0 ? '上り' : '下り'} ${Math.abs(g).toFixed(1)}%`;
+  ge.textContent = t(g >= 0 ? 'gradeUp' : 'gradeDown', { g: Math.abs(g).toFixed(1) });
   ge.className = g > 6 ? 'steep' : g > 1.5 ? 'up' : g < -1.5 ? 'down' : '';
   $('hDraft').classList.toggle('hidden', !(P.draft > 0.3));
   const gr = race.groupsAhead(1)[0];
-  const kindName = { break: '逃げ集団', chase: '追走集団', peloton: 'メイン集団', grupetto: 'グルペット', solo: '選手', tt: '選手', ttt: 'チーム', pack: '集団' };
-  $('hAhead').textContent = gr ? `前の${gr.n > 2 || gr.kind === 'ttt' ? kindName[gr.kind] || '集団' : '選手'}（${gr.n}人）まで ${Math.max(0, gr.tail - P.d).toFixed(0)}m` : '前には誰もいない！';
-  $('hPts').textContent = race.kom || race.pts ? `山岳 ${race.kom}pt ／ ポイント ${race.pts}pt` : '';
+  const kind = gr ? (gr.n > 2 || gr.kind === 'ttt' ? (gr.kind === 'tt' ? 'pack' : gr.kind) : 'solo') : '';
+  $('hAhead').textContent = gr ? t('ahead', { kind: t('k_' + kind), n: gr.n, m: Math.max(0, gr.tail - P.d).toFixed(0) }) : t('nobody');
+  $('hPts').textContent = race.kom || race.pts ? t('ptsLine', { k: race.kom, p: race.pts }) : '';
   $('hSpeed').textContent = Math.round(kmh(P.v));
   const sEl = $('hStamina');
   sEl.style.width = `${P.stamina}%`;
@@ -366,11 +358,11 @@ function loop(now) {
     for (const m of c.stage.marks || []) {
       const d = m[0] * 1000 * SCALE;
       const key = m[0] + m[1];
-      if (!game.placeShown.has(key) && P.d > d - 60 && P.d < d + 30 && LM_NAME[m[1]] && !['lake', 'river', 'sea'].includes(m[1])) { game.placeShown.add(key); flash(LM_NAME[m[1]], 2.2, 'place'); }
+      if (!game.placeShown.has(key) && P.d > d - 60 && P.d < d + 30 && lmName(m[1])) { game.placeShown.add(key); flash(lmName(m[1]), 2.2, 'place'); }
     }
     const cl = c.climbAt(P.d);
-    if (cl && cl !== game.lastClimb && P.d - cl.start < 40) { game.lastClimb = cl; flash(`${CAT_NAME[cl.cat]}山岳 ${cl.name}<small>${realKm(cl.len).toFixed(1)}km・平均 ${cl.avg.toFixed(1)}%</small>`, 3, 'kom'); }
-    if (!game.flammeShown && c.L - P.d < 1000 * SCALE && c.L > 300) { game.flammeShown = true; flash('残り 1 km！', 1.8, 'warn'); }
+    if (cl && cl !== game.lastClimb && P.d - cl.start < 40) { game.lastClimb = cl; flash(t('climbFlash', { cat: catName(cl.cat), name: climbName(cl.name), len: realKm(cl.len).toFixed(1), avg: cl.avg.toFixed(1) }), 3, 'kom'); }
+    if (!game.flammeShown && c.L - P.d < 1000 * SCALE && c.L > 300) { game.flammeShown = true; flash(t('lastKm'), 1.8, 'warn'); }
     if (P.cobble) { game.cobT = (game.cobT || 0) - dt; if (game.cobT <= 0) { game.cobT = Math.max(0.07, 0.6 / (P.v + 1)); game.shake = Math.max(game.shake, 0.07); sfx.cobble(); } }
     // 自動セーブ
     game.saveT -= dt;
@@ -401,6 +393,26 @@ function loop(now) {
   if (hudT <= 0 && game.state !== 'title') { hudT = 0.1; updateHud(); }
   renderer.render(world.scene, camera);
 }
+
+// ---------- 言語 ----------
+function applyStatic() {
+  document.documentElement.lang = getLang();
+  document.title = t('docTitle');
+  for (const el of document.querySelectorAll('[data-i18n]')) el.textContent = t(el.dataset.i18n);
+  for (const el of document.querySelectorAll('[data-i18n-html]')) el.innerHTML = t(el.dataset.i18nHtml);
+  for (const b of $('langSel').querySelectorAll('button')) b.classList.toggle('on', b.dataset.v === getLang());
+}
+for (const b of $('langSel').querySelectorAll('button')) {
+  b.onclick = () => {
+    if (b.dataset.v === getLang()) return;
+    setLang(b.dataset.v);
+    applyStatic();
+    // 3D の看板の文字も作り直す
+    loadStage(game.stage);
+    toTitle();
+  };
+}
+applyStatic();
 
 // ---------- はじめ ----------
 $('loading').classList.add('hidden');

@@ -3,7 +3,7 @@ import * as THREE from '../vendor/three.module.min.js';
 import { hash, noise2, SCALE } from './course.js';
 import { Builder, VMAT, makeRider, setRiderColors, pedal, makeArch, makeFlammeRouge, makeSign, makeLandmark, canvasTex } from './models.js';
 import { TEAMS, PLAYER_TEAM } from './race.js';
-import { CAT_NAME } from './stages.js';
+import { t, catName, climbName } from './i18n.js';
 
 // ---------- 景色のプリセット ----------
 // amp: 道のまわりの起伏 (m)、lift: 道から離れるほど上がる割合、peaks: 遠くの山 [高さの最小, 最大, 雪, 色, 数の多さ]
@@ -194,7 +194,7 @@ export class World {
       this.root.add(m);
     }
     // 坂の路面のペイント (応援の文字)
-    const words = ['ALLEZ !', 'VAS-Y !', 'GO GO !', 'がんばれ！', 'BRAVO', 'ALLEZ ALLEZ', 'FORZA !', 'VAMOS !', '頂上まであと少し'];
+    const words = ['ALLEZ !', 'VAS-Y !', 'GO GO !', 'BRAVO', 'ALLEZ ALLEZ', 'FORZA !', 'VAMOS !', ...t('painted')];
     const texs = words.map((w) => canvasTex(512, 128, (g, W, H) => { g.clearRect(0, 0, W, H); g.fillStyle = 'rgba(255,255,255,0.85)'; g.font = 'bold 84px "Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(w, W / 2, H / 2); }));
     const mats = texs.map((t) => new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -6 }));
     for (const cl of c.climbs) {
@@ -383,24 +383,24 @@ export class World {
     const c = this.c, half = this.half, L = c.L, st = c.stage;
     const place = (obj, d, u = 0, face = 0) => { const p = c.world(d, u, {}); obj.position.set(p.x, p.y, p.z); obj.rotation.y = p.hd + face; this.root.add(obj); return obj; };
     const realLeft = (d) => (L - d) / 1000 / SCALE;
-    place(makeArch(half * 2, 'DÉPART  スタート', '#1d4fa3', '#fff', ''), 0);
-    place(makeArch(half * 2, 'ARRIVÉE  ゴール', '#fff', '#111', 'checker', 5.6), L);
-    if (L > 300) place(makeFlammeRouge(half * 2), L - 1000 * SCALE);
-    for (const k of [25, 10, 5, 3, 2]) { const d = L - k * 1000 * SCALE; if (d > 50) place(makeSign(`残り ${k} km`, '#fff', '#1d4fa3', 2.6, 1.0, 2.2), d, half + 1.6, Math.PI); }
+    place(makeArch(half * 2, t('signStart'), '#1d4fa3', '#fff', ''), 0);
+    place(makeArch(half * 2, t('signFinish'), '#fff', '#111', 'checker', 5.6), L);
+    if (L > 300) place(makeFlammeRouge(half * 2, t('flamme')), L - 1000 * SCALE);
+    for (const k of [25, 10, 5, 3, 2]) { const d = L - k * 1000 * SCALE; if (d > 50) place(makeSign(t('signKmLeft', { k }), '#fff', '#1d4fa3', 2.6, 1.0, 2.2), d, half + 1.6, Math.PI); }
     for (const cl of c.climbs) {
       const isKomFinish = cl.top >= L - 1;
-      if (!isKomFinish) place(makeArch(half * 2, `山岳賞 ${CAT_NAME[cl.cat]}`, '#fff', '#c00018', 'polka', 5.0), cl.top);
-      place(makeSign(`${cl.name}\n${(cl.len / 1000 / SCALE).toFixed(1)}km  ${cl.avg.toFixed(1)}%`, '#6b3f22', '#fff', 3.4, 1.4, 1.6), cl.start + 6, -(half + 1.6), Math.PI);
+      if (!isKomFinish) place(makeArch(half * 2, t('signKom', { cat: catName(cl.cat) }), '#fff', '#c00018', 'polka', 5.0), cl.top);
+      place(makeSign(`${climbName(cl.name)}\n${(cl.len / 1000 / SCALE).toFixed(1)}km  ${cl.avg.toFixed(1)}%`, '#6b3f22', '#fff', 3.4, 1.4, 1.6), cl.start + 6, -(half + 1.6), Math.PI);
       // フランスの峠の名物: 1km ごとの「頂上まで」看板
       for (let k = Math.floor(cl.len / (1000 * SCALE)); k >= 1; k--) {
         const d = cl.top - k * 1000 * SCALE;
         if (d < cl.start + 20) continue;
         const g = Math.max(0, (c.elev(d + 1000 * SCALE) - c.elev(d)) / (1000 * SCALE) * 100);
-        place(makeSign(`頂上まで ${k} km\n${g.toFixed(0)}%`, '#ffffff', '#c22', 1.3, 0.9, 0.9), d, half + 0.9, Math.PI);
+        place(makeSign(t('signSummit', { k, g: g.toFixed(0) }), '#ffffff', '#c22', 1.3, 0.9, 0.9), d, half + 0.9, Math.PI);
       }
     }
-    if (c.sprint) place(makeArch(half * 2, 'SPRINT  中間スプリント', '#11934a', '#fff', ''), c.sprint);
-    if (c.feed) place(makeSign('補給所\nRAVITAILLEMENT', '#fff6cc', '#333', 3.4, 1.4, 1.6), c.feed - 40, half + 1.8, Math.PI);
+    if (c.sprint) place(makeArch(half * 2, t('signSprint'), '#11934a', '#fff', ''), c.sprint);
+    if (c.feed) place(makeSign(t('signFeed'), '#fff6cc', '#333', 3.4, 1.4, 1.6), c.feed - 40, half + 1.8, Math.PI);
     // ラルプ・デュエズのヘアピン番号
     for (const h of c.hairpins) place(makeSign(`${h.no}\nVIRAGE`, '#ffffff', '#1d4fa3', 1.2, 1.2, 1.4), h.d, h.sign * -(half + 1.5), Math.PI);
     void realLeft; void st;
