@@ -10,7 +10,7 @@ export function setLang(l) { if (!LANGS.includes(l)) return; lang = l; try { loc
 
 const D = {
   ja: {
-    docTitle: 'ツール・ド・フランス 2026 ライド',
+    docTitle: 'ツール・ド・フランス ライド',
     loading: '読み込んでいます…',
     titleH1: 'ツール・ド・フランス<br><span>全21ステージ ライド</span>',
     sub: 'バルセロナからパリまで、2026年の全21ステージを<b>1/10の距離</b>で走破しよう。<br>前を走る大集団を、何人抜けるか！',
@@ -66,7 +66,7 @@ const D = {
     km: '{n}km',
   },
   en: {
-    docTitle: 'Tour de France 2026 Ride',
+    docTitle: 'Tour de France Ride',
     loading: 'Loading…',
     titleH1: 'Tour de France<br><span>All 21 Stages Ride</span>',
     sub: 'Ride all 21 stages of the 2026 Tour, from Barcelona to Paris, at <b>1/10 of the distance</b>.<br>How many riders in the bunch ahead can you pass?',
@@ -122,7 +122,7 @@ const D = {
     km: '{n} km',
   },
   fr: {
-    docTitle: 'Tour de France 2026 – La Course',
+    docTitle: 'Tour de France – La Course',
     loading: 'Chargement…',
     titleH1: 'Tour de France<br><span>Les 21 étapes</span>',
     sub: 'De Barcelone à Paris, roulez les 21 étapes du Tour 2026 <b>au 1/10e de la distance</b>.<br>Combien de coureurs du peloton allez-vous dépasser ?',
