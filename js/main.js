@@ -1,0 +1,411 @@
+// ツール・ド・フランス 2026 ライド: 画面・操作・セーブ・ゲームの流れ
+import * as THREE from '../vendor/three.module.min.js';
+import { STAGES, CAT_NAME, TYPE_NAME } from './stages.js';
+import { Course, SCALE } from './course.js';
+import { Race, V_CRUISE, FINISH_PTS } from './race.js';
+import { World } from './world.js';
+import { Sfx } from './audio.js';
+
+const $ = (id) => document.getElementById(id);
+const isTouch = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
+if (isTouch) document.body.classList.add('touch');
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('tdf26.' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('tdf26.' + k, JSON.stringify(v)); } catch (e) { /* 保存できなくても遊べる */ } },
+  del(k) { try { localStorage.removeItem('tdf26.' + k); } catch (e) { /* なし */ } },
+};
+const kmh = (v) => v * 3.6;
+const fmtTime = (t) => { const h = Math.floor(t / 3600), m = Math.floor((t % 3600) / 60), s = t % 60; const ss = `${s < 10 ? '0' : ''}${s.toFixed(1)}`; return h ? `${h}:${m < 10 ? '0' : ''}${m}:${ss}` : `${m}:${ss}`; };
+const realKm = (d) => d / SCALE / 1000;
+const LM_NAME = {
+  sagrada: 'サグラダ・ファミリア', harbor: 'バルセロナ港', palau: 'カタルーニャ美術館', tower: 'モンジュイックの塔', arena: 'アレナス・デ・バルセロナ', amphitheater: 'タラゴナの円形劇場',
+  monastery: '修道院', fort: 'モン・ルイの城塞', skistation: 'スキーリゾート', cite: 'カルカソンヌのシテ', foix: 'フォワ城', castle: '古城', chateaupau: 'ポー城',
+  picdumidi: 'ピック・デュ・ミディ', giant: 'トゥールマレーの巨人像', cirque: 'ガヴァルニー圏谷', bourse: 'ブルス広場', miroir: '水鏡', pontdepierre: 'ピエール橋', domes: 'サン・フロン大聖堂',
+  church: '村の教会', cathedral: 'サン・シール大聖堂', opera: 'ヴィシーのオペラ座', viaduct: '高架橋', puymary: 'ピュイ・マリー', cows: 'サレール牛', circuit: 'マニクール・サーキット',
+  lion: 'ベルフォールのライオン', citadel: 'ベルフォール城塞', alsace: 'アルザスの家並み', radar: 'グラン・バロンのレーダー', montblanc: 'モンブラン', meije: 'ラ・メイジュ', ecrinspeak: 'エクラン山塊',
+  granier: 'グラニエ山', cross: 'クロワ・ド・フェール (鉄の十字架)', desgrange: 'アンリ・デグランジュ記念碑', leman: 'レマン湖', palace: 'エヴィアンの宮殿', chateau: 'トワリー城', eiffel: 'エッフェル塔',
+  arc: '凱旋門', sacrecoeur: 'サクレ・クール寺院', louvre: 'ルーヴル美術館', lake: '湖', river: '川', pyreneesrange: 'ピレネー山脈', sea: '地中海',
+};
+
+// ---------- 描画の準備 ----------
+const renderer = new THREE.WebGLRenderer({ antialias: !isTouch, powerPreference: 'high-performance' });
+let pixelRatio = Math.min(devicePixelRatio, isTouch ? 1.25 : 2);
+renderer.setPixelRatio(pixelRatio);
+renderer.setSize(innerWidth, innerHeight);
+$('app').appendChild(renderer.domElement);
+const world = new World(renderer, isTouch);
+const camera = world.camera;
+addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); });
+const sfx = new Sfx();
+sfx.setMute(store.get('mute', false));
+$('muteBtn').textContent = sfx.muted ? '🔇' : '🔊';
+
+// ---------- ゲームの状態 ----------
+const game = { state: 'title', stage: 0, course: null, race: null, countdown: 0, lastPassed: 0, saveT: 0, shake: 0, msgT: 0, placeShown: new Set() };
+if (location.search.includes('debug')) window.game = game;
+// 記録: 各ステージの星・順位・タイム・抜いた人数、累計の山岳・ポイント
+const progress = store.get('progress', { cleared: 0, stages: {} });
+
+function loadStage(i) {
+  game.stage = i;
+  const st = STAGES[i];
+  game.course = new Course(st);
+  game.race = new Race(game.course);
+  world.build(game.course, game.race);
+  game.lastPassed = 0;
+  game.placeShown = new Set();
+  game.lastClimb = null;
+  game.flammeShown = false;
+}
+
+// ---------- 入力 ----------
+const keys = new Set();
+const touch = { left: false, right: false, brake: false, dash: false };
+addEventListener('keydown', (e) => {
+  if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', ' '].includes(e.key)) e.preventDefault();
+  keys.add(e.code);
+  sfx.resume();
+  if (e.code === 'KeyP' || e.code === 'Escape') togglePause();
+  if (e.code === 'KeyM') toggleMute();
+});
+addEventListener('keyup', (e) => keys.delete(e.code));
+addEventListener('blur', () => keys.clear());
+const steerInput = () => (keys.has('ArrowLeft') || keys.has('KeyA') || touch.left ? -1 : 0) + (keys.has('ArrowRight') || keys.has('KeyD') || touch.right ? 1 : 0);
+const brakeInput = () => keys.has('ArrowDown') || keys.has('KeyS') || touch.brake;
+const dashInput = () => keys.has('ArrowUp') || keys.has('KeyW') || keys.has('ShiftLeft') || keys.has('ShiftRight') || keys.has('Space') || touch.dash;
+for (const [id, k] of [['tLeft', 'left'], ['tRight', 'right'], ['tBrake', 'brake'], ['tDash', 'dash']]) {
+  const el = $(id);
+  const on = (e) => { e.preventDefault(); touch[k] = true; el.classList.add('on'); sfx.resume(); };
+  const off = (e) => { e.preventDefault(); touch[k] = false; el.classList.remove('on'); };
+  el.addEventListener('pointerdown', on);
+  el.addEventListener('pointerup', off);
+  el.addEventListener('pointercancel', off);
+  el.addEventListener('pointerleave', off);
+}
+
+// ---------- 画面の切り替え ----------
+const PANELS = ['title', 'select', 'intro', 'howto', 'pause', 'result'];
+function show(id) { for (const p of PANELS) $(p).classList.toggle('hidden', p !== id); $('hud').classList.toggle('hidden', !!id && id !== 'pause'); }
+function hideAll() { for (const p of PANELS) $(p).classList.add('hidden'); $('hud').classList.remove('hidden'); }
+
+function toTitle() {
+  game.state = 'title';
+  show('title');
+  const sv = store.get('save', null);
+  $('contBtn').classList.toggle('hidden', !sv);
+  $('contInfo').textContent = sv ? `第${STAGES[sv.stage].no}ステージ ${STAGES[sv.stage].from} → ${STAGES[sv.stage].to}　${realKm(sv.race.P.d).toFixed(1)}km 地点から` : '';
+  const n = Object.keys(progress.stages).length;
+  let wins = 0, passes = 0; for (const k in progress.stages) { if (progress.stages[k].rank === 1) wins++; passes += progress.stages[k].passes; }
+  $('tour').innerHTML = n ? `完走 ${n} / 21 ステージ　ステージ優勝 ${wins}　抜いた人 合計 ${passes} 人` : '';
+  $('hud').classList.add('hidden');
+}
+function openSelect() {
+  show('select');
+  $('hud').classList.add('hidden');
+  const g = $('stageGrid');
+  g.innerHTML = '';
+  STAGES.forEach((st, i) => {
+    const rec = progress.stages[i];
+    const b = document.createElement('button');
+    b.className = 'stage' + (i === progress.cleared ? ' cur' : '');
+    b.disabled = i > progress.cleared;
+    const stars = rec ? '★'.repeat(rec.stars) + '☆'.repeat(3 - rec.stars) : i > progress.cleared ? '🔒' : '';
+    b.innerHTML = `<b>第${st.no}ステージ</b><span class="ty ${st.type}">${TYPE_NAME[st.type]}</span><br>${st.date} ${st.from} → ${st.to}<br>${st.km}km <span class="st">${stars}</span>${rec ? ` ${rec.rank}位` : ''}`;
+    b.onclick = () => openIntro(i);
+    g.appendChild(b);
+  });
+}
+function openIntro(i) {
+  show('intro');
+  $('hud').classList.add('hidden');
+  const st = STAGES[i];
+  const c = new Course(st);
+  $('introHead').innerHTML = `<div class="no">第${st.no}ステージ　${st.date}　${TYPE_NAME[st.type]}</div><div class="route">${st.from} → ${st.to}</div><div class="meta">実際の距離 ${st.km} km → ゲームでは ${(c.L / 1000).toFixed(2)} km（1/10）</div>`;
+  drawProfile($('introProfile'), c, null, true);
+  $('introClimbs').innerHTML = c.climbs.map((k) => `<span>${CAT_NAME[k.cat]} ${k.name}（${realKm(k.top).toFixed(1)}km地点・${realKm(k.len).toFixed(1)}km・${k.avg.toFixed(1)}%）</span>`).join('') + (c.sprint ? `<span>中間スプリント ${realKm(c.sprint).toFixed(0)}km地点</span>` : '');
+  $('introDesc').textContent = st.desc;
+  $('goBtn').onclick = () => startStage(i, null);
+}
+
+function startStage(i, saveData) {
+  $('loading').classList.remove('hidden');
+  $('loadMsg').textContent = `第${STAGES[i].no}ステージのコースを作っています…`;
+  setTimeout(() => {
+    loadStage(i);
+    if (saveData) game.race.load(saveData);
+    else store.set('save', { stage: i, race: game.race.save() });
+    hideAll();
+    $('loading').classList.add('hidden');
+    game.state = 'countdown';
+    game.countdown = 3.2;
+    game.lastPassed = game.race.passedCount();
+    game.saveT = 0;
+    flash(saveData ? `第${STAGES[i].no}ステージ　つづきから` : `第${STAGES[i].no}ステージ<small>${STAGES[i].from} → ${STAGES[i].to}</small>`, 2.6, 'place');
+    sfx.resume();
+  }, 30);
+}
+
+function saveNow() {
+  if (!game.race || game.race.P.finished) return;
+  store.set('save', { stage: game.stage, race: game.race.save() });
+}
+function togglePause() {
+  if (game.state === 'play' || game.state === 'countdown') {
+    game.prevState = game.state;
+    game.state = 'pause';
+    saveNow();
+    show('pause');
+    $('hud').classList.remove('hidden');
+  } else if (game.state === 'pause') {
+    hideAll();
+    game.state = 'countdown'; game.countdown = 1.6;
+  }
+}
+function toggleMute() { sfx.setMute(!sfx.muted); store.set('mute', sfx.muted); $('muteBtn').textContent = sfx.muted ? '🔇' : '🔊'; }
+document.addEventListener('visibilitychange', () => { if (document.hidden && (game.state === 'play' || game.state === 'countdown')) togglePause(); });
+addEventListener('pagehide', saveNow);
+
+$('pauseBtn').onclick = (e) => { e.stopPropagation(); togglePause(); };
+$('pauseBtn').addEventListener('pointerdown', (e) => e.stopPropagation());
+$('muteBtn').onclick = () => toggleMute();
+$('resumeBtn').onclick = () => togglePause();
+$('restartBtn').onclick = () => { store.del('save'); startStage(game.stage, null); };
+$('quitBtn').onclick = () => { saveNow(); toTitle(); };
+$('contBtn').onclick = () => { const sv = store.get('save', null); if (sv) startStage(sv.stage, sv.race); };
+$('newBtn').onclick = () => openSelect();
+$('selBack').onclick = () => toTitle();
+$('introBack').onclick = () => openSelect();
+$('howtoBtn').onclick = () => show('howto');
+$('howtoBack').onclick = () => { show('title'); $('hud').classList.add('hidden'); };
+$('resetBtn').onclick = () => { if (confirm('クリアの記録とセーブを消しますか？')) { store.del('progress'); store.del('save'); progress.cleared = 0; progress.stages = {}; toTitle(); } };
+$('nextBtn').onclick = () => { const n = Math.min(20, game.stage + 1); openIntro(n); };
+$('retryBtn').onclick = () => startStage(game.stage, null);
+$('resTitleBtn').onclick = () => toTitle();
+for (const b of document.querySelectorAll('.panel button')) b.addEventListener('click', () => sfx.resume());
+
+// ---------- メッセージ ----------
+let flashTimer = null;
+function flash(html, sec = 1.4, cls = '') {
+  const el = $('msg');
+  el.innerHTML = html; el.className = 'show ' + cls;
+  clearTimeout(flashTimer);
+  flashTimer = setTimeout(() => { el.className = cls; }, sec * 1000);
+}
+function popup(text, cls = '') {
+  const el = document.createElement('div');
+  el.className = 'pop ' + cls; el.textContent = text;
+  $('pops').appendChild(el);
+  setTimeout(() => el.remove(), 1100);
+}
+function fx(cls) { const el = $('flashFx'); el.className = 'on ' + cls; requestAnimationFrame(() => requestAnimationFrame(() => { el.className = cls; })); }
+
+function handleEvents() {
+  const race = game.race;
+  for (const e of race.events) {
+    if (e.type === 'noStamina') { flash('体力切れ！', 1.2, 'warn'); sfx.empty(); }
+    else if (e.type === 'feed') { flash('補給成功！<small>サコッシュを受け取って体力満タン</small>', 2); sfx.feed(); }
+    else if (e.type === 'graze') { popup('接触！', 'bad'); sfx.graze(); game.shake = 0.25; vibrate(30); }
+    else if (e.type === 'crash') {
+      const by = { rider: '前の選手に追突', island: '中央分離帯に激突', moto: 'バイクに接触', fan: '観客と接触' }[e.data] || '';
+      flash(`落車！<small>${by}…その地点から再スタート</small>`, 2.2, 'warn'); sfx.crash(); game.shake = 0.8; fx('red'); vibrate([80, 40, 120]);
+    } else if (e.type === 'respawn') { popup('再スタート！'); }
+    else if (e.type === 'kom') { const d = e.data; flash(`<b>山岳賞 ${CAT_NAME[d.cat]}</b> ${d.name}<small>${d.rank}位で通過${d.pts ? `　+${d.pts} pt` : ''}</small>`, 2.8, 'kom'); sfx.bell(); }
+    else if (e.type === 'sprint') { flash(`中間スプリント ${e.data.rank}位<small>${e.data.pts ? `ポイント +${e.data.pts}` : 'ポイントなし'}</small>`, 2.2, 'place'); sfx.bell(); }
+    else if (e.type === 'finish') { finishStage(); }
+  }
+  race.events.length = 0;
+}
+function vibrate(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) { /* 振動できない端末 */ } }
+
+function finishStage() {
+  const race = game.race, st = STAGES[game.stage];
+  game.state = 'finish';
+  game.finishWait = 3.5;
+  store.del('save');
+  const rank = race.finishRank, time = race.finishT;
+  const passes = race.total - (rank - 1);
+  const stars = rank === 1 ? 3 : rank <= 10 ? 2 : 1;
+  const fpts = (FINISH_PTS[st.type] || [])[rank - 1] || 0;
+  race.pts += fpts;
+  const prev = progress.stages[game.stage];
+  const rec = { rank, time, passes, stars, kom: race.kom, pts: race.pts };
+  if (!prev || rank < prev.rank || (rank === prev.rank && time < prev.time)) progress.stages[game.stage] = rec;
+  else progress.stages[game.stage] = { ...prev, stars: Math.max(prev.stars, stars), kom: Math.max(prev.kom || 0, race.kom), pts: Math.max(prev.pts || 0, race.pts) };
+  progress.cleared = Math.max(progress.cleared, Math.min(20, game.stage + 1));
+  if (game.stage === 20) progress.allDone = true;
+  store.set('progress', progress);
+  game.result = { rank, time, passes, stars, fpts };
+  flash(rank === 1 ? 'ステージ優勝！！' : `ゴール！ ${rank}位`, 3, 'place');
+  sfx.fanfare(); fx('');
+}
+function showResult() {
+  const race = game.race, st = STAGES[game.stage], r = game.result;
+  show('result');
+  $('resHead').textContent = `第${st.no}ステージ　${st.from} → ${st.to}`;
+  $('resStars').textContent = '★'.repeat(r.stars) + '☆'.repeat(3 - r.stars);
+  $('resRank').innerHTML = r.rank === 1 ? 'ステージ優勝！' : `${r.rank}位でゴール`;
+  const total = race.total;
+  $('resStats').innerHTML = [
+    `タイム ${fmtTime(r.time)}`,
+    `抜いた人 <b>${r.passes} / ${total}</b> 人`,
+    `落車 ${race.crashes || 0} 回`,
+    race.komLog.length ? `山岳賞 ${race.komLog.map((k) => `${k.name} ${k.rank}位${k.pts ? ` +${k.pts}` : ''}`).join('、')}` : '',
+    `ポイント +${race.pts}（中間${race.sprintRank ? ` ${race.sprintRank}位` : 'なし'}・ゴール +${r.fpts}）`,
+  ].filter(Boolean).join('<br>');
+  // 累計
+  let kom = 0, pts = 0, wins = 0, time = 0, n = 0, passes = 0;
+  for (const k in progress.stages) { const s = progress.stages[k]; kom += s.kom || 0; pts += s.pts || 0; time += s.time; n++; passes += s.passes; if (s.rank === 1) wins++; }
+  const j = [];
+  if (wins > 0) j.push(`<span class="jersey y">ステージ優勝 ${wins}</span>`);
+  if (pts > 0) j.push(`<span class="jersey g">ポイント ${pts}</span>`);
+  if (kom > 0) j.push(`<span class="jersey p">山岳 ${kom}</span>`);
+  j.push(`<span class="jersey w">抜いた人 ${passes}</span>`);
+  $('resTotal').innerHTML = `ここまでの成績（${n}/21 ステージ）　合計タイム ${fmtTime(time)}<br>${j.join(' ')}` +
+    (game.stage === 20 ? `<br><b style="color:#ffd400;font-size:18px">🏆 パリ・シャンゼリゼに到着！ ツール・ド・フランス完走おめでとう！</b>` : '');
+  $('nextBtn').classList.toggle('hidden', game.stage >= 20);
+}
+
+// ---------- 高低図 ----------
+function drawProfile(cv, c, race, big = false) {
+  const g = cv.getContext('2d'), W = cv.width, H = cv.height;
+  g.clearRect(0, 0, W, H);
+  let mn = Infinity, mx = -Infinity;
+  for (let i = 0; i <= c.L; i += 10) { mn = Math.min(mn, c.y[i]); mx = Math.max(mx, c.y[i]); }
+  const pad = big ? 26 : 12, top = big ? 34 : 18;
+  const rng = Math.max(25, mx - mn);
+  const X = (d) => pad + (d / c.L) * (W - pad * 2), Y = (e) => H - pad - ((e - mn) / rng) * (H - pad - top);
+  const grd = g.createLinearGradient(0, top, 0, H);
+  grd.addColorStop(0, '#ffcf4d'); grd.addColorStop(1, '#c46a1c');
+  g.beginPath(); g.moveTo(X(0), H - pad);
+  for (let i = 0; i <= c.L; i += Math.max(5, Math.floor(c.L / 400))) g.lineTo(X(i), Y(c.y[i]));
+  g.lineTo(X(c.L), Y(c.y[c.L])); g.lineTo(X(c.L), H - pad); g.closePath();
+  g.fillStyle = grd; g.fill();
+  g.fillStyle = '#fff'; g.font = `bold ${big ? 22 : 18}px sans-serif`; g.textAlign = 'center';
+  for (const k of c.climbs) {
+    g.fillStyle = k.cat === 'HC' ? '#ff4f5e' : '#fff';
+    g.fillText(k.cat === 'HC' ? 'HC' : k.cat, X(k.top), Y(c.y[Math.round(k.top)]) - 6);
+  }
+  if (big) {
+    g.fillStyle = 'rgba(255,255,255,0.7)'; g.font = '18px sans-serif';
+    g.textAlign = 'left'; g.fillText(`${Math.round(c.y[0] / SCALE)}m`, 4, Y(c.y[0]) - 6);
+    g.textAlign = 'right'; g.fillText(`${Math.round(mx / SCALE)}m`, W - 4, top - 10);
+  }
+  if (c.sprint) { g.fillStyle = '#1aa04a'; g.fillRect(X(c.sprint) - 2, H - pad - 14, 4, 14); }
+  if (race) {
+    // 前の選手 (点)、プレイヤー (黄色)
+    g.fillStyle = 'rgba(255,255,255,0.75)';
+    for (const r of race.riders) if (r.d > race.P.d && r.d < c.L) g.fillRect(X(r.d) - 1, Y(c.elev(r.d)) - 9, 2, 5);
+    const x = X(Math.min(c.L, race.P.d)), y = Y(c.elev(race.P.d));
+    g.fillStyle = '#ffd400'; g.beginPath(); g.arc(x, y - 4, big ? 9 : 7, 0, 7); g.fill();
+    g.strokeStyle = '#000'; g.lineWidth = 2; g.stroke();
+  }
+}
+
+// ---------- 画面 (HUD) ----------
+function updateHud() {
+  const race = game.race, c = game.course, P = race.P;
+  $('hTime').textContent = fmtTime(race.P.finished ? race.finishT : race.t);
+  const dk = Math.min(realKm(P.d), STAGES[game.stage].km);
+  $('hDist').textContent = `${dk.toFixed(1)} / ${STAGES[game.stage].km.toFixed(1)} km`;
+  $('hBar').style.width = `${Math.min(100, (P.d / c.L) * 100)}%`;
+  // 次の目標
+  let next = `ゴールまで ${realKm(Math.max(0, c.L - P.d)).toFixed(1)}km`;
+  const cl = c.climbs.find((k) => k.top > P.d);
+  if (cl && cl.top - P.d < c.L) next = `${cl.name}（${CAT_NAME[cl.cat]}）まで ${realKm(cl.top - P.d).toFixed(1)}km`;
+  if (c.sprint && c.sprint > P.d && (!cl || c.sprint < cl.top)) next = `中間スプリントまで ${realKm(c.sprint - P.d).toFixed(1)}km`;
+  if (!cl || c.L - P.d < 1000 * SCALE * 3) next = `ゴールまで ${realKm(Math.max(0, c.L - P.d)).toFixed(1)}km`;
+  $('hNext').textContent = next;
+  const passed = race.passedCount();
+  $('hPassed').textContent = `${passed}`;
+  $('hRank').textContent = `${race.total - passed + 1}位`;
+  const g = c.grade(P.d) * 100;
+  const ge = $('hGrade');
+  ge.textContent = `${g >= 0 ? '上り' : '下り'} ${Math.abs(g).toFixed(1)}%`;
+  ge.className = g > 6 ? 'steep' : g > 1.5 ? 'up' : g < -1.5 ? 'down' : '';
+  $('hDraft').classList.toggle('hidden', !(P.draft > 0.3));
+  const gr = race.groupsAhead(1)[0];
+  const kindName = { break: '逃げ集団', chase: '追走集団', peloton: 'メイン集団', grupetto: 'グルペット', solo: '選手', tt: '選手', ttt: 'チーム', pack: '集団' };
+  $('hAhead').textContent = gr ? `前の${gr.n > 2 || gr.kind === 'ttt' ? kindName[gr.kind] || '集団' : '選手'}（${gr.n}人）まで ${Math.max(0, gr.tail - P.d).toFixed(0)}m` : '前には誰もいない！';
+  $('hPts').textContent = race.kom || race.pts ? `山岳 ${race.kom}pt ／ ポイント ${race.pts}pt` : '';
+  $('hSpeed').textContent = Math.round(kmh(P.v));
+  const sEl = $('hStamina');
+  sEl.style.width = `${P.stamina}%`;
+  sEl.className = P.dashLock || P.stamina < 20 ? 'low' : P.dashing ? 'dash' : '';
+  drawProfile($('profile'), c, race);
+}
+
+// ---------- 1コマ ----------
+let last = performance.now(), hudT = 0;
+const camPos = new THREE.Vector3(), camLook = new THREE.Vector3();
+let camInit = false;
+function loop(now) {
+  requestAnimationFrame(loop);
+  const dt = Math.min(0.05, (now - last) / 1000);
+  last = now;
+  const time = now / 1000;
+  if (!game.race) { renderer.render(world.scene, camera); return; }
+  const race = game.race;
+  if (game.state === 'countdown') {
+    const before = Math.ceil(game.countdown);
+    game.countdown -= dt;
+    const after = Math.ceil(game.countdown);
+    if (after !== before && after >= 0 && after <= 3) { sfx.count(after === 0); $('count').textContent = after > 0 ? after : 'GO!'; $('count').classList.add('show'); }
+    if (game.countdown <= 0) { game.state = 'play'; setTimeout(() => $('count').classList.remove('show'), 600); }
+  }
+  if (game.state === 'play' || game.state === 'finish') {
+    const input = game.state === 'play' ? { steer: steerInput(), dash: dashInput(), brake: brakeInput() } : { steer: 0, dash: false, brake: false };
+    let n = Math.ceil(dt / (1 / 60));
+    for (let k = 0; k < n; k++) race.step(dt / n, input);
+    handleEvents();
+    // 抜いた数
+    const passed = race.passedCount();
+    if (passed > game.lastPassed && !race.P.finished) { popup(`+${passed - game.lastPassed}`, 'pass'); sfx.pass(); }
+    game.lastPassed = passed;
+    // 名所・峠・残り1km
+    const c = game.course, P = race.P;
+    for (const m of c.stage.marks || []) {
+      const d = m[0] * 1000 * SCALE;
+      const key = m[0] + m[1];
+      if (!game.placeShown.has(key) && P.d > d - 60 && P.d < d + 30 && LM_NAME[m[1]] && !['lake', 'river', 'sea'].includes(m[1])) { game.placeShown.add(key); flash(LM_NAME[m[1]], 2.2, 'place'); }
+    }
+    const cl = c.climbAt(P.d);
+    if (cl && cl !== game.lastClimb && P.d - cl.start < 40) { game.lastClimb = cl; flash(`${CAT_NAME[cl.cat]}山岳 ${cl.name}<small>${realKm(cl.len).toFixed(1)}km・平均 ${cl.avg.toFixed(1)}%</small>`, 3, 'kom'); }
+    if (!game.flammeShown && c.L - P.d < 1000 * SCALE && c.L > 300) { game.flammeShown = true; flash('残り 1 km！', 1.8, 'warn'); }
+    if (P.cobble) { game.cobT = (game.cobT || 0) - dt; if (game.cobT <= 0) { game.cobT = Math.max(0.07, 0.6 / (P.v + 1)); game.shake = Math.max(game.shake, 0.07); sfx.cobble(); } }
+    // 自動セーブ
+    game.saveT -= dt;
+    if (game.saveT <= 0 && game.state === 'play') { game.saveT = 3; saveNow(); }
+    if (game.state === 'finish') { game.finishWait -= dt; if (game.finishWait <= 0) { game.state = 'result'; showResult(); } }
+  }
+  // 描画
+  world.update(dt, time, camera);
+  const P = race.P, c = game.course;
+  const CAM_BACK = isTouch ? 4.2 : 5.2, CAM_UP = isTouch ? 1.8 : 2.0;
+  const back = c.world(P.d - CAM_BACK, P.u * 0.8, {});
+  const ahead = c.world(P.d + 12, P.u * 0.85, {});
+  const sp = Math.min(1, P.v / 20);
+  const tp = new THREE.Vector3(back.x, back.y + CAM_UP - sp * 0.3, back.z);
+  const tl = new THREE.Vector3(ahead.x, ahead.y + 0.9, ahead.z);
+  if (!camInit || game.state === 'countdown' && game.countdown > 3) { camPos.copy(tp); camLook.copy(tl); camInit = true; }
+  camPos.lerp(tp, Math.min(1, dt * 8));
+  camLook.lerp(tl, Math.min(1, dt * 8));
+  camera.position.copy(camPos);
+  if (game.shake > 0) { game.shake = Math.max(0, game.shake - dt); camera.position.x += (Math.random() - 0.5) * game.shake * 0.6; camera.position.y += (Math.random() - 0.5) * game.shake * 0.6; }
+  camera.lookAt(camLook);
+  camera.fov = 66 + sp * 8; camera.updateProjectionMatrix();
+  // 音
+  let crowd = 0;
+  for (const p of world.crowd) if (Math.abs(p.d - P.d) < 30) crowd++;
+  sfx.update(P.v, Math.min(1, crowd / 60), game.state === 'play');
+  hudT -= dt;
+  if (hudT <= 0 && game.state !== 'title') { hudT = 0.1; updateHud(); }
+  renderer.render(world.scene, camera);
+}
+
+// ---------- はじめ ----------
+$('loading').classList.add('hidden');
+// タイトルの後ろに第1ステージの景色を見せる
+loadStage(Math.min(20, progress.cleared));
+toTitle();
+requestAnimationFrame(loop);
+void V_CRUISE;

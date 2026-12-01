@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%9A%B4%3C/text%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0d1520">
+<title>ツール・ド・フランス 2026 ライド</title>
+<meta name="description" content="ツール・ド・フランス2026の全21ステージを1/10の距離で走るブラウザ3Dゲーム。前を走る大集団を何人抜けるか！">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app"></div>
+
+<div id="loading"><div class="logo">ツール・ド・フランス 2026</div><div id="loadMsg">読み込んでいます…</div></div>
+
+<div id="hud" class="hidden">
+  <div id="hTop">
+    <div class="box"><div class="lbl">TIME</div><div id="hTime">0:00.0</div></div>
+    <div class="box wide"><div id="hDist">0.0 / 0.0 km</div><div class="bar"><div id="hBar"></div></div><div id="hNext"></div></div>
+    <div class="box"><div class="lbl">抜いた人</div><div id="hPassed">0</div></div>
+    <div class="box"><div class="lbl">順位</div><div id="hRank">-</div></div>
+  </div>
+  <canvas id="profile" width="520" height="200"></canvas>
+  <div id="hSide"><div id="hGrade"></div><div id="hDraft" class="hidden">スリップストリーム</div><div id="hAhead"></div><div id="hPts"></div></div>
+  <div id="hSpeedBox"><span id="hSpeed">0</span><small>km/h</small>
+    <div class="stam"><div class="lbl">体力</div><div class="sbar"><div id="hStamina"></div></div></div>
+  </div>
+  <div id="msg"></div>
+  <div id="pops"></div>
+  <div id="count"></div>
+  <button id="pauseBtn" class="icon" aria-label="ポーズ">❚❚</button>
+  <button id="muteBtn" class="icon" aria-label="音">🔊</button>
+  <div id="touch">
+    <div class="left"><button id="tLeft">◀</button><button id="tRight">▶</button></div>
+    <div class="right"><button id="tBrake">ブレーキ</button><button id="tDash">ダッシュ</button></div>
+  </div>
+  <div id="flashFx"></div>
+</div>
+
+<div id="title" class="panel hidden">
+  <div class="tdf">TOUR DE FRANCE 2026</div>
+  <h1>ツール・ド・フランス<br><span>全21ステージ ライド</span></h1>
+  <p class="sub">バルセロナからパリまで、2026年の全21ステージを<b>1/10の距離</b>で走破しよう。<br>前を走る大集団を、何人抜けるか！</p>
+  <button id="contBtn" class="big hidden">つづきから</button>
+  <div id="contInfo" class="note"></div>
+  <button id="newBtn" class="big">ステージを選ぶ</button>
+  <div id="tour"></div>
+  <div class="row"><button id="howtoBtn">遊び方</button><button id="resetBtn" class="small">記録を消す</button></div>
+  <p class="credit">コースは2026年大会の公式発表ルート (スタート・ゴール・距離・主な峠) をもとに再構成したものです。チーム・選手は架空です。<br>本ゲームは非公式のファンメイド作品で、A.S.O.・ツール・ド・フランスとは関係ありません。</p>
+</div>
+
+<div id="select" class="panel wide hidden">
+  <h2>ステージを選ぶ</h2>
+  <div id="stageGrid"></div>
+  <button id="selBack">タイトルへ</button>
+</div>
+
+<div id="intro" class="panel wide hidden">
+  <div id="introHead"></div>
+  <canvas id="introProfile" width="1040" height="260"></canvas>
+  <div id="introClimbs"></div>
+  <p id="introDesc"></p>
+  <button id="goBtn" class="big">スタート</button>
+  <button id="introBack">もどる</button>
+</div>
+
+<div id="howto" class="panel hidden">
+  <h2>遊び方</h2>
+  <table class="keys">
+    <tr><th></th><th>パソコン</th><th>スマホ</th></tr>
+    <tr><td>右・左</td><td>← → ／ A D</td><td>◀ ▶</td></tr>
+    <tr><td>ブレーキ</td><td>↓ ／ S</td><td>ブレーキ</td></tr>
+    <tr><td>ダッシュ</td><td>↑ ／ W ／ Space</td><td>ダッシュ</td></tr>
+    <tr><td>ポーズ</td><td>P ／ Esc</td><td>❚❚</td></tr>
+  </table>
+  <ul class="rules">
+    <li>ふだんは自動で<b>時速40km</b>までこぎます。40kmまでの加速は体力を使いません。<b>ダッシュで40kmを超えるときだけ体力</b>を使い、ゼロになると40kmより上へはダッシュできません（使っていないと回復）</li>
+    <li>前の選手のすぐ後ろ（スリップストリーム）に入ると、体力を使わずに時速44kmまで出せて、体力の回復も速くなります</li>
+    <li>坂は実際の勾配どおり。上りは遅く、下りは時速80km！</li>
+    <li>前には大勢の選手（逃げ集団・メイン集団・グルペット…）が走っています。<b>何人抜いたか</b>がスコアです。全員抜けばステージ優勝！</li>
+    <li>前の選手に勢いよく突っ込んだり、中央分離帯・バイク・道にはみ出した観客にぶつかると<b>落車</b>。ゲームオーバーにはならず、<b>その地点から再スタート</b>できます（タイムは進みます）</li>
+    <li>補給所では、道の右端に寄ってスタッフからサコッシュを受け取ると体力が満タンに</li>
+    <li>峠の頂上を上位で通過すると山岳ポイント、中間スプリントやゴールの順位でポイントがもらえます</li>
+    <li>ゴールすると<b>クリア</b>、次のステージに進めます。走っている途中は<b>自動でセーブ</b>。ポーズしてタイトルに戻っても「つづきから」で同じ地点から再開できます</li>
+  </ul>
+  <button id="howtoBack">もどる</button>
+</div>
+
+<div id="pause" class="panel small hidden">
+  <h2>ポーズ</h2>
+  <p class="note">いまの地点まで自動でセーブしました</p>
+  <button id="resumeBtn" class="big">つづける</button>
+  <button id="restartBtn">ステージを最初から</button>
+  <button id="quitBtn">タイトルへ</button>
+</div>
+
+<div id="result" class="panel hidden">
+  <div id="resHead"></div>
+  <div id="resStars"></div>
+  <div id="resRank"></div>
+  <div id="resStats"></div>
+  <div id="resTotal"></div>
+  <button id="nextBtn" class="big">次のステージへ</button>
+  <button id="retryBtn">もう一度</button>
+  <button id="resTitleBtn">タイトルへ</button>
+</div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
