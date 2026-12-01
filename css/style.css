@@ -112,9 +112,14 @@ body.touch #hSpeedBox { bottom: 108px; }
 @media (max-width: 700px) {
   #hTop { max-width: calc(100vw - 16px); }
   body.touch #hTop { left: max(8px, env(safe-area-inset-left)); right: max(8px, env(safe-area-inset-right)); max-width: none; }
-  body.touch #pauseBtn, body.touch #muteBtn { top: calc(max(8px, env(safe-area-inset-top)) + 62px); }
-  body.touch #profile { top: calc(max(8px, env(safe-area-inset-top)) + 62px); bottom: auto; width: min(200px, 52vw); height: 64px; }
-  body.touch #hSide { top: calc(max(8px, env(safe-area-inset-top)) + 132px); }
+  body.touch #pauseBtn, body.touch #muteBtn, body.touch #hSide { top: calc(max(8px, env(safe-area-inset-top)) + 62px); }
+  /* 縦画面: ボタンはできるだけ下へ。スピードは左、高低図は小さくして同じ段の右に (真ん中の視界を空ける) */
+  body.touch #touch { bottom: max(6px, env(safe-area-inset-bottom)); }
+  body.touch #hSpeedBox { left: max(14px, env(safe-area-inset-left)); transform: none; text-align: left; bottom: calc(max(6px, env(safe-area-inset-bottom)) + 112px); }
+  body.touch #hSpeed { font-size: 44px; }
+  body.touch .stam { justify-content: flex-start; }
+  body.touch .sbar { width: min(150px, 36vw); }
+  body.touch #profile { top: auto; bottom: calc(max(6px, env(safe-area-inset-bottom)) + 114px); right: max(10px, env(safe-area-inset-right)); width: min(160px, 40vw); height: 54px; }
   body.touch #muteBtn { left: 56px; }
   #hTop .box { padding: 3px 7px; min-width: 56px; }
   #hTop .box.wide { min-width: 150px; }
@@ -145,6 +150,9 @@ body.touch #pauseBtn, body.touch #muteBtn { width: 40px; height: 40px; font-size
   body.touch #hSpeedBox { bottom: 14px; }
   #pauseBtn, #muteBtn { top: 150px; }
   body.touch #hTop { max-width: calc(100vw - 230px); width: 470px; }
+  body.touch #touch { bottom: max(6px, env(safe-area-inset-bottom)); }
+  body.touch #profile { width: 170px; height: 62px; }
+  body.touch #hSide { top: calc(max(8px, env(safe-area-inset-top)) + 80px); }
   /* 横画面のスマホ: ステージ説明を詰めて、スタートを横に並べる */
   #intro.panel { width: min(900px, calc(100vw - 24px)); padding: 10px 16px 12px; }
   #introHead { line-height: 1.3; }
@@ -154,7 +162,6 @@ body.touch #pauseBtn, body.touch #muteBtn { width: 40px; height: 40px; font-size
   #introDesc { font-size: 12.5px; line-height: 1.45; margin: 6px 0; }
   .introBtns { bottom: -12px; margin: 0 -16px -12px; padding: 4px 12px 8px; display: flex; justify-content: center; align-items: center; gap: 8px; }
   .introBtns button.big { margin: 0; padding: 9px 40px; font-size: 18px; }
-  body.touch #hSide { top: 96px; }
   body.touch #pauseBtn, body.touch #muteBtn { top: calc(max(8px, env(safe-area-inset-top)) + 62px); left: max(10px, env(safe-area-inset-left)); right: auto; }
   body.touch #muteBtn { left: calc(max(10px, env(safe-area-inset-left)) + 48px); }
 }
