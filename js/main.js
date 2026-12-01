@@ -439,7 +439,7 @@ function loop(now) {
     // 選手が画面からはみ出さない角度まで、名所の方へ向ける
     const toP = new THREE.Vector3(pl.x + fx * 4, pl.y + 1.0, pl.z + fz * 4).sub(showPos), dist = toP.length();
     const dP = toP.clone().normalize(), dL = lm.focus.clone().sub(showPos).normalize();
-    const ang = dP.angleTo(dL), lim = THREE.MathUtils.degToRad((isTouch ? 24 : 30) + (lm.big ? 12 : 0));
+    const ang = dP.angleTo(dL), lim = THREE.MathUtils.degToRad((isTouch ? 30 : 36) + (lm.big ? 10 : 0));
     const tt = ang > 0 ? Math.min(1, lim / ang) : 0;
     const dir = new THREE.Vector3().copy(dP).lerp(dL, tt).normalize();
     const showLook = showPos.clone().addScaledVector(dir, dist);

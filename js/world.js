@@ -306,7 +306,7 @@ export class World {
       this.root.add(mesh);
       this.tMeshes.push(mesh);
     }
-    this.tCur = -1; this.tJob = null;
+    this.tCur = -1; this.tJob = null; this.tCenter = null; // 新しいステージでは、最初の 1 コマで地形を作る
   }
   // 地形を少しずつ計算する (1 コマで全部やると止まるので)
   terrainJob(cx, cz, budget) {
@@ -414,6 +414,7 @@ export class World {
       // 道の方を向く
       mesh.rotation.y = p.hd + (side > 0 ? Math.PI / 2 : -Math.PI / 2);
       if (kind === 'arc') mesh.rotation.y = p.hd;
+      if (kind === 'versailles') mesh.rotation.y += side * 0.55; // 走ってくる選手の方へ少し向ける
       this.root.add(mesh);
       // 案内カメラで見る所 (名所のまんなか) と大きさ
       mesh.updateMatrixWorld(true);

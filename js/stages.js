@@ -8,7 +8,7 @@ export const STAGES = [
   {
     no: 1, region: 'パリ郊外', from: 'ヴェルサイユ', to: 'サン＝ジェルマン＝アン＝レー', type: 'flat', kind: 'flatSprint', km: 150, scene: 'iledefrance', roadW: 9, curvy: 0.7,
     pts: [[0, 130], [30, 160], [60, 110], [90, 40], [120, 60], [150, 80]],
-    city: [[0, 3], [145, 150]], marks: [[0.6, 'versailles', 1, 260], [45, 'church', -1, 200], [90, 'river', 1, 5], [149.4, 'chateau', -1, 260]],
+    city: [[0, 3], [145, 150]], marks: [[0.6, 'versailles', 1, 170], [45, 'church', -1, 200], [90, 'river', 1, 5], [149.4, 'chateau', -1, 260]],
     sprint: 75, desc: 'ヴェルサイユ宮殿の金の門の前からスタート。セーヌ川の蛇行に沿って走り、ゴールは大集団のスプリント勝負！',
   },
   {

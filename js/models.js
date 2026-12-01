@@ -590,10 +590,156 @@ export const LANDMARKS = {
 };
 
 export function makeLandmark(kind) {
+  if (kind === 'versailles') return makeVersailles();
   const f = LANDMARKS[kind];
   if (!f) return null;
   const b = new Builder();
   f(b);
   if (!b.parts.length) return null;
   return b.mesh();
+}
+
+// ---------- ヴェルサイユ宮殿 (大理石の中庭 Cour de Marbre を正面から) ----------
+// 赤レンガの壁にクリーム色の石の付け柱と窓枠、アーチの窓と金の枠、胸像の飾り、
+// 青いスレートのマンサード屋根と金の飾り・丸い屋根窓、屋根の欄干と彫像、
+// 中央の棟の金の時計・金のバルコニー・赤大理石の柱、白黒の大理石の中庭、金の門
+function vTex(w, h, draw, rx = 1, ry = 1) {
+  const t = canvasTex(w, h, draw, true);
+  t.repeat.set(rx, ry);
+  return t;
+}
+function drawBrickBay(g, W, H, opts = {}) {
+  // レンガ
+  g.fillStyle = '#b0503a'; g.fillRect(0, 0, W, H);
+  for (let y = 0; y < H; y += 8) for (let x = (y / 8) % 2 ? -10 : 0; x < W; x += 20) { const v = Math.random() * 30 - 15; g.fillStyle = `rgb(${176 + v},${82 + v * 0.6},${58 + v * 0.5})`; g.fillRect(x + 1, y + 1, 18, 6); }
+  // 石の付け柱 (左右) と、階の帯
+  const P = W * 0.13;
+  for (const x of [0, W - P]) { g.fillStyle = '#e9dcc0'; g.fillRect(x, 0, P, H); for (let y = 0; y < H; y += 22) { g.fillStyle = 'rgba(0,0,0,0.1)'; g.fillRect(x, y, P, 2); } g.fillStyle = 'rgba(0,0,0,0.12)'; g.fillRect(x + P - 3, 0, 3, H); }
+  g.fillStyle = '#e4d6b8'; g.fillRect(0, H - 18, W, 18); g.fillStyle = 'rgba(0,0,0,0.18)'; g.fillRect(0, H - 18, W, 3);
+  g.fillStyle = '#e4d6b8'; g.fillRect(0, 0, W, 12);
+  // アーチの窓 (金色の枠)
+  const ww = W * 0.36, wh = H * 0.56, x0 = (W - ww) / 2, y0 = H * 0.3;
+  g.fillStyle = '#e9dcc0'; g.beginPath(); g.rect(x0 - 10, y0, ww + 20, wh + 8); g.arc(W / 2, y0, ww / 2 + 10, Math.PI, 0); g.fill();
+  g.fillStyle = '#c99a2e'; g.beginPath(); g.rect(x0 - 3, y0, ww + 6, wh + 2); g.arc(W / 2, y0, ww / 2 + 3, Math.PI, 0); g.fill();
+  const gl = g.createLinearGradient(0, y0 - ww / 2, 0, y0 + wh); gl.addColorStop(0, '#5f7488'); gl.addColorStop(0.5, '#8ea2b2'); gl.addColorStop(1, '#2f3c48');
+  g.fillStyle = gl; g.beginPath(); g.rect(x0 + 3, y0, ww - 6, wh - 4); g.arc(W / 2, y0, ww / 2 - 3, Math.PI, 0); g.fill();
+  g.strokeStyle = '#d9a63a'; g.lineWidth = 3;
+  for (let k = 1; k < 4; k++) { g.beginPath(); g.moveTo(x0 + 3, y0 + (wh * k) / 4); g.lineTo(x0 + ww - 3, y0 + (wh * k) / 4); g.stroke(); }
+  g.beginPath(); g.moveTo(W / 2, y0 - ww / 2 + 3); g.lineTo(W / 2, y0 + wh); g.stroke();
+  // 窓の上の飾り: 胸像 / 要石 (かなめいし)
+  g.fillStyle = '#efe4cc'; g.beginPath(); g.moveTo(W / 2 - 12, y0 - ww / 2 - 10); g.lineTo(W / 2 + 12, y0 - ww / 2 - 10); g.lineTo(W / 2 + 8, y0 - ww / 2 + 10); g.lineTo(W / 2 - 8, y0 - ww / 2 + 10); g.fill();
+  if (opts.bust) {
+    for (const bx of [P + (x0 - P) / 2, W - P - (x0 - P) / 2]) {
+      g.fillStyle = '#e9dcc0'; g.beginPath(); g.ellipse(bx, H * 0.3, 15, 24, 0, 0, Math.PI * 2); g.fill();
+      g.fillStyle = '#7a6a58'; g.beginPath(); g.ellipse(bx, H * 0.3, 11, 19, 0, 0, Math.PI * 2); g.fill();
+      g.fillStyle = '#f1e8d6'; g.beginPath(); g.arc(bx, H * 0.27, 6, 0, 7); g.fill(); g.fillRect(bx - 8, H * 0.3, 16, 12);
+      g.fillStyle = '#e9dcc0'; g.fillRect(bx - 12, H * 0.37, 24, 5);
+    }
+  }
+  if (opts.balcony) { g.fillStyle = '#1e1a14'; g.fillRect(x0 - 6, y0 + wh - 30, ww + 12, 4); for (let x = x0 - 6; x < x0 + ww + 6; x += 6) g.fillRect(x, y0 + wh - 30, 2, 30); g.fillStyle = '#c99a2e'; for (let x = x0; x < x0 + ww; x += 12) { g.beginPath(); g.arc(x + 6, y0 + wh - 14, 4, 0, 7); g.fill(); } }
+}
+export function makeVersailles() {
+  const grp = new THREE.Group();
+  const lam = (map, color = '#ffffff', extra = {}) => new THREE.MeshLambertMaterial({ map, color, ...extra });
+  const BAY = 4.6, FL = 7.2;
+  // 壁 (レンガのスパンをくり返す)。正面と裏だけに絵を貼る
+  const wall = (w, h, d, x, z, ry, bays, floors, opts) => {
+    const t = vTex(256, 400, (g, W, H) => drawBrickBay(g, W, H, opts), bays, floors);
+    const side = lam(vTex(256, 400, (g, W, H) => drawBrickBay(g, W, H, opts), Math.max(1, Math.round(d / BAY)), floors));
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), [side, side, lam(null, '#3b4a66'), lam(null, '#b0503a'), lam(t), lam(t)]);
+    m.position.set(x, h / 2, z); m.rotation.y = ry;
+    grp.add(m);
+    return m;
+  };
+  // 屋根 (マンサード、青いスレートと金の飾り・丸い屋根窓)
+  const roofTex = vTex(256, 128, (g, W, H) => {
+    g.fillStyle = '#44557a'; g.fillRect(0, 0, W, H);
+    for (let x = 0; x < W; x += 10) { g.fillStyle = 'rgba(255,255,255,0.08)'; g.fillRect(x, 0, 2, H); }
+    g.fillStyle = '#d4a83a'; g.fillRect(0, 0, W, 10); for (let x = 6; x < W; x += 16) { g.beginPath(); g.moveTo(x, 10); g.lineTo(x + 5, 0); g.lineTo(x + 10, 10); g.fill(); }
+    // 丸い屋根窓 (オイユ・ド・ブフ)
+    for (const x of [W * 0.25, W * 0.75]) { g.fillStyle = '#d4a83a'; g.beginPath(); g.arc(x, H * 0.55, 22, 0, 7); g.fill(); g.fillStyle = '#e9dcc0'; g.beginPath(); g.arc(x, H * 0.55, 17, 0, 7); g.fill(); g.fillStyle = '#2f3c48'; g.beginPath(); g.arc(x, H * 0.55, 12, 0, 7); g.fill(); g.fillStyle = '#d4a83a'; g.fillRect(x - 3, H * 0.55 - 34, 6, 12); }
+  }, 1, 1);
+  const roof = (len, depth, x, y, z, ry) => {
+    const t = roofTex.clone(); t.needsUpdate = true; t.repeat.set(len / 9, 1);
+    const g = new THREE.CylinderGeometry(depth * 0.32, depth * 0.5, 6, 4, 1);
+    g.rotateY(Math.PI / 4);
+    const m = new THREE.Mesh(g, [lam(t), lam(null, '#3b4a66'), lam(null, '#3b4a66')]);
+    m.scale.set(len / (depth * 0.707), 1, 1);
+    m.position.set(x, y + 3, z); m.rotation.y = ry;
+    grp.add(m);
+    // 金の棟飾り
+    const ridge = new THREE.Mesh(new THREE.BoxGeometry(len * 0.45, 0.6, 0.5), lam(null, '#d4a83a'));
+    ridge.position.set(x, y + 6.2, z); ridge.rotation.y = ry; grp.add(ridge);
+  };
+  // 屋根の欄干と彫像
+  const balustrade = (len, x, y, z, ry) => {
+    const b = new Builder();
+    b.box(len, 0.35, 1.2, '#e9dcc0', 0, 0.2, 0); b.box(len, 0.3, 1.3, '#e9dcc0', 0, 1.3, 0);
+    for (let k = -len / 2 + 0.4; k < len / 2; k += 0.55) b.cyl(0.15, 0.2, 0.8, '#e6d8bc', k, 0.75, 0, 6);
+    for (let k = -len / 2 + 2; k < len / 2; k += 4.6) { b.box(0.9, 0.5, 0.9, '#e9dcc0', k, 1.7, 0); b.cyl(0.32, 0.38, 1.6, '#efe6d2', k, 2.75, 0, 7); b.sphere(0.3, '#efe6d2', k, 3.75, 0); b.box(0.2, 0.9, 0.2, '#efe6d2', k + 0.35, 3.2, 0, 0, 0, -0.5); }
+    const m = b.mesh(); m.position.set(x, y, z); m.rotation.y = ry; grp.add(m);
+  };
+  // ---- 中庭を囲むコの字: 中央の棟 + 左右の翼 ----
+  const H2 = FL * 2;
+  const cw = 13 * BAY, wl = 12 * BAY, D = 14;
+  wall(cw, H2, D, 0, -wl / 2 - D / 2, 0, 13, 2, { bust: true });
+  wall(D, H2, wl, -cw / 2 + D / 2, 0, 0, 1, 2, { bust: true });
+  wall(D, H2, wl, cw / 2 - D / 2, 0, 0, 1, 2, { bust: true });
+  // 翼の中庭側の面 (窓が中庭を向くように、薄い壁を重ねる)
+  wall(wl, H2, 0.3, -cw / 2 + D + 0.16, 0, Math.PI / 2, 12, 2, { bust: true });
+  wall(wl, H2, 0.3, cw / 2 - D - 0.16, 0, -Math.PI / 2, 12, 2, { bust: true });
+  roof(cw, D, 0, H2, -wl / 2 - D / 2, 0);
+  roof(wl, D, -cw / 2 + D / 2, H2, 0, Math.PI / 2);
+  roof(wl, D, cw / 2 - D / 2, H2, 0, Math.PI / 2);
+  balustrade(cw, 0, H2, -wl / 2 - 0.6, 0);
+  balustrade(wl, -cw / 2 + D + 0.6, H2, 0, Math.PI / 2);
+  balustrade(wl, cw / 2 - D - 0.6, H2, 0, Math.PI / 2);
+  // 翼の先 (道に向いた端の小さな棟)
+  for (const sx of [-1, 1]) { wall(D + 4, H2 + 2, 10, sx * (cw / 2 - D / 2), wl / 2 + 5, 0, 3, 2, { bust: false }); roof(D + 4, 10, sx * (cw / 2 - D / 2), H2 + 2, wl / 2 + 5, 0); }
+  // ---- 中央の棟: 金の時計、金のバルコニー、赤大理石の柱、3 つのアーチの窓 ----
+  {
+    const cz = -wl / 2 + 1.2;
+    wall(3 * BAY + 3, H2 + 3, 3, 0, cz, 0, 3, 2, { balcony: true });
+    const b = new Builder();
+    for (let k = 0; k < 8; k++) b.cyl(0.45, 0.5, FL - 1.2, '#8a3a3a', -6.3 + k * 1.8, (FL - 1.2) / 2, cz + 2.4, 10); // 赤大理石の柱
+    b.box(15, 0.6, 3.2, '#e9dcc0', 0, FL - 0.9, cz + 2.2);
+    b.box(15, 1.1, 0.2, '#c99a2e', 0, FL - 0.1, cz + 3.7);                            // 金の手すり
+    for (let k = 0; k < 12; k++) b.box(0.12, 1.0, 0.12, '#1e1a14', -6.6 + k * 1.2, FL - 0.1, cz + 3.75);
+    b.box(17, 3.5, 3.2, '#e9dcc0', 0, H2 + 4.2, cz);                                   // 時計の台
+    b.add(new THREE.CylinderGeometry(1.7, 1.7, 0.3, 24), '#d4a83a', 0, H2 + 4.4, cz + 1.7, Math.PI / 2, 0, 0);
+    b.add(new THREE.CylinderGeometry(1.3, 1.3, 0.32, 24), '#1d3a7a', 0, H2 + 4.4, cz + 1.75, Math.PI / 2, 0, 0); // 時計の青い文字盤
+    b.box(0.12, 1.0, 0.1, '#d4a83a', 0, H2 + 4.7, cz + 1.95); b.box(0.7, 0.12, 0.1, '#d4a83a', 0.3, H2 + 4.4, cz + 1.95);
+    for (const sx of [-1, 1]) { b.cyl(0.5, 0.6, 2.2, '#efe6d2', sx * 4.2, H2 + 7.0, cz + 0.5, 8); b.sphere(0.45, '#efe6d2', sx * 4.2, H2 + 8.4, cz + 0.5); b.box(1.6, 0.4, 0.4, '#efe6d2', sx * 3.4, H2 + 7.6, cz + 0.6, 0, 0, sx * 0.5); }
+    b.cone(1.2, 2.2, '#d4a83a', 0, H2 + 7.2, cz, 8); // 金の飾り
+    grp.add(b.mesh());
+  }
+  // ---- 白黒の大理石の中庭と石段 ----
+  const marble = vTex(128, 128, (g, W) => { const s = W / 4; for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) { g.fillStyle = (x + y) % 2 ? '#2b2b2e' : '#eeeae2'; g.save(); g.translate(x * s + s / 2, y * s + s / 2); g.rotate(Math.PI / 4); g.fillRect(-s * 0.36, -s * 0.36, s * 0.72, s * 0.72); g.restore(); } }, 18, 18);
+  const court = new THREE.Mesh(new THREE.PlaneGeometry(cw - 2 * D, wl), lam(marble, '#ffffff'));
+  court.rotation.x = -Math.PI / 2; court.position.set(0, 1.25, 0); grp.add(court);
+  const steps = new Builder();
+  for (let k = 0; k < 5; k++) steps.box(cw - 2 * D + 6 - k * 0.8, 0.25, 1.2, '#d9d2c2', 0, 0.12 + k * 0.25, wl / 2 + 4 - k * 1.2);
+  steps.box(cw - 2 * D, 1.2, wl, '#cfc8b8', 0, 0.6, 0);
+  grp.add(steps.mesh());
+  // 石畳の前庭 (王の広場)
+  const paving = vTex(64, 64, (g, W) => { g.fillStyle = '#c9c1ad'; g.fillRect(0, 0, W, W); g.strokeStyle = 'rgba(0,0,0,0.15)'; for (let k = 0; k < W; k += 8) { g.beginPath(); g.moveTo(0, k); g.lineTo(W, k); g.moveTo(k, 0); g.lineTo(k, W); g.stroke(); } }, 36, 16);
+  const sq = new THREE.Mesh(new THREE.PlaneGeometry(200, 90), lam(paving));
+  sq.rotation.x = -Math.PI / 2; sq.position.set(0, 0.05, wl / 2 + 45); grp.add(sq);
+  // ---- 金の門 (王の柵) と、ルイ14世の騎馬像 ----
+  {
+    const b = new Builder();
+    const gz = wl / 2 + 88;
+    for (let k = -60; k <= 60; k += 0.7) { b.box(0.08, 3.2, 0.08, '#1e1a14', k, 1.6, gz); b.cone(0.12, 0.35, '#d4a83a', k, 3.35, gz, 4); }
+    b.box(120, 0.2, 0.15, '#1e1a14', 0, 0.6, gz); b.box(120, 0.2, 0.15, '#1e1a14', 0, 2.6, gz);
+    for (const sx of [-1, 1]) { b.box(1.6, 5, 1.6, '#e9dcc0', sx * 7, 2.5, gz); b.box(2.4, 1.6, 2.4, '#e9dcc0', sx * 7, 5.8, gz); }
+    b.box(12, 6, 0.3, '#d4a83a', 0, 3.6, gz); b.box(9, 1.2, 0.3, '#d4a83a', 0, 7.2, gz);
+    b.add(new THREE.SphereGeometry(1.1, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), '#d4a83a', 0, 7.8, gz); // 王冠
+    for (let k = -4; k <= 4; k++) b.box(0.1, 4.5, 0.32, '#1e1a14', k * 1.3, 3.2, gz);
+    // 騎馬像
+    b.box(5, 3, 2.5, '#d9d2c2', 0, 1.5, gz - 22); b.box(3.6, 1.6, 1.2, '#4a4a46', 0, 4, gz - 22); b.box(0.8, 1.6, 0.8, '#4a4a46', 1.7, 4.8, gz - 22); b.box(0.9, 1.8, 0.8, '#4a4a46', -0.2, 5.4, gz - 22); b.sphere(0.35, '#4a4a46', -0.2, 6.6, gz - 22);
+    for (const lx of [-1.3, 1.3]) b.box(0.3, 1.6, 0.3, '#4a4a46', lx, 2.4 + 0.8, gz - 22);
+    grp.add(b.mesh());
+  }
+  // 大きさ: 道から見て正面が +z
+  return grp;
 }
