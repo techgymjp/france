@@ -34,7 +34,7 @@ button.stage { text-align: left; padding: 8px 10px; border-radius: 10px; border:
 button.stage b { font-size: 14px; color: #ffd400; }
 button.stage .st { color: #ffd400; letter-spacing: 1px; }
 button.stage .ty { display: inline-block; font-size: 10.5px; padding: 0 6px; border-radius: 6px; background: #345; margin-left: 4px; }
-button.stage .ty.mountain { background: #8a2b1d; } button.stage .ty.hilly { background: #8a5a1d; } button.stage .ty.flat { background: #1d6a3a; } button.stage .ty.itt, button.stage .ty.ttt { background: #3d3d8a; }
+button.stage .ty.mountain { background: #8a2b1d; } button.stage .ty.extreme { background: #5a0f2e; } button.stage .ty.hilly, button.stage .ty.rolling { background: #8a5a1d; } button.stage .ty.flat { background: #1d6a3a; } button.stage .ty.flatSprint, button.stage .ty.finalSprint { background: #1d4fa3; }
 button.stage:disabled { opacity: 0.35; cursor: default; }
 button.stage.cur { border-color: #ffd400; }
 

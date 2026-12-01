@@ -1,21 +1,21 @@
 // 日本語 / English / Français
 export const LANGS = ['ja', 'en', 'fr'];
 let lang = (() => {
-  try { const v = JSON.parse(localStorage.getItem('tdf26.lang')); if (LANGS.includes(v)) return v; } catch (e) { /* なし */ }
+  try { const v = JSON.parse(localStorage.getItem('pafr.lang')); if (LANGS.includes(v)) return v; } catch (e) { /* なし */ }
   const n = (navigator.language || 'en').toLowerCase();
   return n.startsWith('ja') ? 'ja' : n.startsWith('fr') ? 'fr' : 'en';
 })();
 export const getLang = () => lang;
-export function setLang(l) { if (!LANGS.includes(l)) return; lang = l; try { localStorage.setItem('tdf26.lang', JSON.stringify(l)); } catch (e) { /* なし */ } }
+export function setLang(l) { if (!LANGS.includes(l)) return; lang = l; try { localStorage.setItem('pafr.lang', JSON.stringify(l)); } catch (e) { /* なし */ } }
 
 const D = {
   ja: {
     docTitle: 'フランス自転車大冒険',
     loading: '読み込んでいます…',
     titleH1: 'フランス自転車大冒険<br><span>全21ステージ</span>',
-    sub: 'バルセロナからパリまで、2026年の全21ステージを<b>1/10の距離</b>で走破しよう。<br>前を走る大集団を、何人抜けるか！',
+    sub: 'パリ郊外からノルマンディー、ピレネー、アルプスを回ってパリへ。フランスをぐるりと一周する全21ステージを<b>1/10の距離</b>で走破しよう。<br>前を走る大集団を、何人抜けるか！',
     cont: 'つづきから', choose: 'ステージを選ぶ', howto: '遊び方', reset: '記録を消す', lang: '言語 / Language',
-    credit: 'コースは2026年に行われたフランス一周の自転車レースの公開ルート (スタート・ゴール・距離・主な峠) をもとに再構成したものです。チーム・選手は架空です。<br>本ゲームは非公式のファンメイド作品で、実在の大会やその主催者とは関係ありません。',
+    credit: 'コースは実在の地名・峠・名所をもとにしたオリジナルのルートです（実在の大会のルートではありません）。チーム・選手は架空です。<br>本ゲームは非公式のファンメイド作品で、実在の大会やその主催者とは関係ありません。',
     selTitle: 'ステージを選ぶ', toTitle: 'タイトルへ', back: 'もどる', start: 'スタート',
     howtoBody: `<h2>遊び方</h2>
   <table class="keys">
@@ -69,9 +69,9 @@ const D = {
     docTitle: 'Pedal Across France',
     loading: 'Loading…',
     titleH1: 'Pedal Across France<br><span>All 21 Stages</span>',
-    sub: 'Ride all 21 stages of the 2026 race around France, from Barcelona to Paris, at <b>1/10 of the distance</b>.<br>How many riders in the bunch ahead can you pass?',
+    sub: 'From the outskirts of Paris through Normandy, the Pyrenees and the Alps and back to Paris: ride 21 stages all the way around France at <b>1/10 of the distance</b>.<br>How many riders in the bunch ahead can you pass?',
     cont: 'Continue', choose: 'Choose a stage', howto: 'How to play', reset: 'Erase records', lang: 'Language',
-    credit: 'Courses are rebuilt from the published route of the 2026 cycling race around France (start, finish, distance and main climbs). Teams and riders are fictional.<br>This is an unofficial fan-made game, not affiliated with any real race or its organisers.',
+    credit: 'The route is original, built from real places, climbs and landmarks (it is not the route of any real race). Teams and riders are fictional.<br>This is an unofficial fan-made game, not affiliated with any real race or its organisers.',
     selTitle: 'Choose a stage', toTitle: 'Title', back: 'Back', start: 'Start',
     howtoBody: `<h2>How to play</h2>
   <table class="keys">
@@ -125,9 +125,9 @@ const D = {
     docTitle: 'À Vélo à Travers la France',
     loading: 'Chargement…',
     titleH1: 'À Vélo à Travers la France<br><span>Les 21 étapes</span>',
-    sub: 'De Barcelone à Paris, roulez les 21 étapes de la course autour de la France 2026 <b>au 1/10e de la distance</b>.<br>Combien de coureurs du peloton allez-vous dépasser ?',
+    sub: 'De la banlieue parisienne à Paris en passant par la Normandie, les Pyrénées et les Alpes : faites le tour de l’Hexagone en 21 étapes <b>au 1/10e de la distance</b>.<br>Combien de coureurs du peloton allez-vous dépasser ?',
     cont: 'Continuer', choose: 'Choisir une étape', howto: 'Comment jouer', reset: 'Effacer les records', lang: 'Langue',
-    credit: 'Parcours reconstitués d’après le tracé publié de la course cycliste autour de la France 2026 (départ, arrivée, distance et principales ascensions). Équipes et coureurs fictifs.<br>Jeu non officiel réalisé par des fans, sans lien avec une course réelle ni ses organisateurs.',
+    credit: 'Parcours original, construit à partir de lieux, de cols et de monuments réels (ce n’est le parcours d’aucune course réelle). Équipes et coureurs fictifs.<br>Jeu non officiel réalisé par des fans, sans lien avec une course réelle ni ses organisateurs.',
     selTitle: 'Choisir une étape', toTitle: 'Accueil', back: 'Retour', start: 'Départ',
     howtoBody: `<h2>Comment jouer</h2>
   <table class="keys">
@@ -197,75 +197,97 @@ const CAT = {
   en: { HC: 'HC', 1: 'Cat. 1', 2: 'Cat. 2', 3: 'Cat. 3', 4: 'Cat. 4' },
   fr: { HC: 'HC', 1: '1re cat.', 2: '2e cat.', 3: '3e cat.', 4: '4e cat.' },
 };
-const TYPE = {
-  ja: { flat: '平坦', hilly: '丘陵', mountain: '山岳', itt: '個人TT', ttt: 'チームTT' },
-  en: { flat: 'Flat', hilly: 'Hilly', mountain: 'Mountain', itt: 'Individual TT', ttt: 'Team TT' },
-  fr: { flat: 'Plaine', hilly: 'Accidentée', mountain: 'Montagne', itt: 'CLM individuel', ttt: 'CLM par équipes' },
-};
 export const catName = (c) => CAT[lang][c] || c;
-export const typeName = (ty) => TYPE[lang][ty] || ty;
-const MONTH = { en: 'Jul', fr: 'juil.' };
-export function dateStr(d) { if (lang === 'ja') return d; const [m, day] = d.split('/'); void m; return lang === 'en' ? `${MONTH.en} ${day}` : `${day} ${MONTH.fr}`; }
 
-// ---- 地名 (ステージ) ----
-const PLACES = {
-  1: ['Barcelona', 'Barcelona', 'Barcelone', 'Barcelone'],
-  2: ['Tarragona', 'Barcelona', 'Tarragone', 'Barcelone'],
-  3: ['Granollers', 'Les Angles'], 4: ['Carcassonne', 'Foix'], 5: ['Lannemezan', 'Pau'], 6: ['Pau', 'Gavarnie-Gèdre'],
-  7: ['Hagetmau', 'Bordeaux'], 8: ['Périgueux', 'Bergerac'], 9: ['Malemort', 'Ussel'], 10: ['Aurillac', 'Le Lioran'],
-  11: ['Vichy', 'Nevers'], 12: ['Nevers Magny-Cours Circuit', 'Chalon-sur-Saône', 'Circuit de Nevers Magny-Cours', 'Chalon-sur-Saône'], 13: ['Dole', 'Belfort'],
-  14: ['Mulhouse', 'Le Markstein Fellering'], 15: ['Champagnole', 'Plateau de Solaison'], 16: ['Évian-les-Bains', 'Thonon-les-Bains'],
-  17: ['Chambéry', 'Voiron'], 18: ['Voiron', 'Orcières-Merlette'], 19: ['Gap', "Alpe d'Huez", 'Gap', "L'Alpe d'Huez"],
-  20: ["Le Bourg-d'Oisans", "Alpe d'Huez", "Le Bourg-d'Oisans", "L'Alpe d'Huez"], 21: ['Thoiry', 'Paris Champs-Élysées'],
+// ステージの特徴 (表示用)
+const TYPE = {
+  ja: { flat: '平坦', hilly: '丘陵', mountain: '山岳', flatSprint: '平坦・スプリント', rolling: '起伏', extreme: '超山岳', finalSprint: '最終スプリント' },
+  en: { flat: 'Flat', hilly: 'Hilly', mountain: 'Mountain', flatSprint: 'Flat · Sprint', rolling: 'Rolling', extreme: 'High mountain', finalSprint: 'Final sprint' },
+  fr: { flat: 'Plaine', hilly: 'Vallonnée', mountain: 'Montagne', flatSprint: 'Plaine · Sprint', rolling: 'Accidentée', extreme: 'Haute montagne', finalSprint: 'Sprint final' },
 };
-export function fromName(st) { if (lang === 'ja') return st.from; const p = PLACES[st.no]; return lang === 'fr' && p[2] ? p[2] : p[0]; }
-export function toName(st) { if (lang === 'ja') return st.to; const p = PLACES[st.no]; return lang === 'fr' && p[3] ? p[3] : p[1]; }
+export const typeName = (ty) => TYPE[lang][ty] || ty;
+export const kindName = (st) => TYPE[lang][st.kind || st.type] || st.type;
+
+// ---- 地名 (ステージ): [英語・フランス語の出発地, 到着地, 地方 (英), 地方 (仏)] ----
+const PLACES = {
+  1: ['Versailles', 'Saint-Germain-en-Laye', 'Paris region', 'Île-de-France'],
+  2: ['Rouen', 'Caen', 'Normandy', 'Normandie'],
+  3: ['Orléans', 'Tours', 'Loire Valley', 'Val de Loire'],
+  4: ['Saint-Malo', 'Mûr-de-Bretagne', 'Brittany', 'Bretagne'],
+  5: ['La Rochelle', 'Bordeaux', 'Bordeaux', 'Bordelais'],
+  6: ['Agen', 'Toulouse', 'Toulouse', 'Toulouse'],
+  7: ['Pau', 'Luz Ardiden', 'Pyrenees', 'Pyrénées'],
+  8: ['Saint-Girons', 'Ordino-Arcalís', 'Andorra', 'Andorre'],
+  9: ['Perpignan', 'Montpellier', 'Mediterranean coast', 'Côte méditerranéenne'],
+  10: ['Nîmes', 'Avignon', 'Provence', 'Provence'],
+  11: ['Carpentras', 'Mont Ventoux', 'Mont Ventoux', 'Mont Ventoux'],
+  12: ['Valence', 'Lyon', 'Lyon', 'Lyon'],
+  13: ['Grenoble', "Alpe d'Huez", 'Alps', 'Alpes'],
+  14: ['Megève', 'Chamonix', 'Chamonix', 'Chamonix'],
+  15: ['Chamonix', 'Semnoz (Annecy)', 'Annecy', 'Annecy'],
+  16: ['Mâcon', 'Dijon', 'Burgundy', 'Bourgogne'],
+  17: ['Troyes', 'Reims', 'Champagne', 'Champagne'],
+  18: ['Strasbourg', 'Grand Ballon', 'Alsace', 'Alsace'],
+  19: ['Nancy', 'Metz', 'Lorraine', 'Lorraine'],
+  20: ['Soissons', 'Chantilly', 'Chantilly', 'Chantilly'],
+  21: ['Chantilly', 'Paris', 'Paris', 'Paris'],
+};
+export function fromName(st) { return lang === 'ja' ? st.from : PLACES[st.no][0]; }
+export function toName(st) { return lang === 'ja' ? st.to : PLACES[st.no][1]; }
+export function regionName(st) { return lang === 'ja' ? st.region : PLACES[st.no][lang === 'fr' ? 3 : 2]; }
 
 // ---- 峠の名前 (英語・フランス語は現地のつづり) ----
 const CLIMBS = {
-  'モンジュイック': 'Montjuïc', 'コル・ダ・リラ': 'Coll de Lilla', 'コル・ダ・ラ・クレウ・ドルダル': "Coll de la Creu d'Ordal", 'コル・ダ・トセス': 'Coll de Toses',
-  'コル・ド・ラ・ペルシュ': 'Col de la Perche', 'レザングル': 'Les Angles', 'コート・ド・モンターニュ': 'Côte de Montagne', 'コル・ド・ポール': 'Col de Port',
-  'ミュール・ド・ペゲール': 'Mur de Péguère', 'コート・ド・ジェ': 'Côte de Gé', 'コート・ド・ルクルップ': 'Côte de Loucrup', 'コート・ド・モーヴザン': 'Côte de Mauvezin',
-  'アスパン峠': "Col d'Aspin", 'トゥールマレー峠': 'Col du Tourmalet', 'ガヴァルニー＝ジェードル': 'Gavarnie-Gèdre', 'コート・ド・ブラントーム': 'Côte de Brantôme',
-  'コート・ド・コレーズ': 'Côte de Corrèze', 'シュイ・デ・ボール': 'Côte de Bort', 'モン・ベスー': 'Mont Bessou', 'コル・ド・ネロンヌ': 'Col de Néronne',
-  'パ・ド・ペイロル（ピュイ・マリー）': 'Pas de Peyrol (Puy Mary)', 'コル・ド・ペルテュス': 'Col de Pertus', 'ル・リオラン': 'Le Lioran', 'コート・ド・ブーヴレ': 'Côte de Bouvray',
-  'コート・ド・ラ・ヴィエイユ・ルート': 'Côte de la Vieille Route', 'コル・デ・シャン': 'Col des Champs', 'ラ・ミシェル': 'La Michelle', 'プティ・バロン': 'Petit Ballon',
-  'グラン・バロン': 'Grand Ballon', 'コル・デュ・ウーシュ': "Col de l'Ouche", 'ル・マルクシュタイン': 'Le Markstein', 'コル・ド・ラ・ファシーユ': 'Col de la Faucille',
-  'コル・ド・ラ・クロワ・フリ': 'Col de la Croix Fry', 'プラトー・ド・ソレゾン': 'Plateau de Solaison', 'コート・ド・トロン': 'Côte de Thollon', 'コル・デュ・グラニエ': 'Col du Granier',
-  'コル・ド・ポルト': 'Col de Porte', 'コル・ド・ラ・クロワ・ペルラン': 'Col de la Croix Perrin', 'コル・デュ・ノワイエ': 'Col du Noyer', 'オルシエール＝メルレット': 'Orcières-Merlette',
-  'コル・バイヤール': 'Col Bayard', 'コル・ドルノン': "Col d'Ornon", 'ラルプ・デュエズ': "Alpe d'Huez", 'クロワ・ド・フェール峠': 'Col de la Croix de Fer',
-  'テレグラフ峠': 'Col du Télégraphe', 'ガリビエ峠': 'Col du Galibier', 'サレンヌ峠': 'Col de Sarenne', 'コート・ド・ラ・ビュット・モンマルトル': 'Côte de la Butte Montmartre',
+  'コート・ド・カントルー': 'Côte de Canteleu', 'コート・デトルタ': "Côte d'Étretat", 'モン・パンソン': 'Mont Pinçon',
+  'モン・ベレール': 'Mont Bel-Air', 'ミュール＝ド＝ブルターニュ': 'Mûr-de-Bretagne',
+  'コート・ド・レクトゥール': 'Côte de Lectoure', 'コート・ド・ジモン': 'Côte de Gimont', 'コート・ド・ピブラック': 'Côte de Pibrac',
+  'オービスク峠': "Col d'Aubisque", 'スロール峠': 'Col du Soulor', 'リュズ・アルディダン': 'Luz Ardiden',
+  'コル・ド・ポール': 'Col de Port', 'ポール・ダンヴァリラ': "Port d'Envalira", 'オルディノ＝アルカリス': 'Ordino-Arcalís',
+  'モン・サン＝クレール': 'Mont Saint-Clair', 'レ・ボー＝ド＝プロヴァンス': 'Les Baux-de-Provence', 'モンタニェット': 'La Montagnette',
+  'コル・ド・ミュール': 'Col de Murs', 'モン・ヴァントゥー（ソー側）': 'Mont Ventoux (from Sault)', 'モン・ヴァントゥー': 'Mont Ventoux',
+  'ラフレーの坂': 'Côte de Laffrey', 'コル・ド・ラ・モルト': 'Col de la Morte', 'ラルプ・デュエズ': "Alpe d'Huez",
+  'アラヴィス峠': 'Col des Aravis', 'コロンビエール峠': 'Col de la Colombière', 'コル・ド・ロム': 'Col de Romme', 'プラトー・ダシー': "Plateau d'Assy",
+  'クロワ・フリ峠': 'Col de la Croix Fry', 'フォルクラ・ド・モンマン峠': 'Col de la Forclaz de Montmin', 'スムノー': 'Semnoz',
+  'コート・ド・ミュティニー': 'Côte de Mutigny', 'コート・ド・オーヴィレール': "Côte d'Hautvillers", 'モンターニュ・ド・ランス': 'Montagne de Reims',
+  'シャン・デュ・フー': 'Champ du Feu', 'シュルクト峠': 'Col de la Schlucht', 'グラン・バロン': 'Grand Ballon',
 };
-export const climbName = (n) => (lang === 'ja' ? n : CLIMBS[n] || n);
+export const climbName = (n) => {
+  if (lang === 'ja') return n;
+  const s = CLIMBS[n] || n;
+  return lang === 'fr' ? s.replace('(from Sault)', '(par Sault)') : s;
+};
 
 // ---- 名所 ----
 const LM = {
   ja: {
-    sagrada: 'サグラダ・ファミリア', harbor: 'バルセロナ港', palau: 'カタルーニャ美術館', tower: 'モンジュイックの塔', arena: 'アレナス・デ・バルセロナ', amphitheater: 'タラゴナの円形劇場',
-    monastery: '修道院', fort: 'モン・ルイの城塞', skistation: 'スキーリゾート', cite: 'カルカソンヌのシテ', foix: 'フォワ城', castle: '古城', chateaupau: 'ポー城',
-    picdumidi: 'ピック・デュ・ミディ', giant: 'トゥールマレーの巨人像', cirque: 'ガヴァルニー圏谷', bourse: 'ブルス広場', miroir: '水鏡', pontdepierre: 'ピエール橋', domes: 'サン・フロン大聖堂',
-    church: '村の教会', cathedral: 'サン・シール大聖堂', opera: 'ヴィシーのオペラ座', viaduct: '高架橋', puymary: 'ピュイ・マリー', cows: 'サレール牛', circuit: 'マニクール・サーキット',
-    lion: 'ベルフォールのライオン', citadel: 'ベルフォール城塞', alsace: 'アルザスの家並み', radar: 'グラン・バロンのレーダー', montblanc: 'モンブラン', meije: 'ラ・メイジュ', ecrinspeak: 'エクラン山塊',
-    granier: 'グラニエ山', cross: 'クロワ・ド・フェール (鉄の十字架)', desgrange: 'アンリ・デグランジュ記念碑', leman: 'レマン湖', palace: 'エヴィアンの宮殿', chateau: 'トワリー城', eiffel: 'エッフェル塔',
-    arc: '凱旋門', sacrecoeur: 'サクレ・クール寺院', louvre: 'ルーヴル美術館',
+    versailles: 'ヴェルサイユ宮殿', rouen: 'ルーアン大聖堂', etretat: 'エトルタの断崖', pontnormandie: 'ノルマンディー橋', chambord: 'シャンボール城', chenonceau: 'シュノンソー城',
+    ramparts: 'サン＝マロの城壁', lighthouse: '灯台', menhir: 'メンヒル（巨石）', larochelle: 'ラ・ロシェルの旧港の塔', sernin: 'サン・セルナン大聖堂', capitole: 'キャピトル（トゥールーズ市庁舎）',
+    bikes: 'オービスク峠の巨大な自転車', romanesque: 'ロマネスク様式の教会', flamingos: 'フラミンゴの群れ', pontdugard: 'ポン・デュ・ガール', lesbaux: 'レ・ボーの城塞跡', papes: '教皇庁宮殿', pontavignon: 'アヴィニョンの橋',
+    ventoux: 'ヴァントゥー山頂の観測所', fourviere: 'フルヴィエール大聖堂', bastille: 'バスティーユ要塞のロープウェイ', aiguillemidi: 'エギーユ・デュ・ミディ', glacier: 'ボソン氷河', hospices: 'オスピス・ド・ボーヌ',
+    champagnehouse: 'シャンパーニュ大通りのメゾン', windmill: 'ヴェルズネーの風車', strasbourg: 'ストラスブール大聖堂', koenigsbourg: 'オー・クニグスブール城', stanislas: 'スタニスラス広場', chantilly: 'シャンティイ城',
+    notredame: 'ノートルダム大聖堂', chateau: '城', castle: '古城', cathedral: '大聖堂', church: '村の教会', arena: 'ニームの円形闘技場', bourse: 'ブルス広場', miroir: '水鏡', pontdepierre: 'ピエール橋',
+    skistation: 'スキーリゾート', radar: 'グラン・バロンのレーダー', alsace: 'アルザスの木組みの家', montblanc: 'モンブラン', chateaupau: 'ポー城', opera: 'コメディ広場のオペラ座', palace: 'ブルゴーニュ公宮殿',
+    eiffel: 'エッフェル塔', arc: '凱旋門', sacrecoeur: 'サクレ・クール寺院', louvre: 'ルーヴル美術館', cows: 'ノルマンディーの牛',
   },
   en: {
-    sagrada: 'Sagrada Família', harbor: 'Port of Barcelona', palau: 'National Art Museum of Catalonia', tower: 'Montjuïc Tower', arena: 'Arenas de Barcelona', amphitheater: 'Tarragona Amphitheatre',
-    monastery: 'Monastery', fort: 'Mont-Louis Citadel', skistation: 'Ski resort', cite: 'Cité de Carcassonne', foix: 'Château de Foix', castle: 'Old castle', chateaupau: 'Château de Pau',
-    picdumidi: 'Pic du Midi', giant: 'The Giant of the Tourmalet', cirque: 'Cirque de Gavarnie', bourse: 'Place de la Bourse', miroir: "Miroir d'eau", pontdepierre: 'Pont de Pierre', domes: 'Saint-Front Cathedral',
-    church: 'Village church', cathedral: 'Nevers Cathedral', opera: 'Vichy Opera House', viaduct: 'Viaduct', puymary: 'Puy Mary', cows: 'Salers cows', circuit: 'Magny-Cours Circuit',
-    lion: 'Lion of Belfort', citadel: 'Belfort Citadel', alsace: 'Alsatian houses', radar: 'Grand Ballon radar', montblanc: 'Mont Blanc', meije: 'La Meije', ecrinspeak: 'Écrins massif',
-    granier: 'Mont Granier', cross: 'The Iron Cross', desgrange: 'Henri Desgrange Memorial', leman: 'Lake Geneva', palace: 'Évian Palace', chateau: 'Château de Thoiry', eiffel: 'Eiffel Tower',
-    arc: 'Arc de Triomphe', sacrecoeur: 'Sacré-Cœur Basilica', louvre: 'The Louvre',
+    versailles: 'Palace of Versailles', rouen: 'Rouen Cathedral', etretat: 'Cliffs of Étretat', pontnormandie: 'Pont de Normandie', chambord: 'Château de Chambord', chenonceau: 'Château de Chenonceau',
+    ramparts: 'Ramparts of Saint-Malo', lighthouse: 'Lighthouse', menhir: 'Standing stone', larochelle: 'Towers of La Rochelle', sernin: 'Basilica of Saint-Sernin', capitole: 'Capitole de Toulouse',
+    bikes: 'Giant bikes of the Aubisque', romanesque: 'Romanesque church', flamingos: 'Flamingos', pontdugard: 'Pont du Gard', lesbaux: 'Castle ruins of Les Baux', papes: "Palais des Papes", pontavignon: "Pont d'Avignon",
+    ventoux: 'Ventoux summit station', fourviere: 'Basilica of Fourvière', bastille: 'Grenoble Bastille cable car', aiguillemidi: 'Aiguille du Midi', glacier: 'Bossons Glacier', hospices: 'Hospices de Beaune',
+    champagnehouse: 'Champagne houses', windmill: 'Verzenay windmill', strasbourg: 'Strasbourg Cathedral', koenigsbourg: 'Haut-Kœnigsbourg Castle', stanislas: 'Place Stanislas', chantilly: 'Château de Chantilly',
+    notredame: 'Notre-Dame de Paris', chateau: 'Château', castle: 'Old castle', cathedral: 'Cathedral', church: 'Village church', arena: 'Arena of Nîmes', bourse: 'Place de la Bourse', miroir: "Miroir d'eau", pontdepierre: 'Pont de Pierre',
+    skistation: 'Ski resort', radar: 'Grand Ballon radar', alsace: 'Alsatian half-timbered houses', montblanc: 'Mont Blanc', chateaupau: 'Château de Pau', opera: 'Opéra Comédie', palace: 'Palace of the Dukes of Burgundy',
+    eiffel: 'Eiffel Tower', arc: 'Arc de Triomphe', sacrecoeur: 'Sacré-Cœur Basilica', louvre: 'The Louvre', cows: 'Normandy cows',
   },
   fr: {
-    sagrada: 'Sagrada Família', harbor: 'Port de Barcelone', palau: 'Musée national d’art de Catalogne', tower: 'Tour de Montjuïc', arena: 'Arenas de Barcelone', amphitheater: 'Amphithéâtre de Tarragone',
-    monastery: 'Monastère', fort: 'Citadelle de Mont-Louis', skistation: 'Station de ski', cite: 'Cité de Carcassonne', foix: 'Château de Foix', castle: 'Château', chateaupau: 'Château de Pau',
-    picdumidi: 'Pic du Midi', giant: 'Le Géant du Tourmalet', cirque: 'Cirque de Gavarnie', bourse: 'Place de la Bourse', miroir: 'Miroir d’eau', pontdepierre: 'Pont de pierre', domes: 'Cathédrale Saint-Front',
-    church: 'Église du village', cathedral: 'Cathédrale de Nevers', opera: 'Opéra de Vichy', viaduct: 'Viaduc', puymary: 'Puy Mary', cows: 'Vaches de Salers', circuit: 'Circuit de Magny-Cours',
-    lion: 'Lion de Belfort', citadel: 'Citadelle de Belfort', alsace: 'Maisons alsaciennes', radar: 'Radar du Grand Ballon', montblanc: 'Mont Blanc', meije: 'La Meije', ecrinspeak: 'Massif des Écrins',
-    granier: 'Mont Granier', cross: 'La Croix de Fer', desgrange: 'Monument Henri Desgrange', leman: 'Lac Léman', palace: 'Palais d’Évian', chateau: 'Château de Thoiry', eiffel: 'Tour Eiffel',
-    arc: 'Arc de Triomphe', sacrecoeur: 'Basilique du Sacré-Cœur', louvre: 'Musée du Louvre',
+    versailles: 'Château de Versailles', rouen: 'Cathédrale de Rouen', etretat: 'Falaises d’Étretat', pontnormandie: 'Pont de Normandie', chambord: 'Château de Chambord', chenonceau: 'Château de Chenonceau',
+    ramparts: 'Remparts de Saint-Malo', lighthouse: 'Phare', menhir: 'Menhir', larochelle: 'Tours de La Rochelle', sernin: 'Basilique Saint-Sernin', capitole: 'Capitole de Toulouse',
+    bikes: 'Vélos géants de l’Aubisque', romanesque: 'Église romane', flamingos: 'Flamants roses', pontdugard: 'Pont du Gard', lesbaux: 'Château des Baux', papes: 'Palais des Papes', pontavignon: 'Pont d’Avignon',
+    ventoux: 'Sommet du Ventoux', fourviere: 'Basilique de Fourvière', bastille: 'Téléphérique de la Bastille', aiguillemidi: 'Aiguille du Midi', glacier: 'Glacier des Bossons', hospices: 'Hospices de Beaune',
+    champagnehouse: 'Maisons de Champagne', windmill: 'Moulin de Verzenay', strasbourg: 'Cathédrale de Strasbourg', koenigsbourg: 'Château du Haut-Kœnigsbourg', stanislas: 'Place Stanislas', chantilly: 'Château de Chantilly',
+    notredame: 'Notre-Dame de Paris', chateau: 'Château', castle: 'Château fort', cathedral: 'Cathédrale', church: 'Église du village', arena: 'Arènes de Nîmes', bourse: 'Place de la Bourse', miroir: 'Miroir d’eau', pontdepierre: 'Pont de pierre',
+    skistation: 'Station de ski', radar: 'Radar du Grand Ballon', alsace: 'Maisons à colombages', montblanc: 'Mont Blanc', chateaupau: 'Château de Pau', opera: 'Opéra Comédie', palace: 'Palais des ducs de Bourgogne',
+    eiffel: 'Tour Eiffel', arc: 'Arc de Triomphe', sacrecoeur: 'Basilique du Sacré-Cœur', louvre: 'Musée du Louvre', cows: 'Vaches normandes',
   },
 };
 export const lmName = (k) => LM[lang][k];
@@ -273,50 +295,50 @@ export const lmName = (k) => LM[lang][k];
 // ---- ステージの説明 ----
 const DESC = {
   en: [
-    'The Grand Départ is in Barcelona, Spain. A team time trial along the Mediterranean and up Montjuïc hill. Catch the teams that started ahead of you!',
-    'From Tarragona and its Roman ruins up the Mediterranean coast. Two climbs of Montjuïc near the finish make it a day for punchers.',
-    'Already the Pyrenees on day 3! Cross from Spain into France and finish at the Les Angles ski resort.',
-    'Start beneath the walls of the Cité de Carcassonne. Late on, the steep Mur de Péguère (7.9%) leads to the three-towered Château de Foix.',
-    'A flat stage with the Pyrenees on the southern horizon. The finish on the boulevards of Pau is one for the sprinters.',
-    'The legendary Col du Tourmalet (17.1 km, 7.3%, 2,115 m), then a finish below the vast rock amphitheatre of the Cirque de Gavarnie.',
-    'Dead straight through the pine forests of the Landes to the UNESCO port city of Bordeaux. Sprint showdown by the Place de la Bourse.',
-    'From Périgueux and the Byzantine domes of Saint-Front Cathedral to Bergerac, the Dordogne river and its vineyards.',
-    'Up and down through the deep green forests and hills of Corrèze. A day for the breakaway.',
-    'Bastille Day takes the race to the volcanoes of Cantal, over the Pas de Peyrol on the flank of the pyramid-shaped Puy Mary.',
-    'From the spa town of Vichy along the Allier and the Loire to Nevers. A certain bunch sprint.',
-    'Start at the Magny-Cours circuit, once home to Formula 1, then through the vineyards of Burgundy to the Saône.',
-    'The longest stage at 205.8 km. Rolling Jura foothills to a finish watched over by the giant carved Lion of Belfort.',
-    'From Alsace into the Vosges. Two loops including the Grand Ballon, finishing at the Markstein ski area.',
-    'Over the Jura into the Alps. The finale is 11.3 km at 9% to the Plateau de Solaison, with Mont Blanc in view at the top.',
-    'An individual time trial on the shores of Lake Geneva, the Swiss mountains across the water. Pass as many earlier starters as you can!',
-    'The towering limestone cliffs of the Chartreuse. Over the Granier and the Porte, then mostly downhill to Voiron.',
-    'Along the south side of the Écrins. The finale climbs 7.1 km at 6.7% to the Orcières-Merlette ski resort.',
-    'The legendary 21 hairpins of Alpe d’Huez (13.8 km, 8.1%). Each bend bears the names of past winners.',
-    'The queen stage: Croix de Fer, Télégraphe, the Galibier at 2,642 m and the Col de Sarenne, then back up to Alpe d’Huez.',
-    'The final day. Three climbs of the cobbled Butte Montmartre, then from the Arc de Triomphe to the finish on the Champs-Élysées!',
+    'Start in front of the golden gates of the Palace of Versailles, follow the loops of the Seine, and finish with a bunch sprint!',
+    'From the cathedral city of Rouen to Étretat, famous for its white cliffs and sea arches. Past the Pont de Normandie and over the hills to Caen.',
+    'The Loire Valley, "the Garden of France": Chambord, Blois and Chenonceau spanning the river. A flat day among the châteaux.',
+    'From the walled port of Saint-Malo along the Emerald Coast into the granite villages and standing stones of inland Brittany, finishing on the steep "Mûr".',
+    'From La Rochelle and its two harbour towers, through Cognac to the vineyards and châteaux of Bordeaux. Sprint on the banks of the Garonne.',
+    'Over the sunflower-covered hills of Gascony to Toulouse, the "Pink City" of glowing brick, with the Basilica of Saint-Sernin and the Capitole.',
+    "Into the Pyrenees: over the Col d'Aubisque (16.6 km, 7.1%) with its giant bikes, then up the hairpins to the summit finish at Luz Ardiden.",
+    "Over the highest paved pass in the Pyrenees, the Port d'Envalira at 2,408 m, into the mountain principality of Andorra, then the HC climb to Ordino-Arcalís.",
+    'A coastal stage between the blue Mediterranean and lagoons full of flamingos. The steep Mont Saint-Clair in Sète is the one hurdle.',
+    'From the Roman arena of Nîmes to the Pont du Gard aqueduct, through lavender, olive groves and the rocky village of Les Baux, to the papal city of Avignon.',
+    'Mont Ventoux, the "Giant of Provence", twice! Up from lavender-scented Sault, then the hardest side from Bédoin (21.4 km, 7.5%) to a lunar summit of white stone.',
+    'North along the Rhône through the Côtes du Rhône vineyards to Lyon, capital of gastronomy, with the Basilica of Fourvière watching the sprint.',
+    'From Grenoble, gateway to the Alps, to the legendary 21 hairpins of Alpe d’Huez (13.8 km, 8.1%), each bend marked with its number.',
+    'Four passes in one high-mountain day, finishing at Chamonix below Mont Blanc (4,809 m), its glaciers and the Aiguille du Midi.',
+    'To Lake Annecy, said to be the clearest lake in Europe. Over the Col de la Forclaz above the water, then straight up from the lakeshore to the Semnoz.',
+    'North through the world-famous vineyards of Burgundy, past the colourful tiled roofs of the Hospices de Beaune, to a sprint in Dijon.',
+    'The home of champagne. Steep vineyard climbs, the champagne houses of Épernay, and a finish at Reims Cathedral, where the kings of France were crowned.',
+    'From Strasbourg and its red sandstone cathedral, through colourful half-timbered villages into the Vosges, finishing on the highest summit, the Grand Ballon.',
+    'From the golden gates of Place Stanislas in Nancy along the Moselle to Metz, city of stained glass.',
+    'Through the forest of Compiègne to Chantilly, famous for its château and racecourse. Sprint in front of the château on its lake.',
+    'The final day. Under the Arc de Triomphe, past the Louvre, the Seine and Notre-Dame, for one last sprint below the Eiffel Tower!',
   ],
   fr: [
-    'Grand Départ à Barcelone. Un contre-la-montre par équipes au bord de la Méditerranée, avec la montée de Montjuïc. Rattrapez les équipes parties devant vous !',
-    'De Tarragone et ses vestiges romains, cap au nord le long de la Méditerranée. Deux ascensions de Montjuïc en fin d’étape : une journée pour puncheurs.',
-    'Les Pyrénées dès le 3e jour ! On passe d’Espagne en France pour une arrivée en altitude à la station des Angles.',
-    'Départ au pied de la Cité de Carcassonne. En fin d’étape, le terrible Mur de Péguère (7,9 %) avant le château aux trois tours de Foix.',
-    'Une étape de plaine avec les Pyrénées à l’horizon. L’arrivée sur les boulevards de Pau promet un sprint massif.',
-    'Le mythique Tourmalet (17,1 km à 7,3 %, 2 115 m), puis une arrivée au pied du grand amphithéâtre rocheux du Cirque de Gavarnie.',
-    'Tout droit à travers la forêt des Landes jusqu’à Bordeaux, port inscrit à l’UNESCO. Sprint final près de la Place de la Bourse.',
-    'De Périgueux et des coupoles byzantines de la cathédrale Saint-Front à Bergerac, entre Dordogne et vignobles.',
-    'Montagnes russes dans les forêts et les collines de Corrèze. Une étape pour les baroudeurs.',
-    'Pour le 14 Juillet, direction les volcans du Cantal et le Pas de Peyrol, sur l’épaule du Puy Mary.',
-    'De Vichy, ville thermale, à Nevers le long de l’Allier et de la Loire. Sprint massif assuré.',
-    'Départ du circuit de Magny-Cours, ancien hôte de la Formule 1, puis les vignobles de Bourgogne jusqu’à la Saône.',
-    'La plus longue étape (205,8 km). Les contreforts du Jura jusqu’à l’arrivée sous le regard du célèbre Lion de Belfort.',
-    'De l’Alsace aux Vosges. Deux boucles avec le Grand Ballon, arrivée à la station du Markstein.',
-    'Du Jura aux Alpes. Final de 11,3 km à 9 % vers le Plateau de Solaison, avec vue sur le Mont Blanc au sommet.',
-    'Contre-la-montre individuel au bord du lac Léman, face aux montagnes suisses. Dépassez un maximum de coureurs partis avant vous !',
-    'Les grandes falaises calcaires de la Chartreuse. Le Granier et le col de Porte, puis une fin descendante vers Voiron.',
-    'Le versant sud des Écrins. Final de 7,1 km à 6,7 % jusqu’à la station d’Orcières-Merlette.',
-    'Les 21 virages mythiques de l’Alpe d’Huez (13,8 km à 8,1 %). Chaque virage porte le nom d’anciens vainqueurs.',
-    'L’étape reine : Croix de Fer, Télégraphe, Galibier à 2 642 m et col de Sarenne, avant de remonter à l’Alpe d’Huez.',
-    'Le dernier jour. Trois passages sur les pavés de la Butte Montmartre, puis de l’Arc de Triomphe à l’arrivée sur les Champs-Élysées !',
+    'Départ devant les grilles dorées du château de Versailles, puis les méandres de la Seine et une arrivée au sprint massif !',
+    'De Rouen, ville de la cathédrale, à Étretat et ses falaises blanches. Vue sur le pont de Normandie, puis les collines jusqu’à Caen.',
+    'Le Val de Loire, « jardin de la France » : Chambord, Blois et Chenonceau enjambant la rivière. Une étape de plaine au fil des châteaux.',
+    'De la cité corsaire de Saint-Malo par la Côte d’Émeraude, vers les villages de granit et les menhirs de l’intérieur, avant le terrible « Mûr ».',
+    'De La Rochelle et ses deux tours, par Cognac, jusqu’aux vignobles et châteaux du Bordelais. Sprint au bord de la Garonne.',
+    'Les collines de Gascogne couvertes de tournesols, puis Toulouse, la « Ville rose » de brique, avec la basilique Saint-Sernin et le Capitole.',
+    'Entrée dans les Pyrénées : le col d’Aubisque (16,6 km à 7,1 %) et ses vélos géants, puis les lacets jusqu’à l’arrivée au sommet de Luz Ardiden.',
+    'Par le plus haut col routier des Pyrénées, le Port d’Envalira (2 408 m), jusqu’en Andorre, puis la montée hors catégorie d’Ordino-Arcalís.',
+    'Une étape côtière entre la Méditerranée et des étangs peuplés de flamants roses. Le mont Saint-Clair de Sète est la seule difficulté.',
+    'Des arènes de Nîmes au Pont du Gard, parmi la lavande, les oliviers et le village perché des Baux, jusqu’à la cité des papes, Avignon.',
+    'Le Mont Ventoux, « Géant de Provence », deux fois ! Par Sault et sa lavande, puis par Bédoin, le versant le plus dur (21,4 km à 7,5 %), vers un sommet lunaire de pierre blanche.',
+    'Le long du Rhône et des vignobles des Côtes du Rhône jusqu’à Lyon, capitale de la gastronomie, sous le regard de Fourvière.',
+    'De Grenoble, porte des Alpes, aux 21 virages mythiques de l’Alpe d’Huez (13,8 km à 8,1 %), chacun avec son numéro.',
+    'Quatre cols en une journée de haute montagne, arrivée à Chamonix au pied du Mont Blanc (4 809 m), de ses glaciers et de l’Aiguille du Midi.',
+    'Vers le lac d’Annecy, réputé le plus pur d’Europe. Le col de la Forclaz au-dessus du lac, puis la montée directe du Semnoz.',
+    'Plein nord à travers les vignobles de Bourgogne, devant les toits colorés des Hospices de Beaune, jusqu’au sprint à Dijon.',
+    'Le pays du champagne. Des côtes raides dans les vignes, les maisons de champagne d’Épernay, et l’arrivée à la cathédrale de Reims, où étaient sacrés les rois de France.',
+    'De Strasbourg et sa cathédrale de grès rose, par les villages à colombages jusqu’aux Vosges, avec l’arrivée au sommet du Grand Ballon.',
+    'Des grilles dorées de la place Stanislas à Nancy, le long de la Moselle, jusqu’à Metz et ses vitraux.',
+    'À travers la forêt de Compiègne jusqu’à Chantilly, célèbre pour son château et son hippodrome. Sprint devant le château sur l’eau.',
+    'Le dernier jour. Sous l’Arc de Triomphe, devant le Louvre, la Seine et Notre-Dame, pour un ultime sprint au pied de la tour Eiffel !',
   ],
 };
 export const descText = (st) => (lang === 'ja' ? st.desc : DESC[lang][st.no - 1]);

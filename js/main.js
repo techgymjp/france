@@ -1,19 +1,20 @@
 // フランス自転車大冒険: 画面・操作・セーブ・ゲームの流れ
 import * as THREE from '../vendor/three.module.min.js';
 import { STAGES } from './stages.js';
-import { t, getLang, setLang, catName, typeName, dateStr, fromName, toName, climbName, lmName, descText, rankStr } from './i18n.js';
+import { t, getLang, setLang, catName, kindName, regionName, fromName, toName, climbName, lmName, descText, rankStr } from './i18n.js';
 import { Course, SCALE } from './course.js';
 import { Race, V_CRUISE, FINISH_PTS } from './race.js';
 import { World } from './world.js';
+import { setFakeShadow } from './people.js';
 import { Sfx } from './audio.js';
 
 const $ = (id) => document.getElementById(id);
 const isTouch = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
 if (isTouch) document.body.classList.add('touch');
 const store = {
-  get(k, d) { try { const v = localStorage.getItem('tdf26.' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
-  set(k, v) { try { localStorage.setItem('tdf26.' + k, JSON.stringify(v)); } catch (e) { /* 保存できなくても遊べる */ } },
-  del(k) { try { localStorage.removeItem('tdf26.' + k); } catch (e) { /* なし */ } },
+  get(k, d) { try { const v = localStorage.getItem('pafr.' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('pafr.' + k, JSON.stringify(v)); } catch (e) { /* 保存できなくても遊べる */ } },
+  del(k) { try { localStorage.removeItem('pafr.' + k); } catch (e) { /* なし */ } },
 };
 const kmh = (v) => v * 3.6;
 const fmtTime = (t) => { const h = Math.floor(t / 3600), m = Math.floor((t % 3600) / 60), s = t % 60; const ss = `${s < 10 ? '0' : ''}${s.toFixed(1)}`; return h ? `${h}:${m < 10 ? '0' : ''}${m}:${ss}` : `${m}:${ss}`; };
@@ -23,8 +24,13 @@ const realKm = (d) => d / SCALE / 1000;
 const renderer = new THREE.WebGLRenderer({ antialias: !isTouch, powerPreference: 'high-performance' });
 let pixelRatio = Math.min(devicePixelRatio, isTouch ? 1.25 : 2);
 renderer.setPixelRatio(pixelRatio);
+// 色の再現 (映画のようなトーンマッピング) と、パソコンでは太陽の影
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.12;
+if (!isTouch) { renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; }
 renderer.setSize(innerWidth, innerHeight);
 $('app').appendChild(renderer.domElement);
+setFakeShadow(isTouch);
 const world = new World(renderer, isTouch);
 const camera = world.camera;
 addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); });
@@ -103,7 +109,7 @@ function openSelect() {
     b.className = 'stage' + (i === progress.cleared ? ' cur' : '');
     b.disabled = i > progress.cleared;
     const stars = rec ? '★'.repeat(rec.stars) + '☆'.repeat(3 - rec.stars) : i > progress.cleared ? '🔒' : '';
-    b.innerHTML = `<b>${t('stageN', { no: st.no })}</b><span class="ty ${st.type}">${typeName(st.type)}</span><br>${dateStr(st.date)} ${fromName(st)} → ${toName(st)}<br>${st.km}km <span class="st">${stars}</span>${rec ? ` ${rankStr(rec.rank)}` : ''}`;
+    b.innerHTML = `<b>${t('stageN', { no: st.no })}</b> ${regionName(st)}<br><span class="ty ${st.kind}">${kindName(st)}</span><br>${fromName(st)} → ${toName(st)}<br>${st.km}km <span class="st">${stars}</span>${rec ? ` ${rankStr(rec.rank)}` : ''}`;
     b.onclick = () => openIntro(i);
     g.appendChild(b);
   });
@@ -113,7 +119,7 @@ function openIntro(i) {
   $('hud').classList.add('hidden');
   const st = STAGES[i];
   const c = new Course(st);
-  $('introHead').innerHTML = `<div class="no">${t('stageN', { no: st.no })}　${dateStr(st.date)}　${typeName(st.type)}</div><div class="route">${fromName(st)} → ${toName(st)}</div><div class="meta">${t('realDist', { km: st.km, g: (c.L / 1000).toFixed(2) })}</div>`;
+  $('introHead').innerHTML = `<div class="no">${t('stageN', { no: st.no })}　${regionName(st)}　${kindName(st)}</div><div class="route">${fromName(st)} → ${toName(st)}</div><div class="meta">${t('realDist', { km: st.km, g: (c.L / 1000).toFixed(2) })}</div>`;
   drawProfile($('introProfile'), c, null, true);
   $('introClimbs').innerHTML = c.climbs.map((k) => `<span>${t('climbInfo', { cat: catName(k.cat), name: climbName(k.name), at: realKm(k.top).toFixed(1), len: realKm(k.len).toFixed(1), avg: k.avg.toFixed(1) })}</span>`).join('') + (c.sprint ? `<span>${t('sprintAt', { at: realKm(c.sprint).toFixed(0) })}</span>` : '');
   $('introDesc').textContent = descText(st);

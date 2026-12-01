@@ -52,6 +52,8 @@ class PB {
     return geo;
   }
 }
+let FAKE_SHADOW = true;
+export function setFakeShadow(v) { FAKE_SHADOW = v; }
 const MAT = new THREE.MeshLambertMaterial({ vertexColors: true });
 const MAT_DS = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
 
@@ -209,6 +211,9 @@ function bodyGeo(k, skin, tt, glasses) {
   const hel = (p) => (Math.abs(p.x) < 0.02 || (Math.abs(Math.abs(p.x) - 0.055) < 0.012 && p.y > 0.02) ? '#1a1a1a' : k.helmet);
   if (tt) b.add(new THREE.SphereGeometry(0.125, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.55), k.helmet, head.clone().add(V(0, 0.03, -0.05)), [-0.25, 0, 0], [0.95, 0.9, 1.9]);
   else b.add(new THREE.SphereGeometry(0.125, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.55), hel, head.clone().add(V(0, 0.025, -0.01)), [-0.15, 0, 0], [0.95, 0.85, 1.22]);
+  b.add(new THREE.ConeGeometry(0.016, 0.045, 6), skin, head.clone().add(V(0, -0.012, 0.1)), [Math.PI / 2 + 0.3, 0, 0]); // 鼻
+  b.add(new THREE.BoxGeometry(0.04, 0.008, 0.01), '#7a3e34', head.clone().add(V(0, -0.05, 0.094))); // 口
+  b.add(new THREE.SphereGeometry(0.05, 8, 6), skin, head.clone().add(V(0, -0.07, 0.04)), [0, 0, 0], [1.1, 0.7, 1]); // あご
   b.add(new THREE.BoxGeometry(0.17, 0.035, 0.03), glasses, head.clone().add(V(0, 0.015, 0.095)), [0, 0, 0]);
   b.add(new THREE.BoxGeometry(0.17, 0.012, 0.034), '#ffffff', head.clone().add(V(0, 0.035, 0.094)));
   // 腕 (袖・腕・手袋)
@@ -222,8 +227,8 @@ function bodyGeo(k, skin, tt, glasses) {
     b.tube(elbow, hand, 0.04, 0.033, skin, 8);
     b.add(new THREE.SphereGeometry(0.04, 8, 6), '#1c1c1c', hand, [0, 0, 0], [1, 0.8, 1.3]);
   }
-  // 影
-  b.add(new THREE.CircleGeometry(0.55, 16), '#1c1c1c', [0, 0.012, 0], [-Math.PI / 2, 0, 0], [0.38, 1.1, 1]);
+  // 影 (本物の影を出さないスマホだけ)
+  if (FAKE_SHADOW) b.add(new THREE.CircleGeometry(0.55, 16), '#1c1c1c', [0, 0.012, 0], [-Math.PI / 2, 0, 0], [0.38, 1.1, 1]);
   const g = b.build();
   bodyCache.set(key, g);
   return g;
@@ -248,6 +253,7 @@ export class RiderModel {
     }
     this.key = null;
     this.tt = false;
+    this.g.traverse((o) => { if (o.isMesh) o.castShadow = true; });
   }
   setLook(kit, skin, tt, glasses = '#151515', rearDisc = false) {
     const key = kit.c1 + kit.c2 + kit.design + skin + tt + glasses + rearDisc + kit.frame;
@@ -297,28 +303,72 @@ function setBone(mesh, a, b) {
 }
 
 // ---------- 観客 ----------
-// 部位ごとの InstancedMesh (色は 1 人ずつ)。腕を上げている人は手を振る
-function personGeos() {
-  const legs = new PB();
-  for (const s of [-1, 1]) { legs.tube(V(s * 0.1, 0.0, 0), V(s * 0.09, 0.86, 0), 0.06, 0.075, '#ffffff', 8); legs.add(new THREE.BoxGeometry(0.11, 0.07, 0.24), '#ffffff', [s * 0.1, 0.035, 0.05]); }
-  const torso = new PB();
-  torso.tube(V(0, 0.82, 0), V(0, 1.42, 0), 0.17, 0.19, '#ffffff', 10, 1, 1, 0.62);
-  torso.add(new THREE.SphereGeometry(0.19, 10, 6), '#ffffff', [0, 1.42, 0], [0, 0, 0], [1, 0.4, 0.62]);
-  const head = new PB();
-  head.tube(V(0, 1.42, 0), V(0, 1.52, 0), 0.05, 0.05, '#ffffff', 8);
-  head.add(new THREE.SphereGeometry(0.11, 12, 10), '#ffffff', [0, 1.62, 0.01], [0, 0, 0], [0.88, 1, 0.98]);
-  const hair = new PB();
-  hair.add(new THREE.SphereGeometry(0.116, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.55), '#ffffff', [0, 1.635, -0.005], [-0.2, 0, 0], [0.92, 1, 1.02]);
-  const cap = new PB();
-  cap.add(new THREE.SphereGeometry(0.118, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.5), '#ffffff', [0, 1.65, 0], [0, 0, 0], [0.95, 0.8, 1.02]);
-  cap.add(new THREE.BoxGeometry(0.18, 0.015, 0.12), '#ffffff', [0, 1.66, 0.13]);
-  const armsDown = new PB();
-  for (const s of [-1, 1]) { armsDown.tube(V(s * 0.21, 1.38, 0), V(s * 0.25, 1.05, 0.03), 0.05, 0.045, '#ffffff', 7); armsDown.tube(V(s * 0.25, 1.05, 0.03), V(s * 0.22, 0.8, 0.1), 0.042, 0.035, '#ffffff', 7); }
-  // 両手を上げる腕 (肩が原点。回して手を振る)
-  const armsUp = new PB();
-  for (const s of [-1, 1]) { armsUp.tube(V(s * 0.21, 0, 0), V(s * 0.33, 0.28, 0.06), 0.05, 0.045, '#ffffff', 7); armsUp.tube(V(s * 0.33, 0.28, 0.06), V(s * 0.38, 0.58, 0.08), 0.042, 0.035, '#ffffff', 7); }
-  return { legs: legs.build(), torso: torso.build(), head: head.build(), hair: hair.build(), cap: cap.build(), armsDown: armsDown.build(), armsUp: armsUp.build() };
+// 部位ごとの形 (色は白。インスタンスごとに色をつける)。正面が +z、足もとが原点、身長 1.7m くらい
+function lathe(profile, seg = 12, sz = 0.62) {
+  const g = new THREE.LatheGeometry(profile.map(([r, y]) => new THREE.Vector2(r, y)), seg);
+  g.scale(1, 1, sz);
+  return g;
 }
+function personGeos() {
+  const W = '#ffffff';
+  const thighs = new PB(), shins = new PB(), shoes = new PB(), skirt = new PB(), torso = new PB(), head = new PB(), face = new PB();
+  const hairShort = new PB(), hairLong = new PB(), cap = new PB(), sunhat = new PB(), glasses = new PB(), backpack = new PB();
+  const upDown = new PB(), foreDown = new PB(), upUp = new PB(), foreUp = new PB();
+  for (const s of [-1, 1]) {
+    thighs.tube(V(s * 0.095, 0.9, 0), V(s * 0.085, 0.48, 0.02), 0.08, 0.06, W, 10);
+    shins.tube(V(s * 0.085, 0.5, 0.02), V(s * 0.08, 0.08, -0.01), 0.058, 0.04, W, 10);
+    shins.add(new THREE.SphereGeometry(0.06, 8, 6), W, [s * 0.085, 0.5, 0.02]);
+    shoes.add(new THREE.BoxGeometry(0.1, 0.08, 0.26), W, [s * 0.08, 0.04, 0.04]);
+    shoes.add(new THREE.SphereGeometry(0.05, 8, 6), W, [s * 0.08, 0.05, 0.15], [0, 0, 0], [1, 0.8, 1]);
+  }
+  skirt.addM(lathe([[0.17, 0.98], [0.2, 0.8], [0.27, 0.5], [0.0, 0.5]], 14, 0.8), W, new THREE.Matrix4());
+  // 胴 (腰 → くびれ → 胸 → 肩)
+  torso.addM(lathe([[0.0, 0.86], [0.16, 0.86], [0.15, 1.0], [0.175, 1.18], [0.2, 1.34], [0.17, 1.42], [0.08, 1.46], [0.0, 1.46]], 14), W, new THREE.Matrix4());
+  // 頭・首・鼻・耳 (肌)
+  head.tube(V(0, 1.42, -0.01), V(0, 1.53, 0.0), 0.055, 0.05, W, 8);
+  head.add(new THREE.SphereGeometry(0.105, 14, 12), W, [0, 1.62, 0.01], [0, 0, 0], [0.86, 1.05, 0.98]);
+  head.add(new THREE.SphereGeometry(0.06, 10, 8), W, [0, 1.545, 0.035], [0, 0, 0], [1.1, 0.7, 1]); // あご
+  head.add(new THREE.ConeGeometry(0.018, 0.05, 6), W, [0, 1.6, 0.112], [Math.PI / 2 + 0.3, 0, 0]);   // 鼻
+  for (const s of [-1, 1]) head.add(new THREE.SphereGeometry(0.025, 6, 6), W, [s * 0.092, 1.615, 0.0], [0, 0, 0], [0.5, 1.1, 0.8]);
+  // 顔 (目・まゆ・口): 暗い色
+  for (const s of [-1, 1]) {
+    face.add(new THREE.SphereGeometry(0.013, 8, 6), W, [s * 0.036, 1.632, 0.094]);
+    face.add(new THREE.BoxGeometry(0.04, 0.008, 0.01), W, [s * 0.038, 1.66, 0.098], [0, 0, s * -0.12]);
+  }
+  face.add(new THREE.BoxGeometry(0.045, 0.01, 0.01), W, [0, 1.566, 0.103]);
+  // 髪: 短い / 長い
+  hairShort.add(new THREE.SphereGeometry(0.112, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.52), W, [0, 1.64, -0.008], [-0.25, 0, 0], [0.92, 1.0, 1.04]);
+  hairLong.add(new THREE.SphereGeometry(0.114, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.55), W, [0, 1.64, -0.008], [-0.25, 0, 0], [0.93, 1.02, 1.05]);
+  hairLong.add(new THREE.BoxGeometry(0.2, 0.26, 0.06), W, [0, 1.5, -0.075], [0.1, 0, 0]);
+  for (const s of [-1, 1]) hairLong.add(new THREE.BoxGeometry(0.035, 0.2, 0.1), W, [s * 0.095, 1.54, -0.02]);
+  // 帽子: キャップ / つばの広い帽子
+  cap.add(new THREE.SphereGeometry(0.116, 14, 8, 0, Math.PI * 2, 0, Math.PI * 0.5), W, [0, 1.655, 0], [0, 0, 0], [0.95, 0.82, 1.03]);
+  cap.add(new THREE.BoxGeometry(0.17, 0.012, 0.13), W, [0, 1.665, 0.135], [-0.12, 0, 0]);
+  sunhat.add(new THREE.CylinderGeometry(0.19, 0.2, 0.012, 18), W, [0, 1.69, 0.0]);
+  sunhat.add(new THREE.CylinderGeometry(0.09, 0.115, 0.1, 14), W, [0, 1.74, 0.0]);
+  // サングラス
+  glasses.add(new THREE.BoxGeometry(0.17, 0.035, 0.02), W, [0, 1.632, 0.1]);
+  // リュック
+  backpack.add(new THREE.BoxGeometry(0.28, 0.36, 0.14), W, [0, 1.18, -0.17]);
+  // 腕 (おろしている): 半袖 + 肌
+  for (const s of [-1, 1]) {
+    upDown.tube(V(s * 0.2, 1.37, 0), V(s * 0.25, 1.12, 0.02), 0.058, 0.05, W, 9);
+    upDown.add(new THREE.SphereGeometry(0.062, 8, 6), W, [s * 0.2, 1.37, 0]);
+    foreDown.tube(V(s * 0.25, 1.12, 0.02), V(s * 0.24, 0.86, 0.08), 0.042, 0.034, W, 8);
+    foreDown.add(new THREE.SphereGeometry(0.045, 8, 6), W, [s * 0.24, 0.83, 0.09], [0, 0, 0], [0.8, 1.2, 1]);
+  }
+  // 腕 (上げている): 肩が原点
+  for (const s of [-1, 1]) {
+    upUp.tube(V(s * 0.2, 0, 0), V(s * 0.32, 0.24, 0.05), 0.058, 0.05, W, 9);
+    upUp.add(new THREE.SphereGeometry(0.062, 8, 6), W, [s * 0.2, 0, 0]);
+    foreUp.tube(V(s * 0.32, 0.24, 0.05), V(s * 0.37, 0.5, 0.08), 0.042, 0.034, W, 8);
+    foreUp.add(new THREE.SphereGeometry(0.046, 8, 6), W, [s * 0.375, 0.54, 0.08], [0, 0, 0], [0.8, 1.2, 1]);
+  }
+  const out = {};
+  for (const [k, b] of Object.entries({ thighs, shins, shoes, skirt, torso, head, face, hairShort, hairLong, cap, sunhat, glasses, backpack, upDown, foreDown, upUp, foreUp })) out[k] = b.build();
+  return out;
+}
+
 // 旗 (国旗・山岳賞の水玉)
 const FLAGS = {
   fr: (u) => (u < 1 / 3 ? '#0055a4' : u < 2 / 3 ? '#ffffff' : '#ef4135'),
@@ -334,6 +384,11 @@ const FLAGS = {
   si: (u, v) => (v > 2 / 3 ? '#ffffff' : v > 1 / 3 ? '#0000ff' : '#ff0000'),
   polka: (u, v) => { const x = u * 6, y = v * 4; const dx = x - Math.round(x), dy = y - Math.round(y); return dx * dx + dy * dy < 0.08 ? '#d6001c' : '#ffffff'; },
   bzh: (u, v) => (u < 0.4 && v > 0.5 ? '#ffffff' : Math.floor(v * 9) % 2 ? '#111111' : '#ffffff'),
+  nor: (u, v) => { const lx = (u * 3) % 1, ly = (v * 2) % 1; return u > 0.15 && u < 0.85 && Math.abs(ly - 0.5) < 0.2 && Math.abs(lx - 0.5) < 0.35 && (v > 0.15 && v < 0.85) ? '#f6c600' : '#d0102c'; },
+  and: (u) => (u < 1 / 3 ? '#10069f' : u < 2 / 3 ? '#fedd00' : '#d50032'),
+  occ: (u, v) => (Math.abs(u - 0.5) < 0.18 && Math.abs(v - 0.5) < 0.36 && (Math.abs(u - 0.5) < 0.06 || Math.abs(v - 0.5) < 0.09) ? '#f6c600' : '#c8102e'),
+  als: (u, v) => (v > 0.5 ? '#d0102c' : '#ffffff'),
+  gb: (u, v) => { const d1 = Math.abs((u - 0.5) * 0.66 - (v - 0.5)), d2 = Math.abs((u - 0.5) * 0.66 + (v - 0.5)); if (Math.abs(u - 0.5) < 0.05 || Math.abs(v - 0.5) < 0.08) return '#c8102e'; if (Math.abs(u - 0.5) < 0.09 || Math.abs(v - 0.5) < 0.14 || d1 < 0.06 || d2 < 0.06) return '#ffffff'; return '#012169'; },
 };
 export const FLAG_TYPES = Object.keys(FLAGS);
 function flagGeo(type) {
@@ -370,30 +425,38 @@ function camperGeo() {
 export class Crowd {
   constructor(root, max) {
     const G = personGeos();
-    const mk = (geo, n, mat = MAT) => { const m = new THREE.InstancedMesh(geo, mat, n); m.count = 0; m.frustumCulled = false; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); root.add(m); return m; };
+    this.G = G;
+    const mk = (geo, n, mat = MAT) => { const m = new THREE.InstancedMesh(geo, mat, n); m.count = 0; m.frustumCulled = false; m.castShadow = true; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); root.add(m); return m; };
     // 頂点色は白なので、インスタンスの色がそのまま出る
-    this.legs = mk(G.legs, max); this.torso = mk(G.torso, max); this.head = mk(G.head, max); this.hair = mk(G.hair, max); this.cap = mk(G.cap, max);
-    this.armsDown = mk(G.armsDown, max); this.armsUp = mk(G.armsUp, max);
+    this.parts = {};
+    for (const k of ['thighs', 'shins', 'shoes', 'torso', 'head', 'face', 'upDown', 'foreDown', 'upUp', 'foreUp']) this.parts[k] = mk(G[k], max);
+    for (const k of ['skirt', 'hairShort', 'hairLong', 'cap', 'sunhat', 'glasses', 'backpack']) this.parts[k] = mk(G[k], Math.ceil(max * 0.6));
     this.flags = {}; for (const t of FLAG_TYPES) this.flags[t] = mk(flagGeo(t), Math.floor(max / 6), MAT_DS);
     this.poles = mk(poleGeo, Math.floor(max / 3));
     this.campers = mk(camperGeo(), 120);
     this.list = [];
   }
   reset() {
-    for (const m of [this.legs, this.torso, this.head, this.hair, this.cap, this.armsDown, this.armsUp, this.poles, this.campers]) m.count = 0;
+    for (const m of [...Object.values(this.parts), this.poles, this.campers]) m.count = 0;
     for (const t in this.flags) this.flags[t].count = 0;
     this.list = [];
   }
-  // 1 人追加。o: { x,y,z, ry, s(大きさ), shirt, pants, skin, hair, cap, armsUp, flag, sit }
+  // 1 人追加。o: { x,y,z, ry, s, shirt, pants, skin, hair, hairLong, cap, sunhat, glasses, shorts, skirt, backpack, armsUp, flag }
   add(o) {
-    if (this.torso.count >= this.torso.instanceMatrix.count) return;
+    const P = this.parts;
+    if (P.torso.count >= P.torso.instanceMatrix.count) return;
     const p = { ...o, idx: {} };
-    const col = (m, c) => { const i = m.count++; m.setColorAt(i, _c.set(c)); return i; };
-    p.idx.legs = col(this.legs, o.pants); p.idx.torso = col(this.torso, o.shirt); p.idx.head = col(this.head, o.skin);
-    if (o.cap) p.idx.cap = col(this.cap, o.cap); else p.idx.hair = col(this.hair, o.hair);
-    if (o.armsUp) p.idx.armsUp = col(this.armsUp, o.shirt); else p.idx.armsDown = col(this.armsDown, o.shirt);
+    const col = (k, c) => { const m = P[k]; if (m.count >= m.instanceMatrix.count) return; const i = m.count++; m.setColorAt(i, _c.set(c)); p.idx[k] = i; };
+    if (!o.skirt) col('thighs', o.pants); else col('skirt', o.pants);
+    col('shins', o.shorts || o.skirt ? o.skin : o.pants);
+    col('shoes', o.shoes || '#2a2a2a');
+    col('torso', o.shirt); col('head', o.skin); col('face', '#2a1d16');
+    if (o.cap) col('cap', o.cap); else if (o.sunhat) { col('sunhat', o.sunhat); col(o.hairLong ? 'hairLong' : 'hairShort', o.hair); } else if (o.hair) col(o.hairLong ? 'hairLong' : 'hairShort', o.hair);
+    if (o.glasses) col('glasses', '#141414');
+    if (o.backpack) col('backpack', o.backpack);
+    if (o.armsUp) { col('upUp', o.shirt); col('foreUp', o.skin); } else { col('upDown', o.shirt); col('foreDown', o.skin); }
     if (o.flag && this.flags[o.flag].count < this.flags[o.flag].instanceMatrix.count && this.poles.count < this.poles.instanceMatrix.count) {
-      p.idx.flag = this.flags[o.flag].count++; p.idx.pole = col(this.poles, '#8a7a60');
+      p.idx.flag = this.flags[o.flag].count++; p.idx.pole = this.poles.count++; this.poles.setColorAt(p.idx.pole, _c.set('#8a7a60'));
     }
     this.list.push(p);
     this.pose(p, 0, true);
@@ -405,31 +468,26 @@ export class Crowd {
     this.campers.setMatrixAt(i, _m); this.campers.setColorAt(i, _c.set(color));
   }
   pose(p, time, still) {
-    const s = p.s, jump = still ? 0 : Math.max(0, Math.sin(time * p.sp + p.ph)) * 0.16 * p.ex;
-    const set = (m, i, x, y, z, ry, rx = 0, rz = 0, sc = s) => {
-      _q.setFromEuler(new THREE.Euler(rx, ry, rz, 'YXZ')); _m.compose(_v.set(x, y, z), _q, _s.set(sc, sc, sc)); m.setMatrixAt(i, _m);
-    };
+    const s = p.s, jump = still ? 0 : Math.max(0, Math.sin(time * p.sp + p.ph)) * 0.14 * p.ex;
+    const sway = still ? 0 : Math.sin(time * 1.3 + p.ph) * 0.06;
     const y = p.y + jump;
-    set(this.legs, p.idx.legs, p.x, y, p.z, p.ry);
-    set(this.torso, p.idx.torso, p.x, y, p.z, p.ry, 0, 0);
-    set(this.head, p.idx.head, p.x, y, p.z, p.ry);
-    if (p.idx.cap !== undefined) set(this.cap, p.idx.cap, p.x, y, p.z, p.ry);
-    if (p.idx.hair !== undefined) set(this.hair, p.idx.hair, p.x, y, p.z, p.ry);
-    if (p.idx.armsDown !== undefined) set(this.armsDown, p.idx.armsDown, p.x, y, p.z, p.ry);
-    if (p.idx.armsUp !== undefined) {
+    _q.setFromEuler(new THREE.Euler(0, p.ry + sway, 0, 'YXZ')); _m.compose(_v.set(p.x, y, p.z), _q, _s.set(s, s, s));
+    const P = this.parts;
+    for (const k of ['thighs', 'skirt', 'shins', 'shoes', 'torso', 'head', 'face', 'hairShort', 'hairLong', 'cap', 'sunhat', 'glasses', 'backpack', 'upDown', 'foreDown']) if (p.idx[k] !== undefined) P[k].setMatrixAt(p.idx[k], _m);
+    if (p.idx.upUp !== undefined) {
       // 肩の高さで回して手を振る
-      const wave = still ? 0 : Math.sin(time * p.sp * 0.8 + p.ph) * 0.35;
-      _q.setFromEuler(new THREE.Euler(0, p.ry, wave, 'YXZ'));
-      _m.compose(_v.set(p.x, y + 1.36 * s, p.z), _q, _s.set(s, s, s)); this.armsUp.setMatrixAt(p.idx.armsUp, _m);
+      const wave = still ? 0 : Math.sin(time * p.sp * 0.8 + p.ph) * 0.3;
+      const m2 = new THREE.Matrix4().compose(_v.set(p.x, y + 1.37 * s, p.z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, p.ry + sway, wave, 'YXZ')), _s.set(s, s, s));
+      P.upUp.setMatrixAt(p.idx.upUp, m2); P.foreUp.setMatrixAt(p.idx.foreUp, m2);
     }
     if (p.idx.flag !== undefined) {
       // 右手に持った旗竿 (腕を上げている人は高く)
       const cs = Math.cos(p.ry), sn = Math.sin(p.ry);
-      const hx = p.x + cs * 0.3 * s, hz = p.z - sn * 0.3 * s;
+      const hx = p.x + cs * 0.33 * s, hz = p.z - sn * 0.33 * s;
       const top = p.armsUp ? 1.95 : 1.15;
-      set(this.poles, p.idx.pole, hx, y + (top - 0.7) * s, hz, p.ry);
+      _q.setFromEuler(new THREE.Euler(0, p.ry, 0, 'YXZ')); _m.compose(_v.set(hx, y + (top - 0.7) * s, hz), _q, _s.set(s, s, s)); this.poles.setMatrixAt(p.idx.pole, _m);
       const flap = still ? 0 : Math.sin(time * 4 + p.ph) * 0.4;
-      set(this.flags[p.flag], p.idx.flag, hx, y + (top + 0.0) * s, hz, p.ry + Math.PI / 2 + flap, 0, 0, s);
+      _q.setFromEuler(new THREE.Euler(0, p.ry + Math.PI / 2 + flap, 0, 'YXZ')); _m.compose(_v.set(hx, y + top * s, hz), _q, _s.set(s, s, s)); this.flags[p.flag].setMatrixAt(p.idx.flag, _m);
     }
   }
   update(time, nearFn) {
@@ -437,9 +495,10 @@ export class Crowd {
     for (const p of this.list) if (nearFn(p)) { this.pose(p, time, false); any = true; }
     if (any) for (const m of this.all()) m.instanceMatrix.needsUpdate = true;
   }
-  all() { return [this.legs, this.torso, this.head, this.hair, this.cap, this.armsDown, this.armsUp, this.poles, ...Object.values(this.flags)]; }
+  all() { return [...Object.values(this.parts), this.poles, ...Object.values(this.flags)]; }
   commit() { for (const m of [...this.all(), this.campers]) { m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; } }
 }
+
 export { SHADOW_MAT };
 
 // 1 人だけの人 (道にはみ出す観客・補給所のスタッフなど)。色を焼き込んだメッシュ
@@ -453,13 +512,17 @@ function recolor(geo, color) {
 export function personMesh(o) {
   if (!PG) PG = personGeos();
   const grp = new THREE.Group();
-  const add = (geo, col) => { const m = new THREE.Mesh(recolor(geo, col), MAT); grp.add(m); return m; };
-  add(PG.legs, o.pants || '#2c3e66'); add(PG.torso, o.shirt); add(PG.head, o.skin || SKINS[1]);
-  if (o.cap) add(PG.cap, o.cap); else add(PG.hair, o.hair || '#3a2a1e');
-  if (o.armsUp) { const a = add(PG.armsUp, o.shirt); a.position.y = 1.36; grp.userData.arms = a; } else add(PG.armsDown, o.shirt);
+  const skin = o.skin || SKINS[1];
+  const add = (geo, col) => { const m = new THREE.Mesh(recolor(geo, col), MAT); m.castShadow = true; grp.add(m); return m; };
+  if (o.skirt) add(PG.skirt, o.pants); else add(PG.thighs, o.pants || '#2c3e66');
+  add(PG.shins, o.shorts || o.skirt ? skin : o.pants || '#2c3e66'); add(PG.shoes, '#2a2a2a');
+  add(PG.torso, o.shirt); add(PG.head, skin); add(PG.face, '#2a1d16');
+  if (o.cap) add(PG.cap, o.cap); else add(o.hairLong ? PG.hairLong : PG.hairShort, o.hair || '#3a2a1e');
+  if (o.glasses) add(PG.glasses, '#141414');
+  if (o.armsUp) { const a = new THREE.Group(); a.position.y = 1.37; a.add(new THREE.Mesh(recolor(PG.upUp, o.shirt), MAT), new THREE.Mesh(recolor(PG.foreUp, skin), MAT)); grp.add(a); grp.userData.arms = a; } else { add(PG.upDown, o.shirt); add(PG.foreDown, skin); }
   if (o.flag) {
-    const pole = new THREE.Mesh(recolor(poleGeo, '#8a7a60'), MAT); pole.position.set(0.3, o.armsUp ? 1.25 : 0.45, 0); grp.add(pole);
-    const fl = new THREE.Mesh(flagGeo(o.flag), MAT_DS); fl.position.set(0.3, o.armsUp ? 1.95 : 1.15, 0); fl.rotation.y = Math.PI / 2; grp.add(fl); grp.userData.flag = fl;
+    const pole = new THREE.Mesh(recolor(poleGeo, '#8a7a60'), MAT); pole.position.set(0.33, o.armsUp ? 1.25 : 0.45, 0); grp.add(pole);
+    const fl = new THREE.Mesh(flagGeo(o.flag), MAT_DS); fl.position.set(0.33, o.armsUp ? 1.95 : 1.15, 0); fl.rotation.y = Math.PI / 2; grp.add(fl); grp.userData.flag = fl;
   }
   if (o.bag) { const b = new PB(); b.add(new THREE.BoxGeometry(0.3, 0.36, 0.06), '#f5f5f5', [0, 0, 0]); b.add(new THREE.BoxGeometry(0.03, 0.4, 0.02), '#f5f5f5', [0, 0.35, 0]); const m = new THREE.Mesh(b.build(), MAT); m.position.set(0.0, 1.05, 0.55); grp.add(m); }
   return grp;

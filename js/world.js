@@ -3,6 +3,7 @@ import * as THREE from '../vendor/three.module.min.js';
 import { hash, noise2, SCALE } from './course.js';
 import { Builder, makeArch, makeFlammeRouge, makeSign, makeLandmark, canvasTex } from './models.js';
 import { RiderModel, makeKit, SKINS, Crowd, personMesh } from './people.js';
+import { Town } from './buildings.js';
 import { TEAMS, PLAYER_TEAM } from './race.js';
 import { t, catName, climbName } from './i18n.js';
 
@@ -22,13 +23,27 @@ const P = {
   bourbonnais: { sky: ['#4a96e3', '#d8eaf8'], fog: '#dbe8f0', fogFar: 6000, amp: 5, lift: 0.01, peaks: null, fields: ['#86a84f', '#c9b866', '#9fb35a', '#d8c86a', '#76994a'], trees: [['broad', 0.3], ['poplar', 0.25]], houses: 'fr' },
   burgundy: { sky: ['#4a96e3', '#d8eaf8'], fog: '#dbe8f0', fogFar: 6500, amp: 9, lift: 0.03, peaks: [150, 300, false, '#6f8a4a', 0.6], fields: ['#7e9d4a', '#a7ad5e', '#c4b464'], trees: [['vine', 0.6], ['broad', 0.2]], houses: 'fr' },
   jura: { sky: ['#4791de', '#d6e8f7'], fog: '#d5e4ee', fogFar: 7000, amp: 20, lift: 0.08, peaks: [400, 800, false, '#4f733a', 1], fields: ['#6f9c45', '#84ab52', '#5f8c3c'], trees: [['fir', 0.55], ['broad', 0.25]], houses: 'fr' },
-  vosges: { sky: ['#4791de', '#d6e8f7'], fog: '#d0e0ea', fogFar: 7500, amp: 30, lift: 0.14, peaks: [450, 900, false, '#456b36', 1.1], fields: ['#6a9a44', '#7da84f', '#5a8a3a'], trees: [['fir', 0.85], ['broad', 0.2]], houses: 'alsace' },
+  vosges: { sky: ['#4791de', '#d6e8f7'], fog: '#d0e0ea', fogFar: 7500, amp: 30, lift: 0.14, peaks: [450, 900, false, '#456b36', 1.1], fields: ['#6a9a44', '#7da84f', '#5a8a3a'], trees: [['fir', 0.85], ['broad', 0.2]], houses: 'alsace', treeLine: 125 },
   savoie: { sky: ['#2f80d8', '#d0e5f7'], fog: '#d0e0ee', fogFar: 11000, amp: 42, lift: 0.2, peaks: [1000, 2400, true, '#707a72', 1.3], fields: ['#6d9a46', '#7ea653', '#5f8c40'], trees: [['fir', 0.55], ['broad', 0.15]], houses: 'chalet', snow: 230, rock: '#8d8a80' },
   leman: { sky: ['#3d8ddf', '#d4e8f8'], fog: '#d6e5ef', fogFar: 9000, amp: 14, lift: 0.05, peaks: [700, 1500, true, '#6f7d78', 0.6], peakSide: -1, fields: ['#79a24c', '#8eae58', '#a8b35e'], trees: [['broad', 0.35], ['vine', 0.15], ['poplar', 0.1]], houses: 'fr', water: { kind: 'lake', side: 1, level: 37.2 } },
   chartreuse: { sky: ['#3289da', '#d0e5f7'], fog: '#d1e1ed', fogFar: 9000, amp: 48, lift: 0.22, peaks: [700, 1500, false, '#9a978a', 1.2], fields: ['#64924a', '#78a554', '#5a8743'], trees: [['fir', 0.7], ['broad', 0.3]], houses: 'chalet', rock: '#c9c3b2' },
   ecrins: { sky: ['#2b7ad6', '#cfe3f6'], fog: '#cfdfec', fogFar: 12000, amp: 45, lift: 0.22, peaks: [1300, 2800, true, '#717680', 1.3], fields: ['#7b9a4d', '#8aa45a', '#a3a565'], trees: [['fir', 0.4], ['larch', 0.25]], houses: 'chalet', snow: 260, rock: '#8b8a84' },
   oisans: { sky: ['#2b7ad6', '#cfe3f6'], fog: '#cfdfec', fogFar: 12000, amp: 50, lift: 0.25, peaks: [1400, 3000, true, '#6c717b', 1.4], fields: ['#6f964a', '#80a356', '#93a85f'], trees: [['fir', 0.45], ['larch', 0.25]], houses: 'chalet', snow: 250, rock: '#85827a' },
   galibier: { sky: ['#2470d2', '#cbe1f6'], fog: '#cddeec', fogFar: 13000, amp: 55, lift: 0.28, peaks: [1500, 3100, true, '#6a6e76', 1.5], fields: ['#7c9450', '#8f9c5c', '#9c9a74'], trees: [['larch', 0.25], ['fir', 0.15]], houses: 'chalet', snow: 225, rock: '#7f7b72' },
+  iledefrance: { sky: ['#4a92de', '#d9e9f6'], fog: '#dbe6ee', fogFar: 6000, amp: 7, lift: 0.02, peaks: null, fields: ['#8aa84f', '#c9b866', '#9fb35a', '#d8c86a', '#6f9442'], trees: [['broad', 0.45], ['poplar', 0.12]], houses: 'idf' },
+  normandy: { sky: ['#5a96d8', '#dce8f2'], fog: '#d9e3ea', fogFar: 6000, amp: 12, lift: 0.03, peaks: null, fields: ['#6f9e44', '#7fae4e', '#5f9040', '#8fb85a'], trees: [['broad', 0.5], ['apple', 0.3]], houses: 'colombage' },
+  loire: { sky: ['#4a96e3', '#dbeaf7'], fog: '#dde8ef', fogFar: 6500, amp: 6, lift: 0.01, peaks: null, fields: ['#8bab52', '#c8b865', '#a3b35c', '#7c9e4a'], trees: [['broad', 0.35], ['poplar', 0.25], ['vine', 0.15]], houses: 'tuffeau' },
+  bretagne: { sky: ['#4f8fd6', '#d8e6f2'], fog: '#d6e1ea', fogFar: 6000, amp: 14, lift: 0.04, peaks: null, fields: ['#6a9a46', '#7aa851', '#c9b23c', '#5e8c3f'], trees: [['broad', 0.35], ['pine', 0.2]], houses: 'granite' },
+  gironde: { sky: ['#4a96e3', '#d8eaf8'], fog: '#dbe8f0', fogFar: 6500, amp: 6, lift: 0.02, peaks: null, fields: ['#7e9d4a', '#a7ad5e', '#8fa654'], trees: [['vine', 0.75], ['broad', 0.15], ['poplar', 0.08]], houses: 'gironde' },
+  gascogne: { sky: ['#4791e0', '#dceaf6'], fog: '#dfe8ee', fogFar: 6500, amp: 11, lift: 0.03, peaks: [900, 2200, true, '#808a96', 0.5], peakSide: 1, fields: ['#e3be25', '#d8c060', '#8aa54e', '#e8c832', '#b8a35a'], trees: [['broad', 0.25], ['cypress', 0.06]], houses: 'brick' },
+  andorra: { sky: ['#2c7ad6', '#cfe4f7'], fog: '#cfdfee', fogFar: 10000, amp: 48, lift: 0.26, peaks: [1500, 2800, true, '#6f7a6a', 1.4], fields: ['#7c9a4e', '#8aa55a', '#6d8c44'], trees: [['fir', 0.45], ['broad', 0.1]], houses: 'andorra', snow: 245, rock: '#8a8577', treeLine: 215 },
+  mediterranee: { sky: ['#3d8fe0', '#d3e8fa'], fog: '#d9e8f0', fogFar: 6500, amp: 6, lift: 0.02, peaks: [400, 900, false, '#7d8a63', 0.5], peakSide: -1, fields: ['#a8a86a', '#c4b27f', '#8f9c5c', '#b7a46e'], trees: [['umbrella', 0.3], ['vine', 0.3], ['olive', 0.15]], houses: 'med' },
+  provence: { sky: ['#3a8ce0', '#d6e9f8'], fog: '#dce8f0', fogFar: 7000, amp: 14, lift: 0.04, peaks: [500, 1100, false, '#8a8a70', 0.8], fields: ['#8f74c2', '#9c7fd0', '#c9b26a', '#a3a368', '#8f74c2'], trees: [['lavender', 0.6], ['olive', 0.3], ['cypress', 0.15], ['vine', 0.1]], houses: 'provence', rock: '#cfc8b4' },
+  ventoux: { sky: ['#2f86e0', '#d3e8fa'], fog: '#d9e6f0', fogFar: 9000, amp: 40, lift: 0.18, peaks: [500, 1200, false, '#8f8c78', 0.9], fields: ['#8f74c2', '#a3a368', '#8a9a5a', '#c9b26a'], trees: [['lavender', 0.4], ['pine', 0.35], ['cedar', 0.2], ['olive', 0.1]], houses: 'provence', rock: '#ebe7dd', bare: 150, treeLine: 160 },
+  rhone: { sky: ['#4791e0', '#d8e9f6'], fog: '#dbe6ee', fogFar: 7000, amp: 14, lift: 0.05, peaks: [400, 900, false, '#6f8456', 0.8], fields: ['#7e9d4a', '#a7ad5e', '#c4b464', '#8fa654'], trees: [['vine', 0.45], ['broad', 0.25], ['poplar', 0.1]], houses: 'gironde' },
+  chamonix: { sky: ['#2672d6', '#cde3f7'], fog: '#cfdfec', fogFar: 14000, amp: 55, lift: 0.3, peaks: [1800, 3600, true, '#6c717b', 1.6], fields: ['#6f964a', '#80a356', '#93a85f'], trees: [['fir', 0.6], ['larch', 0.25]], houses: 'chalet', snow: 220, rock: '#85827a', treeLine: 200 },
+  champagne: { sky: ['#4f96e0', '#dce9f4'], fog: '#dfe6ec', fogFar: 6000, amp: 10, lift: 0.03, peaks: null, fields: ['#7e9d4a', '#d9cfae', '#a7ad5e', '#c8bf8e'], trees: [['vine', 0.7], ['broad', 0.2]], houses: 'champagne' },
+  lorraine: { sky: ['#5292d8', '#dbe7f2'], fog: '#dbe4ec', fogFar: 6000, amp: 9, lift: 0.02, peaks: null, fields: ['#86a84f', '#c9b866', '#9fb35a', '#6f9442'], trees: [['broad', 0.45], ['fir', 0.15]], houses: 'lorraine' },
   paris: { sky: ['#4a92de', '#dde9f4'], fog: '#dbe3ea', fogFar: 5500, amp: 5, lift: 0.01, peaks: null, fields: ['#7fa24c', '#b9b062', '#90ab55'], trees: [['broad', 0.3], ['plane', 0]], houses: 'paris' },
 };
 
@@ -44,8 +59,16 @@ export class World {
     this.scene.add(this.camera);
     this.hemi = new THREE.HemisphereLight(0xdfefff, 0x5a6a3a, 1.15);
     this.scene.add(this.hemi);
-    this.sun = new THREE.DirectionalLight(0xfff3dd, 1.6);
+    this.sun = new THREE.DirectionalLight(0xfff3dd, 1.9);
     this.sun.position.set(0.4, 1, 0.3);
+    if (!isTouch) {
+      // プレイヤーのまわり 90m 四方に影を落とす
+      this.sun.castShadow = true;
+      this.sun.shadow.mapSize.set(2048, 2048);
+      const sc = this.sun.shadow.camera;
+      sc.left = -45; sc.right = 45; sc.top = 45; sc.bottom = -45; sc.near = 10; sc.far = 900;
+      this.sun.shadow.bias = -0.0004; this.sun.shadow.normalBias = 0.04;
+    }
     this.scene.add(this.sun);
     this.scene.add(this.sun.target);
   }
@@ -64,13 +87,15 @@ export class World {
     this.renderer.setClearColor(pr.fog);
     // 水 (海・湖・川) のある所
     this.water = [];
+    this.forests = [];
     if (pr.water) this.water.push({ a: -500, b: course.N, side: pr.water.side, level: pr.water.level, kind: pr.water.kind });
     for (const m of st.marks || []) {
       const d = m[0] * 1000 * SCALE;
-      if (m[1] === 'sea') this.water.push({ a: 0, b: Math.min(course.L, 100 * 1000 * SCALE), side: m[2], level: 0, kind: 'sea' });
-      if (m[1] === 'leman' && st.scene !== 'leman') this.water.push({ a: d - 500, b: d + 500, side: m[2], level: 37.2, kind: 'lake' });
-      if (m[1] === 'lake') this.water.push({ a: d - 500, b: d + 500, side: m[2], level: course.elev(d) - 2, kind: 'lake' });
-      if (m[1] === 'river') this.water.push({ a: d - 400, b: d + 400, side: m[2], level: course.elev(d) - 2.5, kind: 'river' });
+      const half = (m[3] || 5) * 1000 * SCALE; // 海・湖・川の範囲 (前後)
+      if (m[1] === 'sea') this.water.push({ a: d - half, b: d + half, side: m[2], level: 0, kind: 'sea' });
+      if (m[1] === 'lake') this.water.push({ a: d - half, b: d + half, side: m[2], level: course.elev(d) - 2, kind: 'lake' });
+      if (m[1] === 'river') this.water.push({ a: d - (m[3] || 4) * 100, b: d + (m[3] || 4) * 100, side: m[2], level: course.elev(d) - 2.5, kind: 'river' });
+      if (m[1] === 'forest') this.forests.push([d - 300, d + 300]);
     }
     this.makeSky();
     this.makeRoad();
@@ -121,6 +146,7 @@ export class World {
     outCol.set(pr.fields[k]);
     const above = t.h - t.e;
     if (pr.rock && above > pr.amp * 0.55) outCol.lerp(new THREE.Color(pr.rock), Math.min(1, (above - pr.amp * 0.55) / (pr.amp * 0.5)));
+    if (pr.bare && t.h > pr.bare) outCol.lerp(new THREE.Color(pr.rock), Math.min(1, (t.h - pr.bare) / 12)); // ヴァントゥーの白い石の山頂
     if (pr.snow && t.h > pr.snow && above > 25) outCol.lerp(new THREE.Color('#f4f7fa'), Math.min(1, (t.h - pr.snow) / 15, (above - 25) / 20)); // 7月なので雪は高い所だけ
     if (t.wet) outCol.set('#c9b98f'); // 水の底 (砂)
     const v = 0.92 + 0.1 * noise2(x / 13, z / 13, 11);
@@ -179,6 +205,7 @@ export class World {
       g.setIndex(idx);
       g.computeVertexNormals();
       const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ map: tex, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+      m.receiveShadow = true;
       this.root.add(m);
       return m;
     };
@@ -247,7 +274,9 @@ export class World {
     g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
     g.setIndex(idx);
     g.computeVertexNormals();
-    this.root.add(new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide })));
+    const sh = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }));
+    sh.receiveShadow = true;
+    this.root.add(sh);
   }
 
   // ---------- 地形 (プレイヤーのまわり 1.6km 四方。動いたら作り直す) ----------
@@ -271,7 +300,7 @@ export class World {
       g.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(ox.length * 3), 3));
       g.setIndex(idx);
       const mesh = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }));
-      mesh.visible = false; mesh.frustumCulled = false;
+      mesh.visible = false; mesh.frustumCulled = false; mesh.receiveShadow = true;
       this.root.add(mesh);
       this.tMeshes.push(mesh);
     }
@@ -419,7 +448,7 @@ export class World {
   // ---------- 木・建物・観客 (プレイヤーのまわりだけ) ----------
   makeDecor() {
     const pr = this.pr;
-    const mk = (geo, mat, n) => { const m = new THREE.InstancedMesh(geo, mat, n); m.count = 0; m.frustumCulled = false; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); this.root.add(m); return m; };
+    const mk = (geo, mat, n) => { const m = new THREE.InstancedMesh(geo, mat, n); m.count = 0; m.frustumCulled = false; m.castShadow = true; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); this.root.add(m); return m; };
     const lam = (opts = {}) => new THREE.MeshLambertMaterial(opts);
     const cone = new THREE.ConeGeometry(1, 1, 7); cone.translate(0, 0.5, 0);
     const sph = new THREE.SphereGeometry(1, 7, 5);
@@ -432,12 +461,10 @@ export class World {
       conif: mk(cone, lam({ color: '#ffffff' }), 1100),
       palm: mk(palmLeaf, lam({ color: '#5f8f3a', side: THREE.DoubleSide }), 200),
       vine: mk(box, lam({ color: '#4f7f2f' }), 700),
-      house: mk(box, lam({ color: '#ffffff' }), 500),
-      roof: mk(cone, lam({ color: '#ffffff', flatShading: true }), 500),
       barrier: mk(box, lam({ color: '#ffffff' }), 500),
     };
     this.crowd = new Crowd(this.root, this.isTouch ? 1500 : 2600);
-    void pr;
+    this.town = new Town(this.root, pr.houses || 'fr', this.isTouch ? 240 : 420);
   }
 
   // プレイヤーの位置 d のまわりに木・建物・観客を並べ直す
@@ -469,7 +496,9 @@ export class World {
           const far = lay === 0 ? 4 + hash(key, 1) * 14 : lay === 1 ? 18 + hash(key, 1) * 60 : 80 + hash(key, 1) * 300;
           if (lay === 2 && d % 21) continue;
           let tt = null, r = hash(key, 2), acc = 0;
+          const forest = this.forests.some(([fa, fb]) => d > fa && d < fb);
           for (const [type, dens] of treeTypes) { acc += dens * (lay === 0 ? 0.6 : 1) * 0.5; if (r < acc) { tt = type; break; } }
+          if (forest && lay < 2 && r < 0.95) tt = hash(key, 5) < 0.8 ? 'broad' : 'fir';
           if (!tt) continue;
           if (city(d) && lay < 2 && pr.houses !== 'paris') continue;
           const u = side * (half + far);
@@ -477,31 +506,60 @@ export class World {
           if (!okSpot(p.x, p.z, half + 3, u)) continue;
           this.terrain(p.x, p.z, t);
           if (t.wet) continue;
+          const row = tt === 'vine' || tt === 'lavender';
+          if (!row && pr.treeLine && t.h > pr.treeLine + hash(key, 6) * 15) continue; // 森林限界より上には木がない
+          if (row && ((pr.bare && t.h > pr.bare - 30) || Math.abs(t.h - p.y) > 12)) continue; // 畑は山頂や急斜面にはない
           const y = (far < 22 ? Math.max(t.h, p.y - 0.3) : t.h);
           const sc = 0.7 + hash(key, 3) * 0.7, ry = hash(key, 4) * 6;
+          if (row) {
+            // ブドウ畑・ラベンダー畑: 道と平行な畝を何本も
+            for (let k = 0; k < 4; k++) {
+              const q = c.world(d, u + side * k * 2.2, _w2);
+              this.tree(tt, q.x, this.terrain(q.x, q.z, t).h, q.z, 1, p.hd, key, put);
+            }
+            continue;
+          }
           this.tree(tt, p.x, y, p.z, sc, ry, key, put);
         }
       }
     }
     // パリのプラタナス並木
     if (pr.houses === 'paris') for (let d = Math.floor(a / 9) * 9; d < b; d += 9) { if (!city(d)) continue; for (const side of [-1, 1]) { const p = c.world(d, side * (half + 3.5), _w); this.tree('plane', p.x, p.y, p.z, 1.1, 0, d, put); } }
-    // ---- 建物 ----
-    for (let d = Math.floor(a / 13) * 13; d < b; d += 13) {
-      const inC = city(d), village = !inC && hash(Math.floor(d / 400), 70) < 0.12 && d > 50;
-      if (!inC && !village) continue;
-      for (const side of [-1, 1]) {
-        for (let row = 0; row < (inC ? 3 : 1); row++) {
-          const key = Math.floor(d) * 8 + (side > 0 ? 4 : 0) + row;
-          if (hash(key, 60) < (inC ? 0.08 : 0.45)) continue;
-          const setback = (pr.houses === 'paris' ? 4 : 3) + 8 + row * 18 + hash(key, 61) * 3;
-          const p = c.world(d, side * (half + setback), _w);
-          if (!okSpot(p.x, p.z, half + 4, half + setback)) continue;
+    // ---- 建物 (町は道に面して家がすき間なく並ぶ。村はまばら) ----
+    this.town.reset();
+    // 名所の前は家を建てずに見えるようにする
+    const noHouse = (c.stage.marks || []).filter((m) => !['sea', 'lake', 'river', 'forest', 'cows', 'flamingos'].includes(m[1]) && m[3] < 1200).map((m) => [m[0] * 1000 * SCALE, m[2]]);
+    const paris = pr.houses === 'paris';
+    for (const side of [-1, 1]) {
+      for (let row = 0; row < 2; row++) {
+        let d = Math.floor(a / 40) * 40 + (side > 0 ? 7 : 0) + row * 5;
+        while (d < b) {
+          const inC = city(d), vk = Math.floor(d / 400);
+          const village = !inC && hash(vk, 70) < 0.14 && d > 50 && Math.abs(d - c.L) > 60;
+          if (!inC && !village) { d += 25; continue; }
+          if (row === 1 && !inC) { d += 25; continue; }
+          const key = Math.floor(d * 3) * 4 + (side > 0 ? 2 : 0) + row;
+          const h = (k) => hash(key, 60 + k);
+          if (noHouse.some(([md, ms]) => ms === side && Math.abs(md - d) < 110)) { d += 10; continue; }
+          if (!inC && h(20) < 0.45) { d += 8 + h(21) * 14; continue; } // 村の家の間の庭
+          const setback = (paris ? 6.5 : inC ? 2.6 : 4 + h(22) * 4) + row * (paris ? 30 : 22);
+          const u = side * (half + setback);
+          const p = c.world(d, u, _w);
+          if (!okSpot(p.x, p.z, half + 2.5, half + setback)) { d += 6; continue; }
           this.terrain(p.x, p.z, t);
-          if (t.wet) continue;
-          this.house(p.x, Math.max(t.h, p.y - 1), p.z, p.hd, key, put, inC);
+          if (t.wet) { d += 6; continue; }
+          const W = this.town.house(p.x, Math.max(t.h, p.y - 0.3), p.z, p.hd, side, key, h, inC);
+          d += W + (paris ? 0 : inC ? (h(23) < 0.8 ? 0 : 3) : 6 + h(24) * 18);
         }
       }
+      // 街灯
+      for (let d = Math.floor(a / 24) * 24; d < b; d += 24) {
+        if (!city(d)) continue;
+        const p = c.world(d + (side > 0 ? 12 : 0), side * (half + 1.4), _w);
+        this.town.lamp(p.x, p.y, p.z);
+      }
     }
+    this.town.commit();
     // ---- 柵 (ゴール前 400m と スタート) ----
     const barrierRanges = [[L - 400, L + 60], [-60, 60]];
     for (const [ba, bb] of barrierRanges) {
@@ -514,12 +572,12 @@ export class World {
     }
     // ---- 観客 ----
     const st = c.stage;
-    const shirts = ['#d62828', '#f7c600', '#1d4fa3', '#ffffff', '#2a9d3c', '#f28c28', '#111111', '#e85dbb', '#7cc6f2', '#ffd400', '#ffffff', '#9c27b0', '#6d4c41', '#ff5252', '#00897b', '#c0ca33'];
-    const pants = ['#2c3e66', '#3b5175', '#1f1f1f', '#6b5b45', '#d8cfb8', '#4a4a4a', '#22314f', '#f0f0f0'];
+    const shirts = ['#d62828', '#f7c600', '#1d4fa3', '#ffffff', '#2a9d3c', '#f28c28', '#1a1a1a', '#e85dbb', '#7cc6f2', '#ffd400', '#ffffff', '#9c27b0', '#6d4c41', '#ff5252', '#00897b', '#c0ca33', '#f4ecd8', '#3b5998', '#8fbcd4', '#e6a0b4', '#556b2f', '#b0b0b0'];
+    const pants = ['#2c3e66', '#3b5175', '#1f1f1f', '#6b5b45', '#d8cfb8', '#4a4a4a', '#22314f', '#f0f0f0', '#5a7896', '#8a6a4a', '#2f4a2f'];
     const hairs = ['#2a1d14', '#3a2a1e', '#6b4a2b', '#b08850', '#d9c08a', '#111111', '#8a8a8a', '#a0522d'];
     const caps = ['#ffd400', '#ffffff', '#d6001c', '#11934a', '#1d4fa3', '#111111'];
-    const spain = st.no <= 3;
-    const flagPool = spain ? ['es', 'cat', 'cat', 'fr', 'es', 'be', 'nl', 'co'] : st.no === 21 ? ['fr', 'fr', 'fr', 'be', 'nl', 'dk', 'si', 'it', 'de', 'no'] : ['fr', 'fr', 'fr', 'bzh', 'be', 'nl', 'dk', 'it', 'de', 'no', 'co', 'si', 'es'];
+    const local = { bretagne: ['bzh', 'bzh', 'bzh'], normandy: ['nor', 'nor'], andorra: ['and', 'cat', 'cat', 'es'], mediterranee: ['cat', 'occ'], gascogne: ['occ', 'occ'], vosges: ['als'], provence: ['occ'] }[st.scene] || [];
+    const flagPool = ['fr', 'fr', 'fr', 'fr', 'be', 'nl', 'dk', 'it', 'de', 'no', 'co', 'si', 'es', 'gb', ...local, ...local];
     for (let d = Math.floor(a); d < Math.min(b, D + 700); d += 1.1) {
       const di = Math.floor(d * 10);
       const g = c.grade(d);
@@ -543,12 +601,16 @@ export class World {
           const h = (k) => hash(key, k);
           const kid = h(50) < 0.1;
           const polkaFan = cl && h(51) < 0.12;
+          const female = h(58) < 0.45;
+          const hairC = hairs[Math.floor(h(54) * hairs.length)];
           this.crowd.add({
             x: p.x, y, z: p.z, d, ry: p.hd + (side > 0 ? Math.PI / 2 : -Math.PI / 2) + (h(46) - 0.5) * 0.8,
-            s: kid ? 0.68 : 0.93 + h(42) * 0.14,
+            s: kid ? 0.66 : (female ? 0.92 : 0.97) + h(42) * 0.1,
             shirt: polkaFan ? '#ffffff' : shirts[Math.floor(h(43) * shirts.length)], pants: pants[Math.floor(h(52) * pants.length)],
-            skin: SKINS[Math.floor(h(53) * SKINS.length)], hair: hairs[Math.floor(h(54) * hairs.length)],
-            cap: h(55) < 0.38 ? (polkaFan ? '#d6001c' : caps[Math.floor(h(56) * caps.length)]) : null,
+            skin: SKINS[Math.floor(h(53) * SKINS.length)], hair: h(59) < 0.06 && !female ? null : hairC, hairLong: female && h(60) < 0.75,
+            cap: h(55) < 0.3 ? (polkaFan ? '#d6001c' : caps[Math.floor(h(56) * caps.length)]) : null, sunhat: h(55) > 0.9 ? ['#efe2c0', '#ffffff', '#d8c49a'][Math.floor(h(61) * 3)] : null,
+            glasses: h(62) < 0.35, shorts: h(63) < 0.5, skirt: female && h(64) < 0.3, backpack: h(65) < 0.1 ? ['#1d4fa3', '#222', '#c62828', '#2a9d3c'][Math.floor(h(66) * 4)] : null,
+            shoes: ['#f2f2f2', '#2a2a2a', '#6b4a32', '#1d4fa3'][Math.floor(h(67) * 4)],
             armsUp: h(57) < 0.45, flag: h(44) < 0.14 ? (polkaFan || (cl && h(45) < 0.3) ? 'polka' : flagPool[Math.floor(h(45) * flagPool.length)]) : null,
             ph: h(47) * 6.28, sp: 6 + h(48) * 6, ex: kid ? 1.4 : 0.6 + h(49) * 0.8,
           });
@@ -583,7 +645,20 @@ export class World {
       put(I.trunk, x, y, z, 0.18, h, 0.18, ry);
       put(I.palm, x, y + h + 0.6, z, 2.6, 1.4, 2.6, ry);
     } else if (type === 'vine') {
-      put(I.vine, x, y, z, 0.5, 1.1, 5, ry);
+      put(I.vine, x, y, z, 0.55, 1.15, 6.5, ry, ['#4f7f2f', '#5a8a35', '#47752a'][Math.floor(hash(key, 7) * 3)]);
+    } else if (type === 'lavender') {
+      put(I.vine, x, y - 0.1, z, 0.95, 0.75, 6.5, ry, ['#8a6cc8', '#9575d0', '#7f62b8'][Math.floor(hash(key, 7) * 3)]);
+    } else if (type === 'umbrella') { // カサマツ (地中海の松)
+      const h = 9 * sc;
+      put(I.trunk, x, y, z, 0.25, h, 0.25, ry);
+      put(I.crown, x, y + h + 0.6, z, 4 * sc, 1.3 * sc, 4 * sc, ry, '#3f6b33');
+    } else if (type === 'apple') { // ノルマンディーのリンゴの木
+      put(I.trunk, x, y, z, 0.18, 1.6, 0.18, ry);
+      put(I.crown, x, y + 2.6, z, 2.2 * sc, 1.7 * sc, 2.2 * sc, ry, '#5f8f3a');
+    } else if (type === 'cedar') {
+      const h = 14 * sc;
+      put(I.trunk, x, y, z, 0.35, h * 0.4, 0.35, ry);
+      put(I.conif, x, y + h * 0.3, z, 4.2 * sc, h * 0.75, 4.2 * sc, ry, '#3a5a3a');
     } else if (type === 'poplar') {
       const h = 14 * sc;
       put(I.trunk, x, y, z, 0.2, h * 0.3, 0.2, ry);
@@ -597,20 +672,6 @@ export class World {
       put(I.crown, x, y + h * 0.7, z, 3.2 * sc, 2.6 * sc, 3.2 * sc, ry, type === 'plane' ? '#5c8c3a' : green);
     }
   }
-  house(x, y, z, hd, key, put, inCity) {
-    const I = this.inst, st = this.pr.houses;
-    let wall, roof, w = 8 + hash(key, 62) * 6, dpt = 9 + hash(key, 63) * 5, h = 6 + hash(key, 64) * 4;
-    if (st === 'paris') { wall = ['#efe6d0', '#e8dcc0', '#f3ecda'][Math.floor(hash(key, 65) * 3)]; roof = '#5d6670'; h = 18 + hash(key, 64) * 4; w = 12; dpt = 14; }
-    else if (st === 'med') { wall = ['#f2e8d5', '#e9d3b0', '#f5f0e6', '#e6c8a0'][Math.floor(hash(key, 65) * 4)]; roof = '#b5562f'; if (inCity) h = 12 + hash(key, 64) * 14; }
-    else if (st === 'alsace') { wall = ['#f3d9a4', '#e9b8a8', '#cfe3c4', '#f6e7b8', '#d9c4e6'][Math.floor(hash(key, 65) * 5)]; roof = '#8f3b24'; }
-    else if (st === 'chalet') { wall = ['#8d6e53', '#a07c5c', '#f0e8da'][Math.floor(hash(key, 65) * 3)]; roof = '#4e4e4e'; }
-    else if (st === 'stone') { wall = ['#cbbd9e', '#b9a98a', '#d6c9ab'][Math.floor(hash(key, 65) * 3)]; roof = hash(key, 66) < 0.5 ? '#9a4a30' : '#4f565c'; }
-    else { wall = ['#efe7d6', '#e6dcc6', '#f4efe3', '#ddd2bd'][Math.floor(hash(key, 65) * 4)]; roof = hash(key, 66) < 0.6 ? '#8f4a32' : '#55606a'; }
-    if (inCity && st !== 'paris' && st !== 'med') h += hash(key, 67) * 6;
-    put(I.house, x, y - 0.5, z, dpt, h + 0.5, w, hd, wall);
-    put(I.roof, x, y + h, z, Math.max(w, dpt) * 0.74, st === 'paris' ? 3 : 3.5, Math.max(w, dpt) * 0.74, hd + Math.PI / 4, roof);
-  }
-
   // ---------- 選手 ----------
   makeRiders() {
     this.pool = [];
@@ -717,7 +778,7 @@ export class World {
     // 空と雲はカメラについてくる
     this.sky.position.copy(cam.position);
     this.clouds.position.set(cam.position.x, 0, cam.position.z);
-    this.sun.position.set(pp.x + 400, pp.y + 900, pp.z + 300);
+    this.sun.position.set(pp.x + 160, pp.y + 380, pp.z + 120);
     this.sun.target.position.set(pp.x, pp.y, pp.z);
   }
   placeRider(m, d, u, v, ph, Pl) {
