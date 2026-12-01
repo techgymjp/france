@@ -186,33 +186,39 @@ export const LM_WEST = {
     return grp;
   },
 
-  // ---------- エトルタ: 白い断崖、アヴァルの門 (アーチ)、針岩 (エギーユ) ----------
+  // ---------- エトルタ: 白い断崖、アヴァルの門 (ゾウの鼻のようなアーチ)、針岩 (エギーユ) ----------
   etretat() {
     const grp = new THREE.Group(), b = new Builder();
-    const chalk = (rx, ry) => lam(rockTex('#ece9de', rx, ry, 'rgba(60,60,60,0.25)'));
-    const grass = '#6f9a4a';
-    // 本土の断崖 (高さ 80m)
-    wallBox(grp, 260, 80, 160, -60, 0, -100, chalk, 40, 80, grass);
-    // 海へ突き出た崖と、その先のアーチ (アヴァルの門)
-    wallBox(grp, 70, 80, 60, 115, 0, -60, chalk, 35, 80, grass);
-    wallBox(grp, 40, 30, 60, 160, 50, -60, chalk, 20, 30, grass);   // アーチの上
-    wallBox(grp, 18, 50, 50, 172, 0, -60, chalk, 18, 50, '#d9d5c8'); // アーチの足 (海の中)
-    // 草の上
-    b.box(262, 1.5, 162, grass, -60, 80.6, -100); b.box(72, 1.5, 62, grass, 115, 80.6, -60); b.box(42, 1.5, 62, grass, 160, 80.6, -60);
+    const chalkT = rockTex('#ece9de', 1 / 28, 1 / 28, 'rgba(70,70,70,0.28)');
+    const chalk = lam(chalkT), grassM = lam(null, '#6f9a4a');
+    // 本土の断崖 (平面図を押し出す、高さ 80m)。上は草
+    const plan = new THREE.Shape([[+00, 0], [-150, 6], [-90, -2], [-40, 8], [10, 4], [45, 14], [60, 30], [60, 150], [+00, 150]].map(([x, z]) => new THREE.Vector2(x, z)));
+    const cg = new THREE.ExtrudeGeometry(plan, { depth: 80, bevelEnabled: false, curveSegments: 4 });
+    const cliff = new THREE.Mesh(cg, [grassM, chalk]); cliff.rotation.x = Math.PI / 2; cliff.position.y = 80; cliff.scale.z = 1; grp.add(cliff);
+    // ↑ rotation.x = 90° で shape の y が -z になる。押し出し (z) は下向き
+    // アヴァルの門: 正面から見たアーチを押し出す (厚さ 34m)
+    const arch = new THREE.Shape();
+    arch.moveTo(55, 0); arch.lineTo(62, 40); arch.lineTo(58, 80); arch.lineTo(150, 74); arch.quadraticCurveTo(162, 60, 160, 40);
+    arch.quadraticCurveTo(158, 12, 150, 0); arch.lineTo(136, 0); arch.quadraticCurveTo(140, 30, 128, 44); arch.quadraticCurveTo(110, 62, 92, 50); arch.quadraticCurveTo(80, 40, 82, 0); arch.lineTo(55, 0);
+    const ag = new THREE.ExtrudeGeometry(arch, { depth: 34, bevelEnabled: true, bevelThickness: 3, bevelSize: 2, bevelSegments: 2, curveSegments: 8 });
+    const am = new THREE.Mesh(ag, chalk); am.position.z = -48; grp.add(am);
+    b.add(new THREE.BoxGeometry(94, 1.4, 34), '#6f9a4a', 104, 77.6, -31, 0, 0, -0.06);
     // 針岩 (エギーユ、高さ 51m)
-    const needle = new THREE.Mesh(new THREE.ConeGeometry(11, 55, 7, 4), lam(rockTex('#e6e2d4', 2, 3, 'rgba(60,60,60,0.25)')));
-    needle.position.set(205, 27.5, -20); needle.rotation.z = 0.08; grp.add(needle);
+    const needle = new THREE.Mesh(new THREE.ConeGeometry(9, 54, 7, 4), lam(rockTex('#e6e2d4', 2, 3, 'rgba(60,60,60,0.25)')));
+    needle.position.set(205, 26, -20); needle.rotation.z = -0.06; grp.add(needle);
+    // 断崖の下の崩れた岩
+    for (let k = 0; k < 14; k++) b.add(new THREE.DodecahedronGeometry(3 + (k % 4), 0), '#d8d4c6', -200 + k * 18, 1.5, -2 + (k % 3) * 2, k, k * 2, 0, 1, 0.6, 1);
     // 小石の浜と海
-    b.box(420, 1.2, 40, '#cfc7b4', 0, 0.6, 0);
-    water(grp, 700, 360, 60, 120, 0.4, '#3f7fa6');
+    b.box(300, 1.2, 30, '#cfc7b4', -80, 0.6, 18);
     grp.add(b.mesh());
+    water(grp, 520, 260, 60, 70, 0.4, '#3f7fa6');
     return grp;
   },
 
   // ---------- ノルマンディー橋: 逆 Y 字の主塔と扇形のケーブル (主径間 856m) ----------
   pontnormandie() {
     const b = new Builder();
-    const C = '#e9e6dd', DECK = '#d0cec8';
+    const C = '#e9e6dd', DECK = '#9a9892';
     const span = 856, hD = 52;
     // 橋桁 (ゆるく反る)
     for (let k = -40; k < 40; k++) {
@@ -225,18 +231,18 @@ export const LM_WEST = {
     // 主塔 (逆 Y 字、高さ 215m)
     for (const s of [-1, 1]) {
       const x = s * span / 2;
-      for (const z of [-1, 1]) b.add(new THREE.BoxGeometry(5, 160, 5), C, x, 80, z * 16 * 0.5, z * -0.1, 0, 0);
-      b.box(5.5, 60, 6, C, x, 185, 0);
+      for (const z of [-1, 1]) b.add(new THREE.BoxGeometry(8, 162, 7), C, x, 80, z * 9, z * -0.11, 0, 0);
+      b.box(8, 58, 8, C, x, 186, 0);
       b.box(8, 4, 34, C, x, hD - 4, 0);
       // 扇形のケーブル (両側へ)
       for (let k = 1; k <= 23; k++) for (const dir of [-1, 1]) for (const z of [-1, 1]) {
         const dx = dir * k * 17.5, top = 160 + k * 2.2, len = Math.hypot(dx, top - hD - 2);
-        b.add(new THREE.CylinderGeometry(0.18, 0.18, len, 3), '#f2f2f2', x + dx / 2, (top + hD + 2) / 2, z * 10, 0, 0, -Math.atan2(dx, top - hD - 2));
+        b.add(new THREE.CylinderGeometry(0.4, 0.4, len, 3), '#f6f6f6', x + dx / 2, (top + hD + 2) / 2, z * 10, 0, 0, -Math.atan2(dx, top - hD - 2));
       }
     }
     const grp = new THREE.Group();
     grp.add(b.mesh());
-    water(grp, 2600, 900, 0, 0, 0.4, '#6a8b8e');
+    water(grp, 2300, 500, 0, 0, 0.4, '#6a8b8e');
     return grp;
   },
 
@@ -270,35 +276,35 @@ export const LM_WEST = {
     const grp = new THREE.Group(), b = new Builder();
     const fac = (rx, ry) => lam(classicTex(rx, ry, { pilaster: true, cross: true, tall: 0.55 }));
     // 外まわりの棟と 4 隅の大きな円塔
-    wallBox(grp, 156, 18, 14, 0, 0, 20, fac, 6, 6);
-    roofMesh(grp, 156, 15, 7, 0, 18, 20, 0);
-    for (const x of [-78, 78]) { b.cyl(11, 11.5, 22, TUF, x, 11, 20, 24); b.cone(12.5, 14, SLATE, x, 29.5, 20, 24); b.cyl(2.2, 2.2, 6, TUF, x, 39, 20, 10); b.cone(2.8, 5, SLATE, x, 44.5, 20, 10); }
+    wallBox(grp, 156, 18, 14, 0, 0, -10, fac, 6, 6);
+    roofMesh(grp, 156, 15, 7, 0, 18, -10, 0);
+    for (const x of [-78, 78]) { b.cyl(11, 11.5, 22, TUF, x, 11, -10, 24); b.cone(12.5, 14, SLATE, x, 29.5, -10, 24); b.cyl(2.2, 2.2, 6, TUF, x, 39, -10, 10); b.cone(2.8, 5, SLATE, x, 44.5, -10, 10); }
     // 主塔 (ドンジョン): 四角い本体 + 4 つの円塔
     const D = 44;
-    wallBox(grp, D, 26, D, 0, 0, -22, fac, 5.5, 6.5);
+    wallBox(grp, D, 26, D, 0, 0, +0, fac, 5.5, 6.5);
     for (const [dx, dz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
-      const x = dx * D / 2, z = -22 + dz * D / 2;
+      const x = dx * D / 2, z = +0 + dz * D / 2;
       b.cyl(9.5, 10, 28, TUF, x, 14, z, 24); b.cyl(10, 10, 1, '#d8d0bb', x, 28, z, 24);
       b.cone(10.8, 12, SLATE, x, 34.5, z, 24);
       for (let k = 0; k < 4; k++) { const a = (k / 4) * Math.PI * 2 + 0.4; b.box(1.6, 7, 1.6, TUF, x + Math.cos(a) * 6, 36, z + Math.sin(a) * 6); b.cone(1.3, 2.5, SLATE, x + Math.cos(a) * 6, 40.5, z + Math.sin(a) * 6, 4); }
       b.cyl(1.8, 1.8, 7, TUF, x, 42, z, 10); b.cone(2.4, 5, SLATE, x, 48, z, 10);
     }
-    roofMesh(grp, D, D, 10, 0, 26, -22, 0, D / 2);
+    roofMesh(grp, D, D, 10, 0, 26, +0, 0, D / 2);
     // 屋根の上の森 (煙突・小塔・屋根窓)
     for (let k = 0; k < 18; k++) {
-      const a = (k / 18) * Math.PI * 2, r = 12 + (k % 3) * 4, x = Math.cos(a) * r, z = -22 + Math.sin(a) * r, h = 7 + (k % 4) * 2.5;
+      const a = (k / 18) * Math.PI * 2, r = 12 + (k % 3) * 4, x = Math.cos(a) * r, z = +0 + Math.sin(a) * r, h = 7 + (k % 4) * 2.5;
       b.box(2, h, 2, TUF, x, 28 + h / 2, z); b.box(2.4, 0.5, 2.4, '#d8d0bb', x, 28 + h, z);
       if (k % 3 === 0) { b.cyl(1.2, 1.2, 3, TUF, x, 29.5 + h, z, 8); b.cone(1.5, 3, SLATE, x, 32.5 + h, z, 8); }
     }
-    for (let k = 0; k < 8; k++) dormer(b, -18 + k * 5.2, 26, -22 + D / 2 - 1.5, 0, 2.2, 4);
+    for (let k = 0; k < 8; k++) dormer(b, -18 + k * 5.2, 26, +0 + D / 2 - 1.5, 0, 2.2, 4);
     // 中央のランタン (二重らせん階段の上)
-    b.cyl(5.5, 5.5, 14, TUF, 0, 33, -22, 16);
-    for (let k = 0; k < 8; k++) { const a = (k / 8) * Math.PI * 2; b.box(1.2, 14, 1.2, '#e2dac6', Math.cos(a) * 5.8, 33, -22 + Math.sin(a) * 5.8); }
-    b.dome(5.8, SLATE, 0, 40, -22, 16); b.cyl(2, 2.4, 7, TUF, 0, 48, -22, 10); b.cone(2.6, 4, SLATE, 0, 53.5, -22, 10);
-    for (let k = 0; k < 6; k++) { const a = (k / 6) * Math.PI * 2; b.cyl(0.4, 0.4, 3, TUF, Math.cos(a) * 1.8, 57, -22 + Math.sin(a) * 1.8, 5); }
-    b.cone(1.2, 4, SLATE, 0, 60.5, -22, 8); b.box(0.2, 3, 0.2, '#555', 0, 63.5, -22); b.sphere(0.6, '#c9a03a', 0, 65, -22);
+    b.cyl(5.5, 5.5, 14, TUF, 0, 33, +0, 16);
+    for (let k = 0; k < 8; k++) { const a = (k / 8) * Math.PI * 2; b.box(1.2, 14, 1.2, '#e2dac6', Math.cos(a) * 5.8, 33, +0 + Math.sin(a) * 5.8); }
+    b.dome(5.8, SLATE, 0, 40, +0, 16); b.cyl(2, 2.4, 7, TUF, 0, 48, +0, 10); b.cone(2.6, 4, SLATE, 0, 53.5, +0, 10);
+    for (let k = 0; k < 6; k++) { const a = (k / 6) * Math.PI * 2; b.cyl(0.4, 0.4, 3, TUF, Math.cos(a) * 1.8, 57, +0 + Math.sin(a) * 1.8, 5); }
+    b.cone(1.2, 4, SLATE, 0, 60.5, +0, 8); b.box(0.2, 3, 0.2, '#555', 0, 63.5, +0); b.sphere(0.6, '#c9a03a', 0, 65, +0);
     grp.add(b.mesh());
-    water(grp, 320, 50, 0, 56, 0.3);
+    water(grp, 230, 34, 0, 52, 0.3);
     return grp;
   },
 
@@ -351,7 +357,7 @@ export const LM_WEST = {
     b.add(new THREE.CylinderGeometry(0.2, 1.8, 14, 8, 1), SLATE, -60, 43, 0);
     for (let k = 0; k < 6; k++) b.cone(0.5, 3, '#e5ddc8', -64 + k * 1.6, 32.5, 8.2, 4);
     grp.add(b.mesh());
-    water(grp, 500, 80, 0, 46, 0.3, '#7a9aa6');
+    water(grp, 230, 50, 0, 32, 0.3, '#7a9aa6');
     return grp;
   },
 
@@ -360,7 +366,7 @@ export const LM_WEST = {
     const grp = new THREE.Group(), b = new Builder();
     const fac = (rx, ry) => lam(classicTex(rx, ry, { cross: true, tall: 0.55, stone: '#f1ece0' }));
     // 川は x 方向に流れ、城は z 方向 (道から奥へ) にのびる
-    water(grp, 300, 260, 0, -40, 0.3, '#6b93a8');
+    water(grp, 120, 150, 0, -30, 0.3, '#6b93a8');
     // 本館 (正方形、四隅の小塔)
     b.box(22, 4, 22, '#d9d2c0', 0, 2, 0);
     wallBox(grp, 20, 14, 20, 0, 4, 0, fac, 4, 7);
@@ -373,7 +379,7 @@ export const LM_WEST = {
     for (let k = 0; k < 5; k++) b.box(7.4, 1.6, 13, '#e6dfcd', 0, 4.7, -20 - k * 12);
     wallBox(grp, 12, 11, 60, 0, 5.5, -48, fac, 4, 5.5);
     roofMesh(grp, 60, 12.5, 6, 0, 16.5, -48, Math.PI / 2, 0.5);
-    for (let k = 0; k < 9; k++) { dormer(b, 5.6, 16.3, -22 - k * 6.4, Math.PI / 2, 1.4, 2.8, '#f1ece0'); dormer(b, -5.6, 16.3, -22 - k * 6.4, -Math.PI / 2, 1.4, 2.8, '#f1ece0'); }
+    for (let k = 0; k < 9; k++) { dormer(b, 5.6, 16.3, +0 - k * 6.4, Math.PI / 2, 1.4, 2.8, '#f1ece0'); dormer(b, -5.6, 16.3, +0 - k * 6.4, -Math.PI / 2, 1.4, 2.8, '#f1ece0'); }
     // マルクの塔 (前の島に立つ円塔)
     b.cyl(9, 9, 2, '#d9d2c0', -26, 1, 22, 20);
     b.cyl(4.5, 4.7, 15, '#efe8d8', -26, 9.5, 22, 18); b.cone(5.1, 8, SLATE, -26, 21, 22, 18); b.cyl(0.8, 0.8, 3, '#efe8d8', -26, 25.5, 22, 8); b.cone(1, 2, SLATE, -26, 28, 22, 8);
@@ -426,7 +432,7 @@ export const LM_WEST = {
     // 砂浜と海
     b.box(340, 0.6, 40, '#e0d3b3', 0, 0.3, 26);
     grp.add(b.mesh());
-    water(grp, 600, 200, 0, 140, 0.35, '#3f86a3');
+    water(grp, 380, 80, 0, 80, 0.35, '#3f86a3');
     return grp;
   },
 
@@ -447,7 +453,7 @@ export const LM_WEST = {
     b.cyl(3, 3.4, 15, '#a8a397', -28, 47.5, -30, 12); b.cyl(3.6, 3.6, 1, '#8f8a80', -28, 55.5, -30, 12);
     b.box(14, 6, 10, '#d9d4c7', 22, 43, -10); roofMesh(grp, 14, 10.5, 4, 22, 46, -10, 0, 0, null);
     grp.add(b.mesh());
-    water(grp, 800, 400, 0, 120, 0.35, '#2f7fa0');
+    water(grp, 260, 140, 0, 110, 0.35, '#2f7fa0');
     return grp;
   },
 
@@ -470,7 +476,7 @@ export const LM_WEST = {
   larochelle() {
     const grp = new THREE.Group(), b = new Builder();
     const S = '#ddd2b6', R = '#c7b996';
-    water(grp, 320, 160, 0, 10, 0.3, '#4f8db0');
+    water(grp, 220, 70, -20, 20, 0.3, '#4f8db0');
     // 旧港の入口の 2 つの塔 (左右)
     // サン・ニコラの塔 (大きく、少し傾いた円塔 + 角塔、狭間)
     b.cyl(13, 14, 36, S, 40, 18, -10, 24); b.box(10, 42, 10, S, 48, 21, -18);
@@ -536,7 +542,7 @@ export const LM_WEST = {
   pontdepierre() {
     const grp = new THREE.Group(), b = new Builder();
     const L = 487, n = 17, sp = L / n;
-    water(grp, 700, 260, 0, 0, 0.3, '#7a7258');
+    water(grp, 560, 120, 0, 0, 0.3, '#7a7258');
     // 橋桁と欄干
     b.box(L, 2.2, 15, '#d9cdb2', 0, 13.6, 0);
     b.box(L, 1.1, 0.5, '#e6dcc6', 0, 15.2, 7.3); b.box(L, 1.1, 0.5, '#e6dcc6', 0, 15.2, -7.3);
