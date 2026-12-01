@@ -559,12 +559,14 @@ function loop(now) {
   // 描画
   world.update(paused ? 0 : dt, time, camera);
   const P = race.P, c = game.course;
-  const CAM_BACK = isTouch ? 4.2 : 5.2, CAM_UP = isTouch ? 1.8 : 2.0;
+  // スマホは選手を大きく見せる: カメラを近づけ、視線を少し上げて選手を画面の下寄りに
+  const tall = innerHeight > innerWidth; // 縦画面は画面が細長いので、少し引いて全身を見せる
+  const CAM_BACK = !isTouch ? 5.2 : tall ? 3.9 : 3.0, CAM_UP = isTouch ? 1.75 : 2.0, LOOK_UP = !isTouch ? 0.9 : tall ? 1.5 : 2.0;
   const back = c.world(P.d - CAM_BACK, P.u * 0.8, {});
   const ahead = c.world(P.d + 12, P.u * 0.85, {});
   const sp = Math.min(1, P.v / 20);
   const tp = new THREE.Vector3(back.x, back.y + CAM_UP - sp * 0.3, back.z);
-  const tl = new THREE.Vector3(ahead.x, ahead.y + 0.9, ahead.z);
+  const tl = new THREE.Vector3(ahead.x, ahead.y + LOOK_UP, ahead.z);
   if (Math.abs(P.d - (game.camD ?? P.d)) > 40) camInit = false; // 再開やリスタートで遠くへ移ったら、カメラもすぐに移す
   game.camD = P.d;
   if (!camInit || game.state === 'countdown' && game.countdown > 3 && !game.introLm) { camPos.copy(tp); camLook.copy(tl); camInit = true; }
