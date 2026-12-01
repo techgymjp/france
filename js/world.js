@@ -4,6 +4,7 @@ import { hash, noise2, SCALE } from './course.js';
 import { Builder, makeArch, makeFlammeRouge, makeSign, makeLandmark, canvasTex } from './models.js';
 import { RiderModel, makeKit, SKINS, Crowd, personMesh } from './people.js';
 import { Town } from './buildings.js';
+import { Trees } from './trees.js';
 import { TEAMS, PLAYER_TEAM } from './race.js';
 import { t, catName, climbName } from './i18n.js';
 
@@ -38,8 +39,8 @@ const P = {
   gascogne: { sky: ['#4791e0', '#dceaf6'], fog: '#dfe8ee', fogFar: 6500, amp: 11, lift: 0.03, peaks: [900, 2200, true, '#808a96', 0.5], peakSide: 1, fields: ['#e3be25', '#d8c060', '#8aa54e', '#e8c832', '#b8a35a'], trees: [['broad', 0.25], ['cypress', 0.06]], houses: 'brick' },
   andorra: { sky: ['#2c7ad6', '#cfe4f7'], fog: '#cfdfee', fogFar: 10000, amp: 48, lift: 0.26, peaks: [1500, 2800, true, '#6f7a6a', 1.4], fields: ['#7c9a4e', '#8aa55a', '#6d8c44'], trees: [['fir', 0.45], ['broad', 0.1]], houses: 'andorra', snow: 245, rock: '#8a8577', treeLine: 215 },
   mediterranee: { sky: ['#3d8fe0', '#d3e8fa'], fog: '#d9e8f0', fogFar: 6500, amp: 6, lift: 0.02, peaks: [400, 900, false, '#7d8a63', 0.5], peakSide: -1, fields: ['#a8a86a', '#c4b27f', '#8f9c5c', '#b7a46e'], trees: [['umbrella', 0.3], ['vine', 0.3], ['olive', 0.15]], houses: 'med' },
-  provence: { sky: ['#3a8ce0', '#d6e9f8'], fog: '#dce8f0', fogFar: 7000, amp: 14, lift: 0.04, peaks: [500, 1100, false, '#8a8a70', 0.8], fields: ['#8f74c2', '#9c7fd0', '#c9b26a', '#a3a368', '#8f74c2'], trees: [['lavender', 0.6], ['olive', 0.3], ['cypress', 0.15], ['vine', 0.1]], houses: 'provence', rock: '#cfc8b4' },
-  ventoux: { sky: ['#2f86e0', '#d3e8fa'], fog: '#d9e6f0', fogFar: 9000, amp: 40, lift: 0.18, peaks: [500, 1200, false, '#8f8c78', 0.9], fields: ['#8f74c2', '#a3a368', '#8a9a5a', '#c9b26a'], trees: [['lavender', 0.4], ['pine', 0.35], ['cedar', 0.2], ['olive', 0.1]], houses: 'provence', rock: '#ebe7dd', bare: 150, treeLine: 160 },
+  provence: { sky: ['#3a8ce0', '#d6e9f8'], fog: '#dce8f0', fogFar: 7000, amp: 14, lift: 0.04, peaks: [500, 1100, false, '#8a8a70', 0.8], fields: ['#b8a878', '#a3a368', '#c9b26a', '#9aa060', '#b0a070'], trees: [['lavender', 0.6], ['olive', 0.3], ['cypress', 0.15], ['vine', 0.1]], houses: 'provence', rock: '#cfc8b4' },
+  ventoux: { sky: ['#2f86e0', '#d3e8fa'], fog: '#d9e6f0', fogFar: 9000, amp: 40, lift: 0.18, peaks: [500, 1200, false, '#8f8c78', 0.9], fields: ['#b8a878', '#a3a368', '#8a9a5a', '#c9b26a'], trees: [['lavender', 0.4], ['pine', 0.35], ['cedar', 0.2], ['olive', 0.1]], houses: 'provence', rock: '#ebe7dd', bare: 150, treeLine: 160 },
   rhone: { sky: ['#4791e0', '#d8e9f6'], fog: '#dbe6ee', fogFar: 7000, amp: 14, lift: 0.05, peaks: [400, 900, false, '#6f8456', 0.8], fields: ['#7e9d4a', '#a7ad5e', '#c4b464', '#8fa654'], trees: [['vine', 0.45], ['broad', 0.25], ['poplar', 0.1]], houses: 'gironde' },
   chamonix: { sky: ['#2672d6', '#cde3f7'], fog: '#cfdfec', fogFar: 14000, amp: 55, lift: 0.3, peaks: [1800, 3600, true, '#6c717b', 1.6], fields: ['#6f964a', '#80a356', '#93a85f'], trees: [['fir', 0.6], ['larch', 0.25]], houses: 'chalet', snow: 220, rock: '#85827a', treeLine: 200 },
   champagne: { sky: ['#4f96e0', '#dce9f4'], fog: '#dfe6ec', fogFar: 6000, amp: 10, lift: 0.03, peaks: null, fields: ['#7e9d4a', '#d9cfae', '#a7ad5e', '#c8bf8e'], trees: [['vine', 0.7], ['broad', 0.2]], houses: 'champagne' },
@@ -456,21 +457,19 @@ export class World {
     const box = new THREE.BoxGeometry(1, 1, 1); box.translate(0, 0.5, 0);
     const palmLeaf = new THREE.ConeGeometry(1, 1, 6, 1, true); palmLeaf.translate(0, -0.5, 0);
     this.inst = {
-      trunk: mk(cyl, lam({ color: '#6b4b32' }), 1400),
-      crown: mk(sph, lam({ color: '#ffffff' }), 900),
-      conif: mk(cone, lam({ color: '#ffffff' }), 1100),
-      palm: mk(palmLeaf, lam({ color: '#5f8f3a', side: THREE.DoubleSide }), 200),
-      vine: mk(box, lam({ color: '#4f7f2f' }), 700),
       barrier: mk(box, lam({ color: '#ffffff' }), 500),
     };
     this.crowd = new Crowd(this.root, this.isTouch ? 1500 : 2600);
     this.town = new Town(this.root, pr.houses || 'fr', this.isTouch ? 240 : 420);
+    this.trees = new Trees(this.root, this.isTouch, !this.isTouch);
+    void cone; void sph; void cyl; void palmLeaf;
   }
 
   // プレイヤーの位置 d のまわりに木・建物・観客を並べ直す
   updateDecor(D) {
     const c = this.c, pr = this.pr, half = this.half, I = this.inst, L = c.L;
     for (const k in I) I[k].count = 0;
+    this.trees.reset();
     this.crowd.reset();
     const m = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), v = new THREE.Vector3(), cc = new THREE.Color();
     const yAxis = new THREE.Vector3(0, 1, 0);
@@ -631,47 +630,16 @@ export class World {
     }
     this.crowd.commit();
     for (const k in I) { I[k].instanceMatrix.needsUpdate = true; if (I[k].instanceColor) I[k].instanceColor.needsUpdate = true; }
+    this.trees.commit();
   }
-  tree(type, x, y, z, sc, ry, key, put) {
-    const I = this.inst;
-    const green = ['#3f6f2a', '#4b7d31', '#355f24', '#5a8a38'][Math.floor(hash(key, 9) * 4)];
-    if (type === 'fir' || type === 'pine' || type === 'larch' || type === 'cypress') {
-      const h = (type === 'pine' ? 11 : type === 'cypress' ? 9 : 13) * sc;
-      put(I.trunk, x, y, z, 0.22 * sc, h * 0.35, 0.22 * sc, ry);
-      if (type === 'pine') put(I.crown, x, y + h * 0.8, z, 2.6 * sc, 1.4 * sc, 2.6 * sc, ry, '#3f6b30');
-      else put(I.conif, x, y + h * 0.15, z, (type === 'cypress' ? 0.9 : 2.4) * sc, h, (type === 'cypress' ? 0.9 : 2.4) * sc, ry, type === 'larch' ? '#6e8f3a' : type === 'cypress' ? '#2f5a2a' : '#2f5a2c');
-    } else if (type === 'palm') {
-      const h = 8 * sc;
-      put(I.trunk, x, y, z, 0.18, h, 0.18, ry);
-      put(I.palm, x, y + h + 0.6, z, 2.6, 1.4, 2.6, ry);
-    } else if (type === 'vine') {
-      put(I.vine, x, y, z, 0.55, 1.15, 6.5, ry, ['#4f7f2f', '#5a8a35', '#47752a'][Math.floor(hash(key, 7) * 3)]);
-    } else if (type === 'lavender') {
-      put(I.vine, x, y - 0.1, z, 0.95, 0.75, 6.5, ry, ['#8a6cc8', '#9575d0', '#7f62b8'][Math.floor(hash(key, 7) * 3)]);
-    } else if (type === 'umbrella') { // カサマツ (地中海の松)
-      const h = 9 * sc;
-      put(I.trunk, x, y, z, 0.25, h, 0.25, ry);
-      put(I.crown, x, y + h + 0.6, z, 4 * sc, 1.3 * sc, 4 * sc, ry, '#3f6b33');
-    } else if (type === 'apple') { // ノルマンディーのリンゴの木
-      put(I.trunk, x, y, z, 0.18, 1.6, 0.18, ry);
-      put(I.crown, x, y + 2.6, z, 2.2 * sc, 1.7 * sc, 2.2 * sc, ry, '#5f8f3a');
-    } else if (type === 'cedar') {
-      const h = 14 * sc;
-      put(I.trunk, x, y, z, 0.35, h * 0.4, 0.35, ry);
-      put(I.conif, x, y + h * 0.3, z, 4.2 * sc, h * 0.75, 4.2 * sc, ry, '#3a5a3a');
-    } else if (type === 'poplar') {
-      const h = 14 * sc;
-      put(I.trunk, x, y, z, 0.2, h * 0.3, 0.2, ry);
-      put(I.crown, x, y + h * 0.6, z, 1.4 * sc, h * 0.45, 1.4 * sc, ry, '#4f7d33');
-    } else if (type === 'olive') {
-      put(I.trunk, x, y, z, 0.2, 1.4, 0.2, ry);
-      put(I.crown, x, y + 2.2, z, 2.0 * sc, 1.3 * sc, 2.0 * sc, ry, '#7f9364');
-    } else { // broad, walnut, plane
-      const h = (type === 'plane' ? 9 : 7) * sc;
-      put(I.trunk, x, y, z, 0.3 * sc, h * 0.45, 0.3 * sc, ry);
-      put(I.crown, x, y + h * 0.7, z, 3.2 * sc, 2.6 * sc, 3.2 * sc, ry, type === 'plane' ? '#5c8c3a' : green);
-    }
+  tree(type, x, y, z, sc, ry, key) {
+    // 樹種の名前をそろえる
+    const kind = { vine: 'vineRow', lavender: 'lavenderRow', walnut: 'broad' }[type] || type;
+    const tint = 0.86 + hash(key, 8) * 0.26, hue = hash(key, 9) - 0.5;
+    const s2 = kind === 'vineRow' || kind === 'lavenderRow' ? 1 : sc;
+    this.trees.put(kind, x, y, z, s2, ry, tint, hue);
   }
+
   // ---------- 選手 ----------
   makeRiders() {
     this.pool = [];
@@ -746,6 +714,7 @@ export class World {
     }
     // 木・建物・観客
     if (Math.abs(Pl.d - this.decorAt) > 90) { this.decorAt = Pl.d; this.updateDecor(Pl.d); }
+    this.trees.update(time);
     // 観客のジャンプ・応援 (近くの人だけ)
     this.crowd.update(time, (p) => p.d - Pl.d > -15 && p.d - Pl.d < 70);
     // 選手

@@ -88,7 +88,7 @@ function hideAll() { for (const p of PANELS) $(p).classList.add('hidden'); $('hu
 
 function toTitle() {
   game.state = 'title';
-  sfx.playBgm('campagne'); sfx.setBgmVolume(0.55);
+  sfx.playBgm('campagne'); sfx.setBgmVolume(0.3);
   show('title');
   const sv = store.get('save', null);
   $('contBtn').classList.toggle('hidden', !sv);
@@ -138,7 +138,7 @@ function startStage(i, saveData) {
     game.state = 'countdown';
     game.countdown = 3.2;
     const ty = STAGES[i].type;
-    sfx.playBgm(ty === 'mountain' ? 'montagne' : ty === 'itt' || ty === 'ttt' ? 'chrono' : 'campagne'); sfx.setBgmVolume(0.55);
+    sfx.playBgm(ty === 'mountain' ? 'montagne' : ty === 'itt' || ty === 'ttt' ? 'chrono' : 'campagne'); sfx.setBgmVolume(0.3);
     game.lastPassed = game.race.passedCount();
     game.saveT = 0;
     flash(saveData ? t('resumeFlash', { no: STAGES[i].no }) : t('startFlash', { no: STAGES[i].no, from: fromName(STAGES[i]), to: toName(STAGES[i]) }), 2.6, 'place');
@@ -155,12 +155,12 @@ function togglePause() {
     game.prevState = game.state;
     game.state = 'pause';
     saveNow();
-    sfx.setBgmVolume(0.25);
+    sfx.setBgmVolume(0.15);
     show('pause');
     $('hud').classList.remove('hidden');
   } else if (game.state === 'pause') {
     hideAll();
-    sfx.setBgmVolume(0.55);
+    sfx.setBgmVolume(0.3);
     game.state = 'countdown'; game.countdown = 1.6;
   }
 }
@@ -405,7 +405,7 @@ function loop(now) {
   // 音
   let crowd = 0;
   for (const p of world.crowd.list) if (Math.abs(p.d - P.d) < 30) crowd++;
-  sfx.update(P.v, Math.min(1, crowd / 60), game.state === 'play');
+  sfx.update(P.v, Math.min(1, crowd / 60), game.state === 'play', game.state === 'play' ? Math.abs(P.lat) : 0);
   hudT -= dt;
   if (hudT <= 0 && game.state !== 'title') { hudT = 0.1; updateHud(); }
   renderer.render(world.scene, camera);

@@ -49,7 +49,7 @@ export class Sfx {
     if (!AC) return;
     const ctx = (this.ctx = new AC());
     this.master = ctx.createGain(); this.master.gain.value = this.muted ? 0 : 0.6; this.master.connect(ctx.destination);
-    this.music = ctx.createGain(); this.music.gain.value = 0.55; this.music.connect(this.master);
+    this.music = ctx.createGain(); this.music.gain.value = 0.3; this.music.connect(this.master);
     // ノイズ (風・歓声)
     const buf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
     const ch = buf.getChannelData(0);
@@ -62,17 +62,26 @@ export class Sfx {
       return { g, fl };
     };
     this.wind = loop('lowpass', 500, 0.7);
+    this.whoosh = loop('bandpass', 1800, 0.6); // 風を切る「ゴーッ」の高い音
+    this.scrub = loop('bandpass', 2600, 1.4); // 左右に曲がるときのタイヤが地面をこする「シャーッ」
     this.crowd = loop('bandpass', 1400, 0.8);
     this.chain = loop('bandpass', 3800, 3);
   }
   setMute(m) { this.muted = m; if (this.master) this.master.gain.value = m ? 0 : 0.6; }
   // 毎コマ: 速さ・観客の多さ
-  update(speed, crowd, pedaling) {
+  update(speed, crowd, pedaling, turn = 0) {
     if (!this.ctx) return;
     const t = this.ctx.currentTime;
-    this.wind.g.gain.setTargetAtTime(Math.min(0.5, speed * speed * 0.0009), t, 0.2);
-    this.wind.fl.frequency.setTargetAtTime(300 + speed * 40, t, 0.2);
+    // 風を切る音: 速いほど大きく、高く
+    this.wind.g.gain.setTargetAtTime(Math.min(1.1, speed * speed * 0.0028), t, 0.15);
+    this.wind.fl.frequency.setTargetAtTime(350 + speed * 60, t, 0.2);
+    this.whoosh.g.gain.setTargetAtTime(Math.min(0.45, Math.max(0, speed - 6) ** 2 * 0.0016), t, 0.15);
+    this.whoosh.fl.frequency.setTargetAtTime(1200 + speed * 70, t, 0.2);
     this.crowd.g.gain.setTargetAtTime(crowd * 0.28, t, 0.3);
+    // タイヤのこすれる音: 横に動く速さ × 走る速さ
+    const sc = Math.min(1, turn / 2.2) * Math.min(1, speed / 9);
+    this.scrub.g.gain.setTargetAtTime(sc * 0.55, t, 0.05);
+    this.scrub.fl.frequency.setTargetAtTime(1800 + speed * 90 + sc * 800, t, 0.08);
     this.chain.g.gain.setTargetAtTime(pedaling ? 0.012 : 0.004, t, 0.2);
   }
   tone(freq, dur, type = 'sine', vol = 0.3, delay = 0, slide = 0) {

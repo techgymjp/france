@@ -4,11 +4,11 @@ import { hash, noise1 } from './course.js';
 
 // ---- 速さ (皇居一周と同じしくみ) ----
 export const V_CRUISE = 40 / 3.6; // 自動でこぐ速さ (体力は使わない)
-export const V_DASH = 62 / 3.6;   // ダッシュで出せる速さ (下りではもっと出る)
+export const V_DASH = 80 / 3.6;   // ダッシュで出せる速さ (時速80km。下りではもっと出る)
 export const V_DRAFT = 44 / 3.6;  // スリップストリームに入っていると体力を使わずに出せる速さ
 const G_AMP = 2.2;                // 坂の効き目 (長い峠に合わせて調整)
 const DRAG = 0.0026;              // 空気抵抗 (下りの最高速 80km/h くらい)
-export const DASH_DRAIN = 20, DASH_RECOVER = 12, DRAFT_RECOVER = 10; // 体力 (100) の減り方・戻り方 /秒
+export const DASH_DRAIN = 6.5, DASH_RECOVER = 12, DRAFT_RECOVER = 10; // 体力は約15秒もつ (以前の約3倍) // 体力 (100) の減り方・戻り方 /秒
 export const HIT_W = 0.42, GRAZE_W = 0.66, BIKE_L = 1.75; // 当たり判定 (横の幅・前後の長さ)
 const GRAZE_SLOW = 0.6;
 

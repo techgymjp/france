@@ -26,7 +26,7 @@ const D = {
     <tr><td>ポーズ</td><td>P ／ Esc</td><td>❚❚</td></tr>
   </table>
   <ul class="rules">
-    <li>ふだんは自動で<b>時速40km</b>までこぎます。40kmまでの加速は体力を使いません。<b>ダッシュで40kmを超えるときだけ体力</b>を使い、ゼロになると40kmより上へはダッシュできません（使っていないと回復）</li>
+    <li>ふだんは自動で<b>時速40km</b>までこぎます。40kmまでの加速は体力を使いません。<b>ダッシュで40kmを超えるときだけ体力</b>を使い、ゼロになると40kmより上へはダッシュできません（使っていないと回復）。ダッシュの最高は<b>時速80km</b></li>
     <li>前の選手のすぐ後ろ（スリップストリーム）に入ると、体力を使わずに時速44kmまで出せて、体力の回復も速くなります</li>
     <li>坂は実際の勾配どおり。上りは遅く、下りは時速80km！</li>
     <li>前には大勢の選手（逃げ集団・メイン集団・グルペット…）が走っています。<b>何人抜いたか</b>がスコアです。全員抜けばステージ優勝！</li>
@@ -82,7 +82,7 @@ const D = {
     <tr><td>Pause</td><td>P / Esc</td><td>❚❚</td></tr>
   </table>
   <ul class="rules">
-    <li>You pedal automatically up to <b>40 km/h</b>, which never uses stamina. <b>Dash uses stamina only above 40 km/h</b>; at zero you can't dash above 40 km/h (it recovers when you're not using it)</li>
+    <li>You pedal automatically up to <b>40 km/h</b>, which never uses stamina. <b>Dash uses stamina only above 40 km/h</b>; at zero you can't dash above 40 km/h (it recovers when you're not using it). Top dash speed is <b>80 km/h</b></li>
     <li>Tuck in right behind a rider (slipstream) to reach 44 km/h without stamina and recover faster</li>
     <li>Gradients are the real ones: slow on climbs, 80 km/h on descents!</li>
     <li>Lots of riders are ahead of you (breakaway, peloton, gruppetto…). <b>How many you pass</b> is your score. Pass them all to win the stage!</li>
@@ -138,7 +138,7 @@ const D = {
     <tr><td>Pause</td><td>P / Échap</td><td>❚❚</td></tr>
   </table>
   <ul class="rules">
-    <li>Vous pédalez automatiquement jusqu’à <b>40 km/h</b>, sans dépenser d’énergie. <b>Le sprint ne consomme de l’énergie qu’au-dessus de 40 km/h</b> ; à zéro, impossible de sprinter au-delà de 40 km/h (elle remonte quand vous ne l’utilisez pas)</li>
+    <li>Vous pédalez automatiquement jusqu’à <b>40 km/h</b>, sans dépenser d’énergie. <b>Le sprint ne consomme de l’énergie qu’au-dessus de 40 km/h</b> ; à zéro, impossible de sprinter au-delà de 40 km/h (elle remonte quand vous ne l’utilisez pas). Vitesse maximale en sprint : <b>80 km/h</b></li>
     <li>Calez-vous dans la roue d’un coureur (aspiration) : jusqu’à 44 km/h sans énergie, et vous récupérez plus vite</li>
     <li>Les pentes sont les vraies : lent dans les cols, 80 km/h en descente !</li>
     <li>Devant vous roulent de nombreux coureurs (échappée, peloton, gruppetto…). Votre score, c’est <b>le nombre de coureurs dépassés</b>. Dépassez-les tous pour gagner l’étape !</li>
