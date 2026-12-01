@@ -285,7 +285,8 @@ export const LM_EAST = {
     // 両岸の色とりどりの旧市街の家 (アーケードの 1 階)
     const cols = ['#e8b88a', '#f1d8a8', '#d98c6e', '#efe0c0', '#e6c27a', '#c9d6a8', '#f0c0a0'];
     for (const sz of [-1, 1]) for (let k = 0; k < 8; k++) {
-      const x = -48 + k * 13.5, h = 13 + (k % 3) * 3;
+      const x = -48 + k * 13.5, h = sz > 0 ? 10 + (k % 2) * 3 : 13 + (k % 3) * 3;
+      if (sz > 0 && x > -40 && x < 30) continue; // 手前の岸は館の前を空けて見通す
       tbox(grp, 12.6, h, 10, x, 0, sz * 26, windowWall({ wall: cols[(k + (sz > 0 ? 3 : 0)) % cols.length], shutter: ['#5a7a8a', '#7a5a3a', '#6a8a5a'][k % 3], rx: 3, ry: Math.round(h / 3.4) }), '#8a5a40');
       const r = new THREE.Mesh(gable(13, 11, 4), tileMat(2, 1)); r.position.set(x, h, sz * 26); grp.add(r);
     }
@@ -438,11 +439,11 @@ export const LM_EAST = {
       else for (let k = 1; k < 14; k++) { const p = s0.clone().lerp(s1, k / 14), off = k % 2 ? -2.5 : 2.5; b.box(0.12, 2.2, 0.12, '#333', p.x + off, p.y - 1.1, p.z); b.box(1.8, 0.35, 0.8, chairCol, p.x + off, p.y - 2.3, p.z); b.box(1.8, 0.8, 0.15, chairCol, p.x + off, p.y - 1.8, p.z - 0.35); }
     };
     // チェアリフト (奥へゆるやかに上る) とロープウェイ
-    line(new THREE.Vector3(10, 12, 26), new THREE.Vector3(22, 70, -480), true, '#1d4fa3', false);
-    line(new THREE.Vector3(-40, 13, 30), new THREE.Vector3(-90, 95, -620), true, '#c8352f', true);
+    line(new THREE.Vector3(10, 12, 26), new THREE.Vector3(18, 48, -190), true, '#1d4fa3', false);
+    line(new THREE.Vector3(-40, 13, 30), new THREE.Vector3(-70, 62, -220), true, '#c8352f', true);
     // 夏のゲレンデ (刈った草の明るい帯)
-    const piste = new THREE.Mesh(new THREE.PlaneGeometry(40, 520), lam(null, '#93b766'));
-    piste.rotation.x = -Math.PI / 2 + Math.atan2(58, 506); piste.position.set(16, 0.6 + 29, -228); grp.add(piste);
+    const piste = new THREE.Mesh(new THREE.PlaneGeometry(36, 200), lam(null, '#a8cf6e'));
+    piste.rotation.x = -Math.PI / 2 + Math.atan2(36, 200); piste.position.set(16, 0.6 + 18, -92); grp.add(piste);
     // 駐車場の車と旗
     const carCols = ['#c62828', '#1d4fa3', '#eeeeee', '#2a2a2a', '#8a8a8a', '#2e7d32'];
     for (let k = 0; k < 10; k++) { const x = -70 + k * 6, z = 52; b.box(2, 1.2, 4.3, carCols[k % 6], x, 0.8, z); b.box(1.8, 0.7, 2.2, '#3a4552', x, 1.7, z - 0.2); for (const wx of [-1, 1]) for (const wz of [-1.4, 1.4]) b.cyl(0.35, 0.35, 0.3, '#111', x + wx * 1.0, 0.35, z + wz, 8, 0, 0, Math.PI / 2); }

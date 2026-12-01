@@ -379,7 +379,7 @@ export const LM_WEST = {
     for (let k = 0; k < 5; k++) b.box(7.4, 1.6, 13, '#e6dfcd', 0, 4.7, -20 - k * 12);
     wallBox(grp, 12, 11, 60, 0, 5.5, -48, fac, 4, 5.5);
     roofMesh(grp, 60, 12.5, 6, 0, 16.5, -48, Math.PI / 2, 0.5);
-    for (let k = 0; k < 9; k++) { dormer(b, 5.6, 16.3, +0 - k * 6.4, Math.PI / 2, 1.4, 2.8, '#f1ece0'); dormer(b, -5.6, 16.3, +0 - k * 6.4, -Math.PI / 2, 1.4, 2.8, '#f1ece0'); }
+    for (let k = 0; k < 9; k++) { dormer(b, 5.6, 16.3, -22 - k * 6.4, Math.PI / 2, 1.4, 2.8, '#f1ece0'); dormer(b, -5.6, 16.3, -22 - k * 6.4, -Math.PI / 2, 1.4, 2.8, '#f1ece0'); }
     // マルクの塔 (前の島に立つ円塔)
     b.cyl(9, 9, 2, '#d9d2c0', -26, 1, 22, 20);
     b.cyl(4.5, 4.7, 15, '#efe8d8', -26, 9.5, 22, 18); b.cone(5.1, 8, SLATE, -26, 21, 22, 18); b.cyl(0.8, 0.8, 3, '#efe8d8', -26, 25.5, 22, 8); b.cone(1, 2, SLATE, -26, 28, 22, 8);
