@@ -142,10 +142,17 @@ function startStage(i, saveData) {
     $('loading').classList.add('hidden');
     game.state = 'countdown';
     game.countdown = 3.2;
+    // スタートのすぐ近くに名所があれば、カウントダウンの前に名所を映す (少し長めに)
+    game.introLm = null;
+    if (game.race.P.d < 60) {
+      const lm = (world.landmarks || []).filter((l) => l.tour && l.d < 450).sort((a, b) => b.size - a.size)[0];
+      if (lm) { game.introLm = lm; game.countdown = 6.2; game.introT = 0; }
+    }
     const ty = STAGES[i].type;
     sfx.playBgm(ty === 'mountain' ? 'montagne' : ty === 'itt' || ty === 'ttt' ? 'chrono' : 'campagne'); sfx.setBgmVolume(0.3);
     game.lastPassed = game.race.passedCount();
     game.saveT = 0;
+    if (game.introLm) setTimeout(() => { if (game.state === 'countdown' && game.introLm) flash(lmName(game.introLm.kind) || '', 2.6, 'place'); }, 2700);
     flash(saveData ? t('resumeFlash', { no: STAGES[i].no }) : t('startFlash', { no: STAGES[i].no, from: fromName(STAGES[i]), to: toName(STAGES[i]) }), 2.6, 'place');
     sfx.resume();
   }, 30);
@@ -189,7 +196,7 @@ $('resetBtn').onclick = () => { if (confirm(t('confirmReset'))) { store.del('pro
 $('nextBtn').onclick = () => { const n = Math.min(20, game.stage + 1); openIntro(n); };
 $('retryBtn').onclick = () => startStage(game.stage, null);
 // 結果のシェア: スマホは共有シート、パソコンはクリップボードへコピー。𝕏 ボタンは投稿画面を開く
-const SHARE_URL = 'https://techgymjp.github.io/france/';
+const SHARE_URL = 'https://techgym.jp/column/claude-code-game-france/';
 function shareText() {
   const st = STAGES[game.stage], r = game.result || {};
   return t('shareText', { game: t('docTitle'), no: st.no, route: `${fromName(st)} → ${toName(st)}`, rank: rankStr(r.rank || 0), passed: r.passes || 0, total: game.race ? game.race.total : 0, time: fmtTime(r.time), stars: '★'.repeat(r.stars || 0) + '☆'.repeat(3 - (r.stars || 0)) }) + (game.stage === 20 ? t('shareFinal') : '');
@@ -407,7 +414,7 @@ function loop(now) {
     game.countdown -= dt;
     const after = Math.ceil(game.countdown);
     if (after !== before && after >= 0 && after <= 3) { sfx.count(after === 0); $('count').textContent = after > 0 ? after : 'GO!'; $('count').classList.add('show'); }
-    if (game.countdown <= 0) { game.state = 'play'; setTimeout(() => $('count').classList.remove('show'), 600); }
+    if (game.countdown <= 0) { game.introLm = null; game.state = 'play'; setTimeout(() => $('count').classList.remove('show'), 600); }
   }
   if (game.state === 'play' || game.state === 'finish') {
     const input = game.state === 'play' ? { steer: steerInput(), dash: dashInput(), brake: brakeInput() } : { steer: 0, dash: false, brake: false };
@@ -445,7 +452,7 @@ function loop(now) {
   const tl = new THREE.Vector3(ahead.x, ahead.y + 0.9, ahead.z);
   if (Math.abs(P.d - (game.camD ?? P.d)) > 40) camInit = false; // 再開やリスタートで遠くへ移ったら、カメラもすぐに移す
   game.camD = P.d;
-  if (!camInit || game.state === 'countdown' && game.countdown > 3) { camPos.copy(tp); camLook.copy(tl); camInit = true; }
+  if (!camInit || game.state === 'countdown' && game.countdown > 3 && !game.introLm) { camPos.copy(tp); camLook.copy(tl); camInit = true; }
   // 名所の案内: 名所の近くでは、カメラを斜め上に引いて名所の方へ向ける
   const sc = showcase(P, c);
   game.showW = (game.showW || 0) + ((game.state === 'play' || game.state === 'finish' ? sc.w : 0) - (game.showW || 0)) * Math.min(1, dt * 1.8);
@@ -476,6 +483,27 @@ function loop(now) {
     void toL; void latD; void rx; void rz;
     tp.lerp(showPos, w); tl.lerp(showLook, w);
   }
+  // カウントダウン中: スタート近くの名所をゆっくり回りながら映し、残り 1.5 秒で選手のうしろへ戻る
+  let introSnap = false;
+  if (game.state === 'countdown' && game.introLm) {
+    const lm = game.introLm;
+    game.introT = (game.introT || 0) + dt;
+    const wI = Math.min(1, Math.max(0, (game.countdown - 0.3) / 1.5));
+    const road0 = c.world(Math.min(lm.d, 80), 0, {});
+    const R = Math.max(45, Math.min(260, lm.size * 0.9));
+    const base = Math.atan2(road0.x - lm.focus.x, road0.z - lm.focus.z);
+    const a = base + 0.5 - game.introT * 0.06;                     // ゆっくり回る
+    const ip = new THREE.Vector3(lm.focus.x + Math.sin(a) * R, 0, lm.focus.z + Math.cos(a) * R);
+    ip.y = Math.max(lm.focus.y + R * 0.22, world.terrain(ip.x, ip.z, {}).h + 6);
+    // 位置と向きを別々になめらかに切り替える (向きは方向ベクトルで混ぜるので、途中で地面を向かない)
+    const d0 = tl.clone().sub(tp).normalize();
+    tp.lerp(ip, wI);
+    const d1 = lm.focus.clone().sub(tp).normalize();
+    const dmix = d0.lerp(d1, Math.pow(wI, 0.6)).normalize();
+    tl.copy(tp).addScaledVector(dmix, 40);
+    introSnap = wI >= 1;
+  }
+  if (introSnap) { camPos.copy(tp); camLook.copy(tl); }
   camPos.lerp(tp, Math.min(1, dt * 8));
   camLook.lerp(tl, Math.min(1, dt * 8));
   camera.position.copy(camPos);
