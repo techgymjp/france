@@ -34,7 +34,7 @@ $('muteBtn').textContent = sfx.muted ? '🔇' : '🔊';
 
 // ---------- ゲームの状態 ----------
 const game = { state: 'title', stage: 0, course: null, race: null, countdown: 0, lastPassed: 0, saveT: 0, shake: 0, msgT: 0, placeShown: new Set() };
-if (location.search.includes('debug')) window.game = game;
+if (location.search.includes('debug')) { window.game = game; window.world = world; }
 // 記録: 各ステージの星・順位・タイム・抜いた人数、累計の山岳・ポイント
 const progress = store.get('progress', { cleared: 0, stages: {} });
 
@@ -82,6 +82,7 @@ function hideAll() { for (const p of PANELS) $(p).classList.add('hidden'); $('hu
 
 function toTitle() {
   game.state = 'title';
+  sfx.playBgm('campagne'); sfx.setBgmVolume(0.55);
   show('title');
   const sv = store.get('save', null);
   $('contBtn').classList.toggle('hidden', !sv);
@@ -130,6 +131,8 @@ function startStage(i, saveData) {
     $('loading').classList.add('hidden');
     game.state = 'countdown';
     game.countdown = 3.2;
+    const ty = STAGES[i].type;
+    sfx.playBgm(ty === 'mountain' ? 'montagne' : ty === 'itt' || ty === 'ttt' ? 'chrono' : 'campagne'); sfx.setBgmVolume(0.55);
     game.lastPassed = game.race.passedCount();
     game.saveT = 0;
     flash(saveData ? t('resumeFlash', { no: STAGES[i].no }) : t('startFlash', { no: STAGES[i].no, from: fromName(STAGES[i]), to: toName(STAGES[i]) }), 2.6, 'place');
@@ -146,10 +149,12 @@ function togglePause() {
     game.prevState = game.state;
     game.state = 'pause';
     saveNow();
+    sfx.setBgmVolume(0.25);
     show('pause');
     $('hud').classList.remove('hidden');
   } else if (game.state === 'pause') {
     hideAll();
+    sfx.setBgmVolume(0.55);
     game.state = 'countdown'; game.countdown = 1.6;
   }
 }
@@ -174,6 +179,8 @@ $('nextBtn').onclick = () => { const n = Math.min(20, game.stage + 1); openIntro
 $('retryBtn').onclick = () => startStage(game.stage, null);
 $('resTitleBtn').onclick = () => toTitle();
 for (const b of document.querySelectorAll('.panel button')) b.addEventListener('click', () => sfx.resume());
+// 最初に画面を触ったときに音を出せるようにする (ブラウザの決まり)
+addEventListener('pointerdown', () => sfx.resume());
 
 // ---------- メッセージ ----------
 let flashTimer = null;
@@ -383,11 +390,15 @@ function loop(now) {
   camLook.lerp(tl, Math.min(1, dt * 8));
   camera.position.copy(camPos);
   if (game.shake > 0) { game.shake = Math.max(0, game.shake - dt); camera.position.x += (Math.random() - 0.5) * game.shake * 0.6; camera.position.y += (Math.random() - 0.5) * game.shake * 0.6; }
+  if (window.dbgCam) { // 確認用: 横や前から見る
+    const o = window.dbgCam, q = c.world(P.d + o[0], P.u + o[1], {});
+    camera.position.set(q.x, q.y + o[2], q.z); camLook.set(...(() => { const w = c.world(P.d + (o[3] || 0), P.u, {}); return [w.x, w.y + 0.9, w.z]; })());
+  }
   camera.lookAt(camLook);
   camera.fov = 66 + sp * 8; camera.updateProjectionMatrix();
   // 音
   let crowd = 0;
-  for (const p of world.crowd) if (Math.abs(p.d - P.d) < 30) crowd++;
+  for (const p of world.crowd.list) if (Math.abs(p.d - P.d) < 30) crowd++;
   sfx.update(P.v, Math.min(1, crowd / 60), game.state === 'play');
   hudT -= dt;
   if (hudT <= 0 && game.state !== 'title') { hudT = 0.1; updateHud(); }
@@ -415,9 +426,14 @@ for (const b of $('langSel').querySelectorAll('button')) {
 applyStatic();
 
 // ---------- はじめ ----------
-$('loading').classList.add('hidden');
-// タイトルの後ろに第1ステージの景色を見せる
-loadStage(Math.min(20, progress.cleared));
-toTitle();
-requestAnimationFrame(loop);
+// BGM などの音のデータを、ゲームを始める前に全部読み込んでからタイトルへ
+(async () => {
+  $('loadMsg').textContent = `${t('loading')} ♪ 0%`;
+  await sfx.loadBgm((n, all) => { $('loadMsg').textContent = `${t('loading')} ♪ ${Math.round((n / all) * 100)}%`; });
+  // タイトルの後ろに次のステージの景色を見せる
+  loadStage(Math.min(20, progress.cleared));
+  $('loading').classList.add('hidden');
+  toTitle();
+  requestAnimationFrame(loop);
+})();
 void V_CRUISE;

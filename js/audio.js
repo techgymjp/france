@@ -1,17 +1,55 @@
 // 効果音 (WebAudio で作る。音のファイルは使わない)
 export class Sfx {
-  constructor() { this.ctx = null; this.muted = false; }
-  resume() {
-    try {
-      if (!this.ctx) this.init();
-      if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
-    } catch (e) { /* 音が出せない環境 */ }
+  constructor() {
+    this.ctx = null; this.muted = false; this.bgm = {}; this.cur = null;
+    try { this.init(); } catch (e) { this.ctx = null; /* 音が出せない環境 */ }
   }
+  resume() {
+    try { if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume(); } catch (e) { /* 音が出せない環境 */ }
+  }
+  // BGM を読み込む (ゲームを始める前に全部)。onProgress(読めた数, 全部の数)
+  async loadBgm(onProgress) {
+    if (!this.ctx) return;
+    let meta;
+    try { meta = await (await fetch('audio/bgm.json')).json(); } catch (e) { return; }
+    const names = Object.keys(meta);
+    let done = 0;
+    await Promise.all(names.map(async (k) => {
+      try {
+        const ab = await (await fetch(meta[k].file)).arrayBuffer();
+        const buf = await new Promise((ok, ng) => this.ctx.decodeAudioData(ab, ok, ng));
+        // MP3 の頭の無音 (エンコーダーの遅れ) を飛ばして、曲の長さちょうどでループさせる
+        const ch = buf.getChannelData(0);
+        let st = 0;
+        while (st < Math.min(ch.length, 8000) && Math.abs(ch[st]) < 1e-4) st++;
+        const start = st / buf.sampleRate;
+        this.bgm[k] = { buf, start, end: Math.min(buf.duration, start + meta[k].loop) };
+      } catch (e) { /* 読めなかった曲は鳴らさない */ }
+      onProgress && onProgress(++done, names.length);
+    }));
+  }
+  // 曲を切り替える (フェードで)
+  playBgm(name) {
+    if (!this.ctx || this.curName === name) return;
+    const t = this.ctx.currentTime;
+    if (this.cur) { const c = this.cur; c.g.gain.setTargetAtTime(0, t, 0.5); setTimeout(() => { try { c.src.stop(); } catch (e) { /* 止まっている */ } }, 3000); }
+    this.cur = null; this.curName = name;
+    const b = this.bgm[name];
+    if (!b) return;
+    const src = this.ctx.createBufferSource();
+    src.buffer = b.buf; src.loop = true; src.loopStart = b.start; src.loopEnd = b.end;
+    const g = this.ctx.createGain(); g.gain.value = 0; g.gain.setTargetAtTime(1, t, 0.8);
+    src.connect(g); g.connect(this.music);
+    src.start(t, b.start);
+    this.cur = { src, g };
+  }
+  setBgmVolume(v) { if (this.music) this.music.gain.setTargetAtTime(v, this.ctx.currentTime, 0.3); }
   init() {
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return;
     const ctx = (this.ctx = new AC());
     this.master = ctx.createGain(); this.master.gain.value = this.muted ? 0 : 0.6; this.master.connect(ctx.destination);
+    this.music = ctx.createGain(); this.music.gain.value = 0.55; this.music.connect(this.master);
     // ノイズ (風・歓声)
     const buf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
     const ch = buf.getChannelData(0);

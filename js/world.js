@@ -1,7 +1,8 @@
 // 3D の世界: 空・遠くの山・地形・道路・観客・木・建物・横断幕・選手
 import * as THREE from '../vendor/three.module.min.js';
 import { hash, noise2, SCALE } from './course.js';
-import { Builder, VMAT, makeRider, setRiderColors, pedal, makeArch, makeFlammeRouge, makeSign, makeLandmark, canvasTex } from './models.js';
+import { Builder, makeArch, makeFlammeRouge, makeSign, makeLandmark, canvasTex } from './models.js';
+import { RiderModel, makeKit, SKINS, Crowd, personMesh } from './people.js';
 import { TEAMS, PLAYER_TEAM } from './race.js';
 import { t, catName, climbName } from './i18n.js';
 
@@ -120,7 +121,7 @@ export class World {
     outCol.set(pr.fields[k]);
     const above = t.h - t.e;
     if (pr.rock && above > pr.amp * 0.55) outCol.lerp(new THREE.Color(pr.rock), Math.min(1, (above - pr.amp * 0.55) / (pr.amp * 0.5)));
-    if (pr.snow && t.h > pr.snow) outCol.lerp(new THREE.Color('#f4f7fa'), Math.min(1, (t.h - pr.snow) / 15));
+    if (pr.snow && t.h > pr.snow && above > 25) outCol.lerp(new THREE.Color('#f4f7fa'), Math.min(1, (t.h - pr.snow) / 15, (above - 25) / 20)); // 7月なので雪は高い所だけ
     if (t.wet) outCol.set('#c9b98f'); // 水の底 (砂)
     const v = 0.92 + 0.1 * noise2(x / 13, z / 13, 11);
     outCol.multiplyScalar(v);
@@ -251,17 +252,28 @@ export class World {
 
   // ---------- 地形 (プレイヤーのまわり 1.6km 四方。動いたら作り直す) ----------
   makeTerrain() {
-    const S = 1800, N = this.isTouch ? 60 : 84;
-    this.tSize = S; this.tN = N;
+    // 同心円の格子: 近くは細かく、遠く (6km 先) は粗く。地平線まで地面が続く
+    const NR = this.isTouch ? 40 : 52, NS = this.isTouch ? 48 : 72, R0 = 5, R1 = 6500;
+    const k = Math.pow(R1 / R0, 1 / (NR - 1));
+    const ox = [0], oz = [0];
+    for (let i = 0; i < NR; i++) { const r = R0 * Math.pow(k, i); for (let j = 0; j < NS; j++) { const a = (j / NS) * Math.PI * 2 + (i % 2) * (Math.PI / NS); ox.push(Math.cos(a) * r); oz.push(Math.sin(a) * r); } }
+    const idx = [];
+    for (let j = 0; j < NS; j++) idx.push(0, 1 + ((j + 1) % NS), 1 + j);
+    for (let i = 0; i < NR - 1; i++) for (let j = 0; j < NS; j++) {
+      const a = 1 + i * NS + j, b2 = 1 + i * NS + ((j + 1) % NS), c2 = 1 + (i + 1) * NS + j, d2 = 1 + (i + 1) * NS + ((j + 1) % NS);
+      if (i % 2) idx.push(a, b2, d2, a, d2, c2); else idx.push(a, b2, c2, b2, d2, c2);
+    }
+    this.tOx = ox; this.tOz = oz;
     this.tMeshes = [];
-    for (let k = 0; k < 2; k++) {
-      const g = new THREE.PlaneGeometry(S, S, N, N);
-      g.rotateX(-Math.PI / 2);
-      g.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(g.attributes.position.count * 3), 3));
-      const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true }));
-      m.visible = false;
-      this.root.add(m);
-      this.tMeshes.push(m);
+    for (let m = 0; m < 2; m++) {
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(ox.length * 3), 3));
+      g.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(ox.length * 3), 3));
+      g.setIndex(idx);
+      const mesh = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }));
+      mesh.visible = false; mesh.frustumCulled = false;
+      this.root.add(mesh);
+      this.tMeshes.push(mesh);
     }
     this.tCur = -1; this.tJob = null;
   }
@@ -276,12 +288,10 @@ export class World {
       this.centerE = n ? n.y : 0;
     }
     const j = this.tJob, g = j.m.geometry, pos = g.attributes.position, colA = g.attributes.color;
-    const N1 = this.tN + 1, S = this.tSize;
     const t = {}, cc = new THREE.Color();
     const end = Math.min(pos.count, j.i + budget);
     for (let i = j.i; i < end; i++) {
-      const ix = i % N1, iz = Math.floor(i / N1);
-      const x = j.cx - S / 2 + (ix / this.tN) * S, z = j.cz - S / 2 + (iz / this.tN) * S;
+      const x = j.cx + this.tOx[i], z = j.cz + this.tOz[i];
       this.terrain(x, z, t);
       let h = t.h;
       // 道と路肩の下にもぐらせる (路肩のメッシュで見えるように)
@@ -371,7 +381,7 @@ export class World {
       if (kind === 'miroir') y = p.y + 0.02;
       mesh.position.set(p.x, big ? y - 40 : y, p.z);
       // 道の方を向く
-      mesh.rotation.y = p.hd + (side > 0 ? -Math.PI / 2 : Math.PI / 2);
+      mesh.rotation.y = p.hd + (side > 0 ? Math.PI / 2 : -Math.PI / 2);
       if (kind === 'arc') mesh.rotation.y = p.hd;
       this.root.add(mesh);
       this.landmarks.push(mesh);
@@ -424,12 +434,9 @@ export class World {
       vine: mk(box, lam({ color: '#4f7f2f' }), 700),
       house: mk(box, lam({ color: '#ffffff' }), 500),
       roof: mk(cone, lam({ color: '#ffffff', flatShading: true }), 500),
-      body: mk(box, lam({ color: '#ffffff' }), 2400),
-      head: mk(sph, lam({ color: '#e9b48a' }), 2400),
-      flag: mk(box, lam({ color: '#ffffff' }), 400),
       barrier: mk(box, lam({ color: '#ffffff' }), 500),
     };
-    this.crowd = [];
+    this.crowd = new Crowd(this.root, this.isTouch ? 1500 : 2600);
     void pr;
   }
 
@@ -437,7 +444,7 @@ export class World {
   updateDecor(D) {
     const c = this.c, pr = this.pr, half = this.half, I = this.inst, L = c.L;
     for (const k in I) I[k].count = 0;
-    this.crowd = [];
+    this.crowd.reset();
     const m = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), v = new THREE.Vector3(), cc = new THREE.Color();
     const yAxis = new THREE.Vector3(0, 1, 0);
     const put = (im, x, y, z, sx, sy, sz, ry, color) => {
@@ -506,7 +513,13 @@ export class World {
       }
     }
     // ---- 観客 ----
-    const shirt = ['#d62828', '#f7c600', '#1d4fa3', '#ffffff', '#2a9d3c', '#f28c28', '#111111', '#e85dbb', '#7cc6f2'];
+    const st = c.stage;
+    const shirts = ['#d62828', '#f7c600', '#1d4fa3', '#ffffff', '#2a9d3c', '#f28c28', '#111111', '#e85dbb', '#7cc6f2', '#ffd400', '#ffffff', '#9c27b0', '#6d4c41', '#ff5252', '#00897b', '#c0ca33'];
+    const pants = ['#2c3e66', '#3b5175', '#1f1f1f', '#6b5b45', '#d8cfb8', '#4a4a4a', '#22314f', '#f0f0f0'];
+    const hairs = ['#2a1d14', '#3a2a1e', '#6b4a2b', '#b08850', '#d9c08a', '#111111', '#8a8a8a', '#a0522d'];
+    const caps = ['#ffd400', '#ffffff', '#d6001c', '#11934a', '#1d4fa3', '#111111'];
+    const spain = st.no <= 3;
+    const flagPool = spain ? ['es', 'cat', 'cat', 'fr', 'es', 'be', 'nl', 'co'] : st.no === 21 ? ['fr', 'fr', 'fr', 'be', 'nl', 'dk', 'si', 'it', 'de', 'no'] : ['fr', 'fr', 'fr', 'bzh', 'be', 'nl', 'dk', 'it', 'de', 'no', 'co', 'si', 'es'];
     for (let d = Math.floor(a); d < Math.min(b, D + 700); d += 1.1) {
       const di = Math.floor(d * 10);
       const g = c.grade(d);
@@ -523,20 +536,38 @@ export class World {
           const key = di * 6 + (side > 0 ? 3 : 0) + row;
           if (hash(key, 40) > dens * (1 - row * 0.3)) continue;
           const barrier = L - d < 450 && L - d > -60;
-          const u = side * (half + (barrier ? 1.1 : 0.7) + row * 0.75 + hash(key, 41) * 0.3);
+          const u = side * (half + (barrier ? 1.1 : 0.75) + row * 0.8 + hash(key, 41) * 0.3);
           const p = c.world(d, u, _w);
           if (!okSpot(p.x, p.z, half + 0.5, u)) continue;
           const y = p.y + (row > 0 ? Math.max(0, (this.terrain(p.x, p.z, t).h - p.y) * 0.3) : 0);
-          const hgt = 0.85 + hash(key, 42) * 0.3;
-          const bi = put(I.body, p.x, y, p.z, 0.46, hgt, 0.3, p.hd + (side > 0 ? -Math.PI / 2 : Math.PI / 2) + (hash(key, 46) - 0.5), shirt[Math.floor(hash(key, 43) * shirt.length)]);
-          const hi = put(I.head, p.x, y + hgt + 0.16, p.z, 0.15, 0.17, 0.15, 0, null);
-          if (bi < 0 || hi < 0) continue;
-          let fi = -1;
-          if (hash(key, 44) < 0.12) fi = put(I.flag, p.x, y + hgt + 0.5, p.z, 0.04, 0.5, 0.75, p.hd, ['#0055a4', '#ef4135', '#ffffff', '#ffd400', '#d6001c', '#0b8a3e'][Math.floor(hash(key, 45) * 6)]);
-          this.crowd.push({ bi, hi, fi, x: p.x, y, z: p.z, h: hgt, ry: p.hd + (side > 0 ? -Math.PI / 2 : Math.PI / 2), ph: hash(key, 47) * 6.28, sp: 6 + hash(key, 48) * 6, d });
+          const h = (k) => hash(key, k);
+          const kid = h(50) < 0.1;
+          const polkaFan = cl && h(51) < 0.12;
+          this.crowd.add({
+            x: p.x, y, z: p.z, d, ry: p.hd + (side > 0 ? Math.PI / 2 : -Math.PI / 2) + (h(46) - 0.5) * 0.8,
+            s: kid ? 0.68 : 0.93 + h(42) * 0.14,
+            shirt: polkaFan ? '#ffffff' : shirts[Math.floor(h(43) * shirts.length)], pants: pants[Math.floor(h(52) * pants.length)],
+            skin: SKINS[Math.floor(h(53) * SKINS.length)], hair: hairs[Math.floor(h(54) * hairs.length)],
+            cap: h(55) < 0.38 ? (polkaFan ? '#d6001c' : caps[Math.floor(h(56) * caps.length)]) : null,
+            armsUp: h(57) < 0.45, flag: h(44) < 0.14 ? (polkaFan || (cl && h(45) < 0.3) ? 'polka' : flagPool[Math.floor(h(45) * flagPool.length)]) : null,
+            ph: h(47) * 6.28, sp: 6 + h(48) * 6, ex: kid ? 1.4 : 0.6 + h(49) * 0.8,
+          });
+        }
+      }
+      // 峠の道ばたのキャンピングカー
+      if (cl && (cl.cat === 'HC' || cl.cat === '1' || cl.cat === '2') && di % 150 === 0) {
+        for (const side of [-1, 1]) {
+          const key = Math.floor(d) * 2 + (side > 0 ? 1 : 0);
+          if (hash(key, 90) > 0.4) continue;
+          const u = side * (half + 5.5 + hash(key, 91) * 5);
+          const p = c.world(d, u, _w);
+          if (!okSpot(p.x, p.z, half + 4, u)) continue;
+          const hh = this.terrain(p.x, p.z, t).h;
+          this.crowd.addCamper(p.x, Math.max(hh, p.y - 0.5), p.z, p.hd + (hash(key, 92) < 0.5 ? 0 : Math.PI), ['#f2f2ee', '#ece4d0', '#e6eef2', '#f6f1e6'][Math.floor(hash(key, 93) * 4)]);
         }
       }
     }
+    this.crowd.commit();
     for (const k in I) { I[k].instanceMatrix.needsUpdate = true; if (I[k].instanceColor) I[k].instanceColor.needsUpdate = true; }
   }
   tree(type, x, y, z, sc, ry, key, put) {
@@ -583,16 +614,13 @@ export class World {
   // ---------- 選手 ----------
   makeRiders() {
     this.pool = [];
-    const n = this.isTouch ? 46 : 70;
-    for (let k = 0; k < n; k++) { const g = makeRider('#888', '#fff'); g.visible = false; this.root.add(g); this.pool.push(g); }
-    const pc = this.c.stage.no === 1 || true ? PLAYER_TEAM : PLAYER_TEAM;
-    this.player = makeRider(pc[0], pc[1], '#ffb300');
-    this.root.add(this.player);
-    // プレイヤーの目印 (頭の上の三角)
-    const mk = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.32, 3), new THREE.MeshBasicMaterial({ color: '#ffd400' }));
-    mk.rotation.x = Math.PI; mk.position.y = 2.05;
-    this.player.add(mk);
-    this.marker = mk;
+    const n = this.isTouch ? 34 : 56;
+    this.kits = TEAMS.map((t2, i) => makeKit(t2[0], t2[1], i));
+    for (let k = 0; k < n; k++) { const m = new RiderModel(); m.g.visible = false; this.root.add(m.g); this.pool.push(m); }
+    this.tt = this.c.stage.type === 'itt' || this.c.stage.type === 'ttt';
+    this.player = new RiderModel();
+    this.player.setLook(makeKit(PLAYER_TEAM[0], PLAYER_TEAM[1], 99, true), SKINS[1], this.tt, '#ff8a00', this.tt);
+    this.root.add(this.player.g);
   }
 
   makeObstacles() {
@@ -620,22 +648,15 @@ export class World {
         mesh = b.mesh();
         this.root.add(mesh);
       } else if (o.kind === 'fan') {
-        const b = new Builder();
         const cols = ['#d62828', '#1d4fa3', '#f7c600', '#2a9d3c', '#ffffff', '#f28c28', '#111111', '#e85dbb'];
-        b.box(0.22, 0.85, 0.22, '#2c3e66', 0, 0.42, 0); b.box(0.46, 0.65, 0.3, cols[o.col], 0, 1.15, 0); b.sphere(0.15, '#e9b48a', 0, 1.62, 0);
-        b.box(0.1, 0.6, 0.1, cols[o.col], 0.28, 1.6, 0, 0, 0, -0.4);
-        if (o.col % 3 === 0) b.box(0.04, 0.5, 0.8, o.col % 2 ? '#0055a4' : '#ef4135', 0.42, 2.05, 0.3);
-        mesh = b.mesh();
+        mesh = personMesh({ shirt: cols[o.col], pants: ['#2c3e66', '#1f1f1f', '#6b5b45'][o.col % 3], skin: SKINS[o.col % SKINS.length], hair: '#3a2a1e', cap: o.col % 2 ? '#ffd400' : null, armsUp: true, flag: o.col % 3 === 0 ? (o.col % 2 ? 'polka' : 'fr') : null });
         this.root.add(mesh);
       }
       if (mesh) this.obMeshes.push([o, mesh]);
     }
     // 補給所のスタッフ (サコッシュを差し出す)
     for (const s of race.feedStaff) {
-      const b = new Builder();
-      b.box(0.24, 0.85, 0.22, '#222', 0, 0.42, 0); b.box(0.46, 0.65, 0.3, '#ff7a00', 0, 1.15, 0); b.sphere(0.15, '#e9b48a', 0, 1.62, 0);
-      b.box(0.6, 0.1, 0.1, '#ff7a00', -0.3, 1.3, 0); b.box(0.3, 0.35, 0.08, '#f5f5f5', -0.6, 1.1, 0);
-      const m = b.mesh();
+      const m = personMesh({ shirt: '#ff7a00', pants: '#1f1f1f', skin: SKINS[Math.floor(s.d) % SKINS.length], cap: '#1a237e', bag: true });
       const p = c.world(s.d, s.u + 0.4, {});
       m.position.set(p.x, p.y, p.z); m.rotation.y = p.hd + Math.PI / 2;
       this.root.add(m);
@@ -651,9 +672,9 @@ export class World {
     if (!this.tCenter && !this.tJob) { while (!this.terrainJob(pp.x, pp.z, 1e9)); }
     else if (this.tJob) this.terrainJob(0, 0, this.isTouch ? 700 : 1400);
     else {
-      const ahead = c.world(Pl.d + 300, 0, {});
+      const ahead = c.world(Pl.d + 120, 0, {});
       const dx = ahead.x - this.tCenter[0], dz = ahead.z - this.tCenter[1];
-      if (dx * dx + dz * dz > 260 * 260) this.terrainJob(ahead.x, ahead.z, 1000);
+      if (dx * dx + dz * dz > 150 * 150) this.terrainJob(ahead.x, ahead.z, 600);
     }
     // 水
     if (this.waterMesh) {
@@ -664,34 +685,20 @@ export class World {
     }
     // 木・建物・観客
     if (Math.abs(Pl.d - this.decorAt) > 90) { this.decorAt = Pl.d; this.updateDecor(Pl.d); }
-    // 観客のジャンプ・応援
-    const I = this.inst, m = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), v = new THREE.Vector3(), yA = new THREE.Vector3(0, 1, 0);
-    let touched = false;
-    for (const p of this.crowd) {
-      const dd = p.d - Pl.d;
-      if (dd < -15 || dd > 70) continue;
-      const near = dd < 25 ? 1 : 0.3;
-      const jump = Math.max(0, Math.sin(time * p.sp + p.ph)) * 0.22 * near;
-      q.setFromAxisAngle(yA, p.ry);
-      s.set(0.46, p.h, 0.3); v.set(p.x, p.y + jump, p.z); m.compose(v, q, s); I.body.setMatrixAt(p.bi, m);
-      s.set(0.15, 0.17, 0.15); v.set(p.x, p.y + p.h + 0.16 + jump, p.z); m.compose(v, q, s); I.head.setMatrixAt(p.hi, m);
-      if (p.fi >= 0) { q.setFromAxisAngle(yA, p.ry + Math.PI / 2 + Math.sin(time * 5 + p.ph) * 0.5); s.set(0.04, 0.5, 0.75); v.set(p.x, p.y + p.h + 0.5 + jump, p.z); m.compose(v, q, s); I.flag.setMatrixAt(p.fi, m); }
-      touched = true;
-    }
-    if (touched) { I.body.instanceMatrix.needsUpdate = true; I.head.instanceMatrix.needsUpdate = true; I.flag.instanceMatrix.needsUpdate = true; }
+    // 観客のジャンプ・応援 (近くの人だけ)
+    this.crowd.update(time, (p) => p.d - Pl.d > -15 && p.d - Pl.d < 70);
     // 選手
     let k = 0;
     const riders = race.near(Pl.d, 45, this.isTouch ? 170 : 260);
     for (const r of riders) {
       if (k >= this.pool.length) break;
-      const g = this.pool[k++];
-      g.visible = true;
-      const col = TEAMS[r.team % TEAMS.length];
-      setRiderColors(g, col[0], col[1]);
-      this.placeRider(g, r.d, r.u, r.v, time + r.ph);
-      // ゴーストのような透明表示はしない (TT でもふつうに見せる)
+      const m = this.pool[k++];
+      m.g.visible = true;
+      const glasses = ['#151515', '#1d4fa3', '#c62828', '#e0e0e0', '#ff8a00', '#0a7a5a'][r.id % 6];
+      m.setLook(this.kits[r.team % this.kits.length], SKINS[(r.id * 7) % SKINS.length], this.tt, glasses, this.tt);
+      this.placeRider(m, r.d, r.u, r.v, r.ph);
     }
-    for (; k < this.pool.length; k++) this.pool[k].visible = false;
+    for (; k < this.pool.length; k++) this.pool[k].g.visible = false;
     // 障害物
     for (const [o, mesh] of this.obMeshes) {
       if (o.kind === 'island') continue;
@@ -700,33 +707,37 @@ export class World {
       if (!mesh.visible) continue;
       const p = c.world(o.d, o.u, _w);
       mesh.position.set(p.x, p.y, p.z);
-      mesh.rotation.y = p.hd + (o.kind === 'fan' ? (o.side > 0 ? -Math.PI / 2 : Math.PI / 2) : 0);
+      mesh.rotation.y = p.hd + (o.kind === 'fan' ? (o.side > 0 ? Math.PI / 2 : -Math.PI / 2) : 0);
+      if (o.kind === 'fan' && mesh.userData.arms) mesh.userData.arms.rotation.z = Math.sin(time * 7 + o.d) * 0.35;
     }
     for (const s2 of race.feedStaff) if (s2.mesh) s2.mesh.visible = !s2.got || Pl.d - s2.d > 3;
     // プレイヤー
     this.placeRider(this.player, Pl.d, Pl.u, Pl.v, null, Pl);
-    this.player.visible = !(Pl.ghostT > 0 && Math.floor(time * 10) % 2 === 0);
-    this.marker.rotation.y = time * 3;
+    this.player.g.visible = !(Pl.ghostT > 0 && Math.floor(time * 10) % 2 === 0);
     // 空と雲はカメラについてくる
     this.sky.position.copy(cam.position);
     this.clouds.position.set(cam.position.x, 0, cam.position.z);
     this.sun.position.set(pp.x + 400, pp.y + 900, pp.z + 300);
     this.sun.target.position.set(pp.x, pp.y, pp.z);
   }
-  placeRider(g, d, u, v, ph, Pl) {
-    const c = this.c;
+  placeRider(m, d, u, v, ph, Pl) {
+    const c = this.c, g = m.g;
     const p = c.world(d, u, _w);
     g.position.set(p.x, p.y, p.z);
     const pitch = -Math.atan(c.grade(d));
-    let lean = 0;
+    let lean = 0, phase, spin;
     if (Pl) {
       lean = -Pl.lat * 0.06;
       if (Pl.crashT > 0) { lean = (1.8 - Pl.crashT) * 0.9; }
-      Pl.phase = (Pl.phase || 0) + v * 0.016 * 0.9;
-      ph = Pl.phase;
-    } else ph = ph * 1 + d * 0.9 * 0.55;
+      Pl.phase = (Pl.phase || 0) + v * 0.016 * 0.55;
+      phase = Pl.phase; spin = Pl.d / 0.335;
+    } else {
+      // 速さに合ったケイデンス (ギア比で 1 回転 ≒ 6m)
+      phase = (d / 6) * Math.PI * 2 + ph; spin = d / 0.335;
+      lean = Math.sin(d * 0.3 + ph) * 0.03;
+    }
     g.rotation.set(pitch, p.hd, Math.min(1.3, lean), 'YXZ');
-    pedal(g, Pl ? Pl.phase : (d * 0.5 + ph));
+    m.update(phase, -spin);
   }
 }
 

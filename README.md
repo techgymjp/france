@@ -34,6 +34,14 @@
 ## ファイル
 
 - `js/stages.js` 21ステージのデータ ／ `js/course.js` 高低図と道の形 ／ `js/race.js` 選手・当たり判定・セーブ（描画なし、node でも動く）
-- `js/world.js` 3D の景色 ／ `js/models.js` 選手・名所のモデル ／ `js/main.js` 画面・操作・セーブ ／ `js/audio.js` 効果音 ／ `js/i18n.js` 日本語・英語・フランス語の文言
+- `js/world.js` 3D の景色 ／ `js/models.js` 選手・名所のモデル ／ `js/main.js` 画面・操作・セーブ ／ `js/audio.js` 効果音・BGM ／ `js/people.js` 選手と観客のモデル ／ `js/i18n.js` 日本語・英語・フランス語の文言
 
 チーム・選手は架空です。本作は非公式のファンメイド作品で、A.S.O.・ツール・ド・フランスとは関係ありません。three.js は MIT ライセンス（`vendor/three.LICENSE`）。
+
+## BGM
+
+`audio/` の3曲はこのリポジトリのオリジナル曲で、`tools/make_bgm.py`（numpy + ffmpeg）で合成しています。ゲーム開始前（タイトル画面の前）に全部読み込みます。
+
+- campagne: 田園・平坦ステージ（ミュゼット風のワルツ、アコーディオン）
+- montagne: 山岳ステージ（ホルンと弦楽器）
+- chrono: タイムトライアル

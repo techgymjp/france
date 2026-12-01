@@ -1,0 +1,14 @@
+{
+ "campagne": {
+  "file": "audio/campagne.mp3",
+  "loop": 53.3333
+ },
+ "montagne": {
+  "file": "audio/montagne.mp3",
+  "loop": 73.8462
+ },
+ "chrono": {
+  "file": "audio/chrono.mp3",
+  "loop": 58.1818
+ }
+}
