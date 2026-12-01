@@ -47,3 +47,8 @@
 - campagne: 田園・平坦ステージ（ミュゼット風のワルツ、アコーディオン）
 - montagne: 山岳ステージ（ホルンと弦楽器）
 - chrono: タイムトライアル
+
+## 確認用のパラメータ
+
+- `?unlock` … 記録を変えずに、全21ステージを選べるようにする（例: https://techgymjp.github.io/france/?unlock ）
+- `?debug` … `?unlock` と同じく全ステージを選べるうえ、開発者ツールから `game` / `world` を触れる

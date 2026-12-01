@@ -110,6 +110,7 @@ export class World {
     this.makeRiders();
     this.makeObstacles();
     this.decorAt = -1e9;
+    this.houses = null;
   }
 
   // ---------- 地形の高さ ----------
@@ -414,7 +415,12 @@ export class World {
       mesh.rotation.y = p.hd + (side > 0 ? Math.PI / 2 : -Math.PI / 2);
       if (kind === 'arc') mesh.rotation.y = p.hd;
       this.root.add(mesh);
-      this.landmarks.push(mesh);
+      // 案内カメラで見る所 (名所のまんなか) と大きさ
+      mesh.updateMatrixWorld(true);
+      const box = new THREE.Box3().setFromObject(mesh);
+      const focus = box.getCenter(new THREE.Vector3()), size = box.getSize(new THREE.Vector3());
+      if (big) focus.y = Math.max(focus.y, p.y + Math.min(size.y * 0.5, 600));
+      this.landmarks.push({ mesh, d, side, dist, kind, focus, size: Math.max(size.x, size.y, size.z), big, tour: !['miroir', 'cows', 'flamingos', 'menhir'].includes(kind) });
     }
   }
 
@@ -525,32 +531,11 @@ export class World {
     // パリのプラタナス並木
     if (pr.houses === 'paris') for (let d = Math.floor(a / 9) * 9; d < b; d += 9) { if (!city(d)) continue; for (const side of [-1, 1]) { const p = c.world(d, side * (half + 3.5), _w); this.tree('plane', p.x, p.y, p.z, 1.1, 0, d, put); } }
     // ---- 建物 (町は道に面して家がすき間なく並ぶ。村はまばら) ----
+    // 並びはステージ全体で一度だけ決めておく (並べ直しても同じ所に同じ家が建つ)
+    if (!this.houses) this.houses = this.planHouses(okSpot, t);
     this.town.reset();
-    // 名所の前は家を建てずに見えるようにする
-    const noHouse = (c.stage.marks || []).filter((m) => !['sea', 'lake', 'river', 'forest', 'cows', 'flamingos'].includes(m[1]) && m[3] < 1200).map((m) => [m[0] * 1000 * SCALE, m[2]]);
-    const paris = pr.houses === 'paris';
+    for (const hs of this.houses) if (hs.d >= a - 30 && hs.d < b) this.town.house(hs.x, hs.y, hs.z, hs.hd, hs.side, hs.key, (k) => hash(hs.key, 60 + k), hs.inC);
     for (const side of [-1, 1]) {
-      for (let row = 0; row < 2; row++) {
-        let d = Math.floor(a / 40) * 40 + (side > 0 ? 7 : 0) + row * 5;
-        while (d < b) {
-          const inC = city(d), vk = Math.floor(d / 400);
-          const village = !inC && hash(vk, 70) < 0.14 && d > 50 && Math.abs(d - c.L) > 60;
-          if (!inC && !village) { d += 25; continue; }
-          if (row === 1 && !inC) { d += 25; continue; }
-          const key = Math.floor(d * 3) * 4 + (side > 0 ? 2 : 0) + row;
-          const h = (k) => hash(key, 60 + k);
-          if (noHouse.some(([md, ms]) => ms === side && Math.abs(md - d) < 110)) { d += 10; continue; }
-          if (!inC && h(20) < 0.45) { d += 8 + h(21) * 14; continue; } // 村の家の間の庭
-          const setback = (paris ? 6.5 : inC ? 2.6 : 4 + h(22) * 4) + row * (paris ? 30 : 22);
-          const u = side * (half + setback);
-          const p = c.world(d, u, _w);
-          if (!okSpot(p.x, p.z, half + 2.5, half + setback)) { d += 6; continue; }
-          this.terrain(p.x, p.z, t);
-          if (t.wet) { d += 6; continue; }
-          const W = this.town.house(p.x, Math.max(t.h, p.y - 0.3), p.z, p.hd, side, key, h, inC);
-          d += W + (paris ? 0 : inC ? (h(23) < 0.8 ? 0 : 3) : 6 + h(24) * 18);
-        }
-      }
       // 街灯
       for (let d = Math.floor(a / 24) * 24; d < b; d += 24) {
         if (!city(d)) continue;
@@ -562,7 +547,7 @@ export class World {
     // ---- 柵 (ゴール前 400m と スタート) ----
     const barrierRanges = [[L - 400, L + 60], [-60, 60]];
     for (const [ba, bb] of barrierRanges) {
-      for (let d = Math.max(a, ba); d < Math.min(b, bb); d += 2.5) {
+      for (let d = Math.ceil(Math.max(a, ba) / 2.5) * 2.5; d < Math.min(b, bb); d += 2.5) {
         for (const side of [-1, 1]) {
           const p = c.world(d, side * (half + 0.45), _w);
           put(I.barrier, p.x, p.y, p.z, 0.08, 1.1, 2.4, p.hd, Math.floor(d / 2.5) % 2 ? '#1d4fa3' : '#f4f4f4');
@@ -577,8 +562,8 @@ export class World {
     const caps = ['#ffd400', '#ffffff', '#d6001c', '#11934a', '#1d4fa3', '#111111'];
     const local = { bretagne: ['bzh', 'bzh', 'bzh'], normandy: ['nor', 'nor'], andorra: ['and', 'cat', 'cat', 'es'], mediterranee: ['cat', 'occ'], gascogne: ['occ', 'occ'], vosges: ['als'], provence: ['occ'] }[st.scene] || [];
     const flagPool = ['fr', 'fr', 'fr', 'fr', 'be', 'nl', 'dk', 'it', 'de', 'no', 'co', 'si', 'es', 'gb', ...local, ...local];
-    for (let d = Math.floor(a); d < Math.min(b, D + 700); d += 1.1) {
-      const di = Math.floor(d * 10);
+    for (let n = Math.ceil(a / 1.1); n * 1.1 < Math.min(b, D + 700); n++) { // 1.1m ごとの決まった位置
+      const d = n * 1.1, di = n * 11;
       const g = c.grade(d);
       const cl = c.climbAt(d);
       let dens = 0.025;
@@ -620,7 +605,7 @@ export class World {
         }
       }
       // 峠の道ばたのキャンピングカー
-      if (cl && (cl.cat === 'HC' || cl.cat === '1' || cl.cat === '2') && di % 150 === 0) {
+      if (cl && (cl.cat === 'HC' || cl.cat === '1' || cl.cat === '2') && n % 14 === 0) {
         for (const side of [-1, 1]) {
           const key = Math.floor(d) * 2 + (side > 0 ? 1 : 0);
           if (hash(key, 90) > 0.4) continue;
@@ -635,6 +620,37 @@ export class World {
     this.crowd.commit();
     for (const k in I) { I[k].instanceMatrix.needsUpdate = true; if (I[k].instanceColor) I[k].instanceColor.needsUpdate = true; }
     this.trees.commit();
+  }
+  // ステージ全体の家の並び
+  planHouses(okSpot, t) {
+    const c = this.c, pr = this.pr, half = this.half, out = [];
+    const city = (d) => c.inCity(d);
+    const noHouse = (c.stage.marks || []).filter((m) => !['sea', 'lake', 'river', 'forest', 'cows', 'flamingos'].includes(m[1]) && m[3] < 1200).map((m) => [m[0] * 1000 * SCALE, m[2]]);
+    const paris = pr.houses === 'paris';
+    for (const side of [-1, 1]) {
+      for (let row = 0; row < (paris ? 5 : 2); row++) {
+        let d = -100 + (side > 0 ? 7 : 0) + row * 5;
+        while (d < c.L + 350) {
+          const inC = city(d), vk = Math.floor(d / 400);
+          const village = !inC && hash(vk, 70) < 0.14 && d > 50 && Math.abs(d - c.L) > 60;
+          if (!inC && !village) { d += 25; continue; }
+          if (row >= 1 && !inC) { d += 25; continue; }
+          const key = Math.floor(d * 3) * 4 + (side > 0 ? 2 : 0) + row;
+          const h = (k) => hash(key, 60 + k);
+          if (row < 2 && noHouse.some(([md, ms]) => ms === side && Math.abs(md - d) < 110)) { d += 10; continue; }
+          if (!inC && h(20) < 0.45) { d += 8 + h(21) * 14; continue; } // 村の家の間の庭
+          const setback = (paris ? 6.5 : inC ? 2.6 : 4 + h(22) * 4) + row * (paris ? 21 : 22);
+          const u = side * (half + setback);
+          const p = c.world(d, u, {});
+          if (!okSpot(p.x, p.z, half + 2.5, half + setback)) { d += 6; continue; }
+          this.terrain(p.x, p.z, t);
+          if (t.wet) { d += 6; continue; }
+          out.push({ d, x: p.x, y: Math.max(t.h, p.y - 0.3), z: p.z, hd: p.hd, side, key, inC });
+          d += this.town.width(h, inC) + (paris ? 0 : inC ? (h(23) < 0.8 ? 0 : 3) : 6 + h(24) * 18);
+        }
+      }
+    }
+    return out;
   }
   tree(type, x, y, z, sc, ry, key) {
     // 樹種の名前をそろえる
@@ -699,6 +715,7 @@ export class World {
 
   // ---------- 毎コマ ----------
   update(dt, time, cam) {
+    this.dt = dt;
     const c = this.c, race = this.race, Pl = race.P;
     // 地形
     const pp = c.world(Pl.d, 0, {});
@@ -763,7 +780,7 @@ export class World {
     if (Pl) {
       lean = -Pl.lat * 0.06;
       if (Pl.crashT > 0) { lean = (1.8 - Pl.crashT) * 0.9; }
-      Pl.phase = (Pl.phase || 0) + v * 0.016 * 0.55;
+      Pl.phase = (Pl.phase || 0) + v * (this.dt || 0) * 0.55;
       phase = Pl.phase; spin = Pl.d / 0.335;
     } else {
       // 速さに合ったケイデンス (ギア比で 1 回転 ≒ 6m)

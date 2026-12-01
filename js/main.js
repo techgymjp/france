@@ -41,6 +41,8 @@ $('muteBtn').textContent = sfx.muted ? '🔇' : '🔊';
 // ---------- ゲームの状態 ----------
 const game = { state: 'title', stage: 0, course: null, race: null, countdown: 0, lastPassed: 0, saveT: 0, shake: 0, msgT: 0, placeShown: new Set() };
 if (location.search.includes('debug')) { window.game = game; window.world = world; }
+// 確認用: ?unlock をつけると全ステージを選べる (記録は変えない)
+const UNLOCK = /[?&](unlock|debug)\b/.test(location.search);
 // 記録: 各ステージの星・順位・タイム・抜いた人数、累計の山岳・ポイント
 const progress = store.get('progress', { cleared: 0, stages: {} });
 
@@ -88,6 +90,7 @@ function hideAll() { for (const p of PANELS) $(p).classList.add('hidden'); $('hu
 
 function toTitle() {
   game.state = 'title';
+  sfx.resumeAll();
   sfx.playBgm('campagne'); sfx.setBgmVolume(0.3);
   show('title');
   const sv = store.get('save', null);
@@ -106,9 +109,10 @@ function openSelect() {
   STAGES.forEach((st, i) => {
     const rec = progress.stages[i];
     const b = document.createElement('button');
+    const open = UNLOCK ? 20 : progress.cleared;
     b.className = 'stage' + (i === progress.cleared ? ' cur' : '');
-    b.disabled = i > progress.cleared;
-    const stars = rec ? '★'.repeat(rec.stars) + '☆'.repeat(3 - rec.stars) : i > progress.cleared ? '🔒' : '';
+    b.disabled = i > open;
+    const stars = rec ? '★'.repeat(rec.stars) + '☆'.repeat(3 - rec.stars) : i > open ? '🔒' : '';
     b.innerHTML = `<b>${t('stageN', { no: st.no })}</b> ${regionName(st)}<br><span class="ty ${st.kind}">${kindName(st)}</span><br>${fromName(st)} → ${toName(st)}<br>${st.km}km <span class="st">${stars}</span>${rec ? ` ${rankStr(rec.rank)}` : ''}`;
     b.onclick = () => openIntro(i);
     g.appendChild(b);
@@ -127,6 +131,7 @@ function openIntro(i) {
 }
 
 function startStage(i, saveData) {
+  sfx.resumeAll();
   $('loading').classList.remove('hidden');
   $('loadMsg').textContent = t('building', { no: STAGES[i].no });
   setTimeout(() => {
@@ -155,12 +160,12 @@ function togglePause() {
     game.prevState = game.state;
     game.state = 'pause';
     saveNow();
-    sfx.setBgmVolume(0.15);
+    sfx.pauseAll(); // 音をすべて止める
     show('pause');
     $('hud').classList.remove('hidden');
   } else if (game.state === 'pause') {
     hideAll();
-    sfx.setBgmVolume(0.3);
+    sfx.resumeAll();
     game.state = 'countdown'; game.countdown = 1.6;
   }
 }
@@ -201,6 +206,15 @@ function popup(text, cls = '') {
   el.className = 'pop ' + cls; el.textContent = text;
   $('pops').appendChild(el);
   setTimeout(() => el.remove(), 1100);
+}
+// 抜いたときの「+1」: 画面の上、「抜いた人」の数字のすぐ下に出す
+function passPop(text) {
+  const box = $('hPassed').getBoundingClientRect();
+  const el = document.createElement('div');
+  el.className = 'passpop'; el.textContent = text;
+  el.style.left = `${box.left + box.width / 2}px`; el.style.top = `${box.bottom + 6}px`;
+  $('hud').appendChild(el);
+  setTimeout(() => el.remove(), 900);
 }
 function fx(cls) { const el = $('flashFx'); el.className = 'on ' + cls; requestAnimationFrame(() => requestAnimationFrame(() => { el.className = cls; })); }
 
@@ -339,6 +353,21 @@ function updateHud() {
   drawProfile($('profile'), c, race);
 }
 
+// 名所の案内カメラ: いちばん近い名所と、そのかかり具合 (0〜1)
+function showcase(P, c) {
+  let best = null, bw = 0;
+  for (const lm of world.landmarks || []) {
+    if (!lm.tour) continue;
+    const before = lm.big ? 150 : 95, after = lm.big ? 40 : 25;
+    const dd = P.d - lm.d;
+    if (dd < -before || dd > after) continue;
+    const w = Math.min(1, (dd + before) / 30, (after - dd) / 15);
+    if (w > bw) { bw = w; best = lm; }
+  }
+  void c;
+  return { lm: best, w: bw };
+}
+
 // ---------- 1コマ ----------
 let last = performance.now(), hudT = 0;
 const camPos = new THREE.Vector3(), camLook = new THREE.Vector3();
@@ -347,7 +376,10 @@ function loop(now) {
   requestAnimationFrame(loop);
   const dt = Math.min(0.05, (now - last) / 1000);
   last = now;
-  const time = now / 1000;
+  // ゲームの時計: ポーズ中は進めない (観客・旗・木・ペダルが止まる)
+  const paused = game.state === 'pause';
+  if (!paused) game.clock = (game.clock || 0) + dt;
+  const time = game.clock || 0;
   if (!game.race) { renderer.render(world.scene, camera); return; }
   const race = game.race;
   if (game.state === 'countdown') {
@@ -364,14 +396,14 @@ function loop(now) {
     handleEvents();
     // 抜いた数
     const passed = race.passedCount();
-    if (passed > game.lastPassed && !race.P.finished) { popup(`+${passed - game.lastPassed}`, 'pass'); sfx.pass(); }
+    if (passed > game.lastPassed && !race.P.finished) { passPop(`+${passed - game.lastPassed}`); sfx.coin(); }
     game.lastPassed = passed;
     // 名所・峠・残り1km
     const c = game.course, P = race.P;
     for (const m of c.stage.marks || []) {
       const d = m[0] * 1000 * SCALE;
       const key = m[0] + m[1];
-      if (!game.placeShown.has(key) && P.d > d - 60 && P.d < d + 30 && lmName(m[1])) { game.placeShown.add(key); flash(lmName(m[1]), 2.2, 'place'); }
+      if (!game.placeShown.has(key) && P.d > d - 80 && P.d < d + 30 && lmName(m[1])) { game.placeShown.add(key); flash(lmName(m[1]), 3.5, 'place'); }
     }
     const cl = c.climbAt(P.d);
     if (cl && cl !== game.lastClimb && P.d - cl.start < 40) { game.lastClimb = cl; flash(t('climbFlash', { cat: catName(cl.cat), name: climbName(cl.name), len: realKm(cl.len).toFixed(1), avg: cl.avg.toFixed(1) }), 3, 'kom'); }
@@ -383,7 +415,7 @@ function loop(now) {
     if (game.state === 'finish') { game.finishWait -= dt; if (game.finishWait <= 0) { game.state = 'result'; showResult(); } }
   }
   // 描画
-  world.update(dt, time, camera);
+  world.update(paused ? 0 : dt, time, camera);
   const P = race.P, c = game.course;
   const CAM_BACK = isTouch ? 4.2 : 5.2, CAM_UP = isTouch ? 1.8 : 2.0;
   const back = c.world(P.d - CAM_BACK, P.u * 0.8, {});
@@ -392,6 +424,27 @@ function loop(now) {
   const tp = new THREE.Vector3(back.x, back.y + CAM_UP - sp * 0.3, back.z);
   const tl = new THREE.Vector3(ahead.x, ahead.y + 0.9, ahead.z);
   if (!camInit || game.state === 'countdown' && game.countdown > 3) { camPos.copy(tp); camLook.copy(tl); camInit = true; }
+  // 名所の案内: 名所の近くでは、カメラを斜め上に引いて名所の方へ向ける
+  const sc = showcase(P, c);
+  game.showW = (game.showW || 0) + ((game.state === 'play' || game.state === 'finish' ? sc.w : 0) - (game.showW || 0)) * Math.min(1, dt * 1.8);
+  if (sc.lm && game.showW > 0.01) {
+    const lm = sc.lm, w = game.showW;
+    const pl = c.world(P.d, P.u, {});
+    const fx = pl.fx, fz = pl.fz, rx = -fz, rz = fx;           // 前と右
+    const away = -lm.side;                                     // 名所と反対側から見る
+    const up = lm.big ? 11 : 5 + Math.min(12, lm.size * 0.1);
+    const backD = lm.big ? 15 : 12 + Math.min(8, lm.size * 0.05);
+    const sx = pl.x - fx * backD + rx * away * 7, sz = pl.z - fz * backD + rz * away * 7;
+    const showPos = new THREE.Vector3(sx, pl.y + up, sz);
+    // 選手が画面からはみ出さない角度まで、名所の方へ向ける
+    const toP = new THREE.Vector3(pl.x + fx * 4, pl.y + 1.0, pl.z + fz * 4).sub(showPos), dist = toP.length();
+    const dP = toP.clone().normalize(), dL = lm.focus.clone().sub(showPos).normalize();
+    const ang = dP.angleTo(dL), lim = THREE.MathUtils.degToRad((isTouch ? 24 : 30) + (lm.big ? 12 : 0));
+    const tt = ang > 0 ? Math.min(1, lim / ang) : 0;
+    const dir = new THREE.Vector3().copy(dP).lerp(dL, tt).normalize();
+    const showLook = showPos.clone().addScaledVector(dir, dist);
+    tp.lerp(showPos, w); tl.lerp(showLook, w);
+  }
   camPos.lerp(tp, Math.min(1, dt * 8));
   camLook.lerp(tl, Math.min(1, dt * 8));
   camera.position.copy(camPos);

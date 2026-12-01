@@ -85,7 +85,7 @@ button.stage.cur { border-color: #ffd400; }
 #msg.kom { color: #fff; } #msg.kom b { color: #ff4f5e; }
 #msg.warn { color: #ff6b5a; }
 #msg small { display: block; font-size: 15px; font-weight: bold; letter-spacing: 0; color: #fff; }
-#pops { position: absolute; left: 50%; top: 42%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; }
+#pops { position: absolute; left: 50%; top: 20%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; }
 .pop { font-weight: bold; font-size: 18px; text-shadow: 0 2px 4px #000; animation: up 1.1s forwards; }
 .pop.pass { color: #ffd400; font-size: 22px; }
 .pop.bad { color: #ff6b5a; }
@@ -125,3 +125,6 @@ body.touch #hSpeedBox { bottom: 108px; }
   body.touch #hSpeedBox { bottom: 14px; }
   #pauseBtn, #muteBtn { top: 150px; }
 }
+
+.passpop { position: absolute; transform: translateX(-50%); font-weight: 900; font-size: 20px; color: #ffd400; text-shadow: 0 2px 4px #000; pointer-events: none; animation: passup 0.9s ease-out forwards; }
+@keyframes passup { 0% { opacity: 0; transform: translate(-50%, -6px) scale(0.7); } 20% { opacity: 1; transform: translate(-50%, 0) scale(1.15); } 100% { opacity: 0; transform: translate(-50%, 14px) scale(1); } }

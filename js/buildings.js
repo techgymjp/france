@@ -446,6 +446,8 @@ export class Town {
     if (color) m.setColorAt(i, _c.set(color));
     return i;
   }
+  // 家の正面の幅 (並べる前に知るため)
+  width(h, city) { const st = this.st; const bays = st.haussmann ? 4 + Math.floor(h(1) * 3) : 2 + Math.floor(h(1) * (city ? 3 : 2)); return bays * BAY; }
   // 1 軒。x, y, z は道路側の壁のまんなか、hd は道の向き、side は道のどちら側か。bays は正面の窓の数
   house(x, y, z, hd, side, key, h, city) {
     const st = this.st;

@@ -5,6 +5,7 @@ export class Sfx {
     try { this.init(); } catch (e) { this.ctx = null; /* 音が出せない環境 */ }
   }
   resume() {
+    if (this.paused) return; // ポーズ中は画面を触っても音を出さない
     try { if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume(); } catch (e) { /* 音が出せない環境 */ }
   }
   // BGM を読み込む (ゲームを始める前に全部)。onProgress(読めた数, 全部の数)
@@ -43,6 +44,9 @@ export class Sfx {
     src.start(t, b.start);
     this.cur = { src, g };
   }
+  // ポーズ: 音をすべて止める / 再開
+  pauseAll() { this.paused = true; try { if (this.ctx && this.ctx.state === 'running') this.ctx.suspend(); } catch (e) { /* なし */ } }
+  resumeAll() { this.paused = false; try { if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume(); } catch (e) { /* なし */ } }
   setBgmVolume(v) { if (this.music) this.music.gain.setTargetAtTime(v, this.ctx.currentTime, 0.3); }
   init() {
     const AC = window.AudioContext || window.webkitAudioContext;
@@ -104,6 +108,7 @@ export class Sfx {
     s.connect(fl); fl.connect(g); g.connect(this.master); s.start(t);
   }
   count(go) { this.tone(go ? 1046 : 523, go ? 0.5 : 0.18, 'square', 0.15); }
+  coin() { this.tone(988, 0.07, 'square', 0.09); this.tone(1319, 0.32, 'square', 0.09, 0.07); }
   pass() { this.tone(1320, 0.06, 'triangle', 0.08); }
   graze() { this.noise(0.15, 0.35, 2500); this.tone(220, 0.12, 'sawtooth', 0.08); }
   crash() { this.noise(0.7, 0.7, 1200); this.tone(110, 0.5, 'sawtooth', 0.15, 0, 0.5); }
