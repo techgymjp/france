@@ -68,7 +68,7 @@ export class World {
       this.sun.shadow.mapSize.set(2048, 2048);
       const sc = this.sun.shadow.camera;
       sc.left = -45; sc.right = 45; sc.top = 45; sc.bottom = -45; sc.near = 10; sc.far = 900;
-      this.sun.shadow.bias = -0.0004; this.sun.shadow.normalBias = 0.04;
+      this.sun.shadow.bias = -0.0008; this.sun.shadow.normalBias = 0.12;
     }
     this.scene.add(this.sun);
     this.scene.add(this.sun.target);
@@ -608,6 +608,10 @@ export class World {
             shirt: polkaFan ? '#ffffff' : shirts[Math.floor(h(43) * shirts.length)], pants: pants[Math.floor(h(52) * pants.length)],
             skin: SKINS[Math.floor(h(53) * SKINS.length)], hair: h(59) < 0.06 && !female ? null : hairC, hairLong: female && h(60) < 0.75,
             cap: h(55) < 0.3 ? (polkaFan ? '#d6001c' : caps[Math.floor(h(56) * caps.length)]) : null, sunhat: h(55) > 0.9 ? ['#efe2c0', '#ffffff', '#d8c49a'][Math.floor(h(61) * 3)] : null,
+            design: polkaFan ? 'print' : ['plain', 'plain', 'stripe', 'tank', 'print', 'jacket', 'plain'][Math.floor(h(70) * 7)],
+            shirt2: polkaFan ? '#d6001c' : ['#ffffff', '#1d3a6b', '#111111', '#d62828', '#f4ecd8', '#ffd400'][Math.floor(h(71) * 6)],
+            beard: !female && !kid && h(72) < 0.25, hairStyle: female ? (h(60) < 0.45 ? 'hairLong' : h(60) < 0.7 ? 'bun' : h(60) < 0.85 ? 'curly' : 'hairShort') : (h(73) < 0.15 ? 'curly' : 'hairShort'),
+            pose: ['down', 'clap', 'clap', 'phone', 'hips', 'down'][Math.floor(h(74) * 6)],
             glasses: h(62) < 0.35, shorts: h(63) < 0.5, skirt: female && h(64) < 0.3, backpack: h(65) < 0.1 ? ['#1d4fa3', '#222', '#c62828', '#2a9d3c'][Math.floor(h(66) * 4)] : null,
             shoes: ['#f2f2f2', '#2a2a2a', '#6b4a32', '#1d4fa3'][Math.floor(h(67) * 4)],
             armsUp: h(57) < 0.45, flag: h(44) < 0.14 ? (polkaFan || (cl && h(45) < 0.3) ? 'polka' : flagPool[Math.floor(h(45) * flagPool.length)]) : null,

@@ -52,6 +52,14 @@ class PB {
     return geo;
   }
 }
+// 2 色の服の素材: インスタンスの色 (1 色目) と iCol2 (2 色目) を aMask で切り替える
+const MAT2 = new THREE.MeshLambertMaterial({ vertexColors: true });
+MAT2.onBeforeCompile = (sh) => {
+  sh.vertexShader = sh.vertexShader
+    .replace('#include <common>', '#include <common>\nattribute float aMask;\nattribute vec3 iCol2;')
+    .replace('#include <color_vertex>', '#include <color_vertex>\n  vColor.xyz = mix(vColor.xyz, iCol2, aMask);');
+};
+MAT2.customProgramCacheKey = () => 'twotone';
 let FAKE_SHADOW = true;
 export function setFakeShadow(v) { FAKE_SHADOW = v; }
 const MAT = new THREE.MeshLambertMaterial({ vertexColors: true });
@@ -364,8 +372,42 @@ function personGeos() {
     foreUp.tube(V(s * 0.32, 0.24, 0.05), V(s * 0.37, 0.5, 0.08), 0.042, 0.034, W, 8);
     foreUp.add(new THREE.SphereGeometry(0.046, 8, 6), W, [s * 0.375, 0.54, 0.08], [0, 0, 0], [0.8, 1.2, 1]);
   }
+  // 2 色の服 (黒く描いた所が 2 色目: あとで aMask にする)
+  const torsoProfile = [[0.0, 0.86], [0.16, 0.86], [0.15, 1.0], [0.175, 1.18], [0.2, 1.34], [0.17, 1.42], [0.08, 1.46], [0.0, 1.46]];
+  const tstripe = new PB(), ttank = new PB(), tprint = new PB(), tjacket = new PB();
+  const M2 = '#000000';
+  tstripe.addM(lathe(torsoProfile, 14), (p) => (Math.floor((p.y - 0.86) / 0.045) % 2 && p.y < 1.4 ? M2 : W), new THREE.Matrix4());   // マリニエール (ボーダー)
+  ttank.addM(lathe(torsoProfile, 14), (p) => (p.y > 1.3 && Math.abs(p.x) > 0.07 ? M2 : W), new THREE.Matrix4());                        // タンクトップ (肩は肌)
+  tprint.addM(lathe(torsoProfile, 14), (p) => (p.z > 0.06 && Math.abs(p.x) < 0.09 && p.y > 1.08 && p.y < 1.3 ? M2 : W), new THREE.Matrix4()); // 胸のプリント
+  tjacket.addM(lathe(torsoProfile, 14), (p) => (p.z > 0.05 && Math.abs(p.x) < 0.06 && p.y < 1.42 ? M2 : W), new THREE.Matrix4());   // 前をあけた上着
+  // ひげ・まとめ髪・くせ毛
+  const beard = new PB(), bun = new PB(), curly = new PB();
+  beard.add(new THREE.SphereGeometry(0.085, 10, 8, 0, Math.PI * 2, Math.PI * 0.45, Math.PI * 0.55), W, [0, 1.585, 0.025], [0, 0, 0], [1.0, 1.0, 1.05]);
+  beard.add(new THREE.BoxGeometry(0.06, 0.012, 0.012), W, [0, 1.582, 0.1]);
+  bun.add(new THREE.SphereGeometry(0.112, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.52), W, [0, 1.64, -0.008], [-0.25, 0, 0], [0.92, 1.0, 1.04]);
+  bun.add(new THREE.SphereGeometry(0.055, 8, 6), W, [0, 1.72, -0.09]);
+  for (let k = 0; k < 14; k++) { const a = (k / 14) * Math.PI * 2, e = (k % 3) * 0.3; curly.add(new THREE.SphereGeometry(0.045, 6, 5), W, [Math.cos(a) * 0.085 * (1 - e * 0.5), 1.66 + e * 0.05, Math.sin(a) * 0.085 * (1 - e * 0.5) - 0.01]); }
+  curly.add(new THREE.SphereGeometry(0.1, 10, 8, 0, Math.PI * 2, 0, Math.PI * 0.5), W, [0, 1.66, -0.01]);
+  // 腕のポーズ: 拍手 / スマホで撮影 (スマホは 2 色目) / 腰に手
+  const upClap = new PB(), foreClap = new PB(), upPhone = new PB(), forePhone = new PB(), upHips = new PB(), foreHips = new PB();
+  for (const s2 of [-1, 1]) {
+    upClap.tube(V(s2 * 0.2, 1.37, 0), V(s2 * 0.22, 1.13, 0.1), 0.058, 0.05, W, 9); upClap.add(new THREE.SphereGeometry(0.062, 8, 6), W, [s2 * 0.2, 1.37, 0]);
+    foreClap.tube(V(s2 * 0.22, 1.13, 0.1), V(s2 * 0.04, 1.28, 0.3), 0.042, 0.034, W, 8); foreClap.add(new THREE.SphereGeometry(0.045, 8, 6), W, [s2 * 0.03, 1.3, 0.32], [0, 0, 0], [0.7, 1.1, 1]);
+    upPhone.tube(V(s2 * 0.2, 1.37, 0), V(s2 * 0.2, 1.2, 0.18), 0.058, 0.05, W, 9); upPhone.add(new THREE.SphereGeometry(0.062, 8, 6), W, [s2 * 0.2, 1.37, 0]);
+    forePhone.tube(V(s2 * 0.2, 1.2, 0.18), V(s2 * 0.06, 1.5, 0.36), 0.042, 0.034, W, 8); forePhone.add(new THREE.SphereGeometry(0.045, 8, 6), W, [s2 * 0.05, 1.52, 0.37], [0, 0, 0], [0.8, 1.1, 1]);
+    upHips.tube(V(s2 * 0.2, 1.37, 0), V(s2 * 0.34, 1.15, -0.02), 0.058, 0.05, W, 9); upHips.add(new THREE.SphereGeometry(0.062, 8, 6), W, [s2 * 0.2, 1.37, 0]);
+    foreHips.tube(V(s2 * 0.34, 1.15, -0.02), V(s2 * 0.17, 0.98, 0.02), 0.042, 0.034, W, 8); foreHips.add(new THREE.SphereGeometry(0.045, 8, 6), W, [s2 * 0.16, 0.97, 0.03], [0, 0, 0], [0.8, 1.1, 1]);
+  }
+  forePhone.add(new THREE.BoxGeometry(0.08, 0.15, 0.012), M2, [0, 1.6, 0.38], [-0.3, 0, 0]); // スマホ
   const out = {};
-  for (const [k, b] of Object.entries({ thighs, shins, shoes, skirt, torso, head, face, hairShort, hairLong, cap, sunhat, glasses, backpack, upDown, foreDown, upUp, foreUp })) out[k] = b.build();
+  for (const [k, b] of Object.entries({ thighs, shins, shoes, skirt, torso, head, face, hairShort, hairLong, cap, sunhat, glasses, backpack, upDown, foreDown, upUp, foreUp, tstripe, ttank, tprint, tjacket, beard, bun, curly, upClap, foreClap, upPhone, forePhone, upHips, foreHips })) {
+    const g = b.build();
+    // 黒い所を 2 色目 (aMask = 1) にして、色は白に戻す
+    const c = g.attributes.color, mask = new Float32Array(c.count);
+    for (let i = 0; i < c.count; i++) { if (c.getX(i) < 0.5) { mask[i] = 1; c.setXYZ(i, 1, 1, 1); } }
+    g.setAttribute('aMask', new THREE.BufferAttribute(mask, 1));
+    out[k] = g;
+  }
   return out;
 }
 
@@ -430,7 +472,15 @@ export class Crowd {
     // 頂点色は白なので、インスタンスの色がそのまま出る
     this.parts = {};
     for (const k of ['thighs', 'shins', 'shoes', 'torso', 'head', 'face', 'upDown', 'foreDown', 'upUp', 'foreUp']) this.parts[k] = mk(G[k], max);
-    for (const k of ['skirt', 'hairShort', 'hairLong', 'cap', 'sunhat', 'glasses', 'backpack']) this.parts[k] = mk(G[k], Math.ceil(max * 0.6));
+    for (const k of ['skirt', 'hairShort', 'hairLong', 'cap', 'sunhat', 'glasses', 'backpack', 'beard', 'bun', 'curly']) this.parts[k] = mk(G[k], Math.ceil(max * 0.6));
+    // 2 色の服とポーズ (2 色目は iCol2)
+    for (const k of ['tstripe', 'ttank', 'tprint', 'tjacket', 'upClap', 'foreClap', 'upPhone', 'forePhone', 'upHips', 'foreHips']) {
+      const n = Math.ceil(max * 0.35);
+      G[k].setAttribute('iCol2', new THREE.InstancedBufferAttribute(new Float32Array(n * 3).fill(1), 3));
+      this.parts[k] = mk(G[k], n, MAT2);
+    }
+    // 1 色の服にも iCol2 (使わない) を
+    for (const k of ['torso', 'foreDown', 'foreUp', 'upDown', 'upUp']) G[k].setAttribute('iCol2', new THREE.InstancedBufferAttribute(new Float32Array(max * 3).fill(1), 3));
     this.flags = {}; for (const t of FLAG_TYPES) this.flags[t] = mk(flagGeo(t), Math.floor(max / 6), MAT_DS);
     this.poles = mk(poleGeo, Math.floor(max / 3));
     this.campers = mk(camperGeo(), 120);
@@ -450,11 +500,22 @@ export class Crowd {
     if (!o.skirt) col('thighs', o.pants); else col('skirt', o.pants);
     col('shins', o.shorts || o.skirt ? o.skin : o.pants);
     col('shoes', o.shoes || '#2a2a2a');
-    col('torso', o.shirt); col('head', o.skin); col('face', '#2a1d16');
-    if (o.cap) col('cap', o.cap); else if (o.sunhat) { col('sunhat', o.sunhat); col(o.hairLong ? 'hairLong' : 'hairShort', o.hair); } else if (o.hair) col(o.hairLong ? 'hairLong' : 'hairShort', o.hair);
+    const col2 = (k, c2) => { const i = p.idx[k]; if (i === undefined) return; const a = P[k].geometry.attributes.iCol2; _c.set(c2); a.setXYZ(i, _c.r, _c.g, _c.b); a.needsUpdate = true; };
+    // 服のデザイン
+    const tk = { stripe: 'tstripe', tank: 'ttank', print: 'tprint', jacket: 'tjacket' }[o.design] || 'torso';
+    col(tk, o.shirt); col2(tk, o.design === 'tank' ? o.skin : o.shirt2 || '#ffffff');
+    if (P[tk].count === 0 || p.idx[tk] === undefined) col('torso', o.shirt);
+    col('head', o.skin); col('face', '#2a1d16');
+    if (o.beard) col('beard', o.hair || '#3a2a1e');
+    const hk = o.hairStyle || (o.hairLong ? 'hairLong' : 'hairShort');
+    if (o.cap) col('cap', o.cap); else if (o.sunhat) { col('sunhat', o.sunhat); col(hk === 'bun' || hk === 'curly' ? 'hairShort' : hk, o.hair); } else if (o.hair) col(hk, o.hair);
     if (o.glasses) col('glasses', '#141414');
     if (o.backpack) col('backpack', o.backpack);
-    if (o.armsUp) { col('upUp', o.shirt); col('foreUp', o.skin); } else { col('upDown', o.shirt); col('foreDown', o.skin); }
+    const sleeve = o.design === 'tank' ? o.skin : o.shirt;
+    const pose = o.armsUp ? 'up' : o.pose || 'down';
+    const A = { up: ['upUp', 'foreUp'], down: ['upDown', 'foreDown'], clap: ['upClap', 'foreClap'], phone: ['upPhone', 'forePhone'], hips: ['upHips', 'foreHips'] }[pose];
+    col(A[0], sleeve); col(A[1], o.skin); col2(A[1], '#151515'); col2(A[0], sleeve);
+    p.pose = pose;
     if (o.flag && this.flags[o.flag].count < this.flags[o.flag].instanceMatrix.count && this.poles.count < this.poles.instanceMatrix.count) {
       p.idx.flag = this.flags[o.flag].count++; p.idx.pole = this.poles.count++; this.poles.setColorAt(p.idx.pole, _c.set('#8a7a60'));
     }
@@ -473,7 +534,14 @@ export class Crowd {
     const y = p.y + jump;
     _q.setFromEuler(new THREE.Euler(0, p.ry + sway, 0, 'YXZ')); _m.compose(_v.set(p.x, y, p.z), _q, _s.set(s, s, s));
     const P = this.parts;
-    for (const k of ['thighs', 'skirt', 'shins', 'shoes', 'torso', 'head', 'face', 'hairShort', 'hairLong', 'cap', 'sunhat', 'glasses', 'backpack', 'upDown', 'foreDown']) if (p.idx[k] !== undefined) P[k].setMatrixAt(p.idx[k], _m);
+    for (const k of ['thighs', 'skirt', 'shins', 'shoes', 'torso', 'tstripe', 'ttank', 'tprint', 'tjacket', 'head', 'face', 'beard', 'bun', 'curly', 'hairShort', 'hairLong', 'cap', 'sunhat', 'glasses', 'backpack', 'upDown', 'foreDown', 'upPhone', 'forePhone', 'upHips', 'foreHips']) if (p.idx[k] !== undefined) P[k].setMatrixAt(p.idx[k], _m);
+    if (p.idx.upClap !== undefined) {
+      // 拍手: 前腕を少し開いたり閉じたり
+      const cl = still ? 0 : Math.sin(time * 14 + p.ph) * 0.06;
+      P.upClap.setMatrixAt(p.idx.upClap, _m);
+      const m3 = _m.clone().multiply(new THREE.Matrix4().makeScale(1 + cl, 1, 1));
+      P.foreClap.setMatrixAt(p.idx.foreClap, m3);
+    }
     if (p.idx.upUp !== undefined) {
       // 肩の高さで回して手を振る
       const wave = still ? 0 : Math.sin(time * p.sp * 0.8 + p.ph) * 0.3;
@@ -496,7 +564,7 @@ export class Crowd {
     if (any) for (const m of this.all()) m.instanceMatrix.needsUpdate = true;
   }
   all() { return [...Object.values(this.parts), this.poles, ...Object.values(this.flags)]; }
-  commit() { for (const m of [...this.all(), this.campers]) { m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; } }
+  commit() { for (const m of [...this.all(), this.campers]) { m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; if (m.geometry.attributes.iCol2) m.geometry.attributes.iCol2.needsUpdate = true; } }
 }
 
 export { SHADOW_MAT };
