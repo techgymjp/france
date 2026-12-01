@@ -1,4 +1,4 @@
-// フランス一周ライド: 画面・操作・セーブ・ゲームの流れ
+// フランス自転車大冒険: 画面・操作・セーブ・ゲームの流れ
 import * as THREE from '../vendor/three.module.min.js';
 import { STAGES } from './stages.js';
 import { t, getLang, setLang, catName, typeName, dateStr, fromName, toName, climbName, lmName, descText, rankStr } from './i18n.js';

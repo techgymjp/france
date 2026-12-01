@@ -10,9 +10,9 @@ export function setLang(l) { if (!LANGS.includes(l)) return; lang = l; try { loc
 
 const D = {
   ja: {
-    docTitle: 'フランス一周ライド',
+    docTitle: 'フランス自転車大冒険',
     loading: '読み込んでいます…',
-    titleH1: 'フランス一周ライド<br><span>全21ステージ</span>',
+    titleH1: 'フランス自転車大冒険<br><span>全21ステージ</span>',
     sub: 'バルセロナからパリまで、2026年の全21ステージを<b>1/10の距離</b>で走破しよう。<br>前を走る大集団を、何人抜けるか！',
     cont: 'つづきから', choose: 'ステージを選ぶ', howto: '遊び方', reset: '記録を消す', lang: '言語 / Language',
     credit: 'コースは2026年に行われたフランス一周の自転車レースの公開ルート (スタート・ゴール・距離・主な峠) をもとに再構成したものです。チーム・選手は架空です。<br>本ゲームは非公式のファンメイド作品で、実在の大会やその主催者とは関係ありません。',
