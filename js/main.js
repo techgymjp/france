@@ -17,7 +17,7 @@ const store = {
   del(k) { try { localStorage.removeItem('pafr.' + k); } catch (e) { /* なし */ } },
 };
 const kmh = (v) => v * 3.6;
-const fmtTime = (t) => { const h = Math.floor(t / 3600), m = Math.floor((t % 3600) / 60), s = t % 60; const ss = `${s < 10 ? '0' : ''}${s.toFixed(1)}`; return h ? `${h}:${m < 10 ? '0' : ''}${m}:${ss}` : `${m}:${ss}`; };
+const fmtTime = (t0) => { const t = Math.max(0, t0 || 0); const h = Math.floor(t / 3600), m = Math.floor((t % 3600) / 60), s = t % 60; const ss = `${s < 10 ? '0' : ''}${s.toFixed(1)}`; return h ? `${h}:${m < 10 ? '0' : ''}${m}:${ss}` : `${m}:${ss}`; };
 const realKm = (d) => d / SCALE / 1000;
 
 // ---------- 描画の準備 ----------
@@ -431,18 +431,21 @@ function loop(now) {
     const lm = sc.lm, w = game.showW;
     const pl = c.world(P.d, P.u, {});
     const fx = pl.fx, fz = pl.fz, rx = -fz, rz = fx;           // 前と右
-    const away = -lm.side;                                     // 名所と反対側から見る
-    const up = lm.big ? 11 : 5 + Math.min(12, lm.size * 0.1);
-    const backD = lm.big ? 15 : 12 + Math.min(8, lm.size * 0.05);
-    const sx = pl.x - fx * backD + rx * away * 7, sz = pl.z - fz * backD + rz * away * 7;
-    const showPos = new THREE.Vector3(sx, pl.y + up, sz);
-    // 選手が画面からはみ出さない角度まで、名所の方へ向ける
-    const toP = new THREE.Vector3(pl.x + fx * 4, pl.y + 1.0, pl.z + fz * 4).sub(showPos), dist = toP.length();
-    const dP = toP.clone().normalize(), dL = lm.focus.clone().sub(showPos).normalize();
-    const ang = dP.angleTo(dL), lim = THREE.MathUtils.degToRad((isTouch ? 30 : 36) + (lm.big ? 10 : 0));
-    const tt = ang > 0 ? Math.min(1, lim / ang) : 0;
-    const dir = new THREE.Vector3().copy(dP).lerp(dL, tt).normalize();
-    const showLook = showPos.clone().addScaledVector(dir, dist);
+    // 名所と反対側の斜め後ろにカメラを置き、選手越しに名所を見る (皇居一周と同じ見せ方)
+    const plV = new THREE.Vector3(pl.x, pl.y + 1.2, pl.z);
+    const toL = lm.focus.clone().sub(plV); toL.y = 0;
+    const latD = toL.length(); toL.normalize();
+    const fwd = new THREE.Vector3(fx, 0, fz);
+    // 案内のカメラ: 道の上の少し高い所から、名所そのものを見る (この間は選手が画面の外に出てもよい)
+    const city = c.inCity(P.d);
+    let up = city ? 14 : 7;
+    if (world.pr.houses === 'paris') up = 20;
+    if (lm.big) up += 22; // 遠くの山は木の上から
+    const showPos = plV.clone().addScaledVector(fwd, -10).add(new THREE.Vector3(0, up, 0));
+    const tg = world.terrain(showPos.x, showPos.z, {});
+    showPos.y = Math.max(showPos.y, tg.h + 5);
+    const showLook = lm.focus.clone();
+    void toL; void latD;
     tp.lerp(showPos, w); tl.lerp(showLook, w);
   }
   camPos.lerp(tp, Math.min(1, dt * 8));

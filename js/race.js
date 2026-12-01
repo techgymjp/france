@@ -314,7 +314,7 @@ export class Race {
     this.checkpoints(oldD, P.d);
     if (P.d >= this.L && !P.finished) {
       P.finished = true;
-      this.finishT = this.t - (P.d - this.L) / Math.max(1, P.v);
+      this.finishT = Math.max(0, this.t - (P.d - this.L) / Math.max(1, P.v));
       this.finishRank = this.rankAt(this.L);
       this.ev('finish');
     }

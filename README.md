@@ -52,3 +52,4 @@
 
 - `?unlock` … 記録を変えずに、全21ステージを選べるようにする（例: https://techgymjp.github.io/france/?unlock ）
 - `?debug` … `?unlock` と同じく全ステージを選べるうえ、開発者ツールから `game` / `world` を触れる
+- 名所の一覧（確認用）: https://techgymjp.github.io/france/tools/landmarks.html （全名所の3Dモデルを斜め前・斜め後ろから描いて並べる）

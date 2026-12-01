@@ -99,12 +99,13 @@ export class World {
       if (m[1] === 'forest') this.forests.push([d - 300, d + 300]);
     }
     this.makeSky();
+    this.flats = [];
+    this.makeLandmarks(); // 先に名所を置いて、まわりの地面を平らにする
     this.makeRoad();
     this.makeShoulders();
     this.makeTerrain();
     this.makeWaterPlane();
     this.makePeaks();
-    this.makeLandmarks();
     this.makeBanners();
     this.makeDecor();
     this.makeRiders();
@@ -138,6 +139,22 @@ export class World {
         h = h * (1 - k) + Math.min(h, target) * k;
         if (h < w.level) { wet = true; lvl = w.level; }
       }
+    }
+    // 名所の敷地: 名所の高さに平らにならす (端はなめらかに)
+    out.flat = false;
+    for (const f of this.flats || []) {
+      // 道 (a) から名所 (b) までの帯と、名所の敷地
+      const abx = f.x - f.ax, abz = f.z - f.az, L2 = abx * abx + abz * abz || 1;
+      const s2 = Math.max(0, Math.min(1, ((x - f.ax) * abx + (z - f.az) * abz) / L2));
+      const px = f.ax + abx * s2, pz = f.az + abz * s2;
+      const q = Math.hypot(x - px, z - pz);
+      const rr = f.rc + (f.r - f.rc) * s2;          // 道の近くは細く、名所の所は敷地の広さ
+      if (q > rr + f.fall) continue;
+      const k = q < rr ? 1 : 1 - smooth(rr, rr + f.fall, q);
+      const fy = f.ay + (f.y - f.ay) * Math.min(1, s2 * 1.6);
+      const target = s2 > 0.98 || q < f.r * 0.6 && s2 > 0.7 ? fy : Math.min(h, fy); // 敷地は名所の高さぴったり、帯は下げるだけ
+      h = h * (1 - k) + target * k;
+      if (k > 0.5) { wet = false; out.flat = true; }
     }
     out.h = h; out.e = e; out.r = r; out.i = i; out.wet = wet; out.rel = rel; out.m = m;
     return out;
@@ -408,9 +425,10 @@ export class World {
       const u = kind === 'arc' ? 0 : side * (this.half + dist);
       const p = c.world(d, u, {});
       let y = p.y;
-      if (!big) { const t = this.terrain(p.x, p.z, {}); y = Math.max(t.h, p.y - 1) - 0.2; }
+      if (!big) { const t = this.terrain(p.x, p.z, {}); y = (t.wet ? Math.max(t.h, p.y - 1) : p.y) - 0.2; } // 道と同じ高さに (まわりの地面をならす)
       if (kind === 'miroir') y = p.y + 0.02;
-      mesh.position.set(p.x, big ? y - 40 : y, p.z);
+      if (big) { const t = this.terrain(p.x, p.z, {}); y = Math.max(p.y, t.h) - 30; } // 遠くの山は、その場所の地面から立てる
+      mesh.position.set(p.x, y, p.z);
       // 道の方を向く
       mesh.rotation.y = p.hd + (side > 0 ? Math.PI / 2 : -Math.PI / 2);
       if (kind === 'arc') mesh.rotation.y = p.hd;
@@ -421,7 +439,14 @@ export class World {
       const box = new THREE.Box3().setFromObject(mesh);
       const focus = box.getCenter(new THREE.Vector3()), size = box.getSize(new THREE.Vector3());
       if (big) focus.y = Math.max(focus.y, p.y + Math.min(size.y * 0.5, 600));
-      this.landmarks.push({ mesh, d, side, dist, kind, focus, size: Math.max(size.x, size.y, size.z), big, tour: !['miroir', 'cows', 'flamingos', 'menhir'].includes(kind) });
+      else focus.y = Math.min(focus.y, box.min.y + Math.min(size.y * 0.35, 45)); // 高い塔は下のほうを見る (選手も画面に入るように)
+      if (!big && !['miroir', 'cows', 'flamingos', 'menhir', 'arc'].includes(kind)) {
+        // 敷地の半径 (横の大きさ)。道にはかからないように
+        const r = Math.min(Math.max(size.x, size.z) / 2, Math.max(8, dist - 4), 300);
+        const rp = c.world(Math.max(0, d - 55), side * (this.half + 6), {}); // 手前から見る線にそってならす
+        this.flats.push({ x: focus.x, z: focus.z, r, fall: Math.min(110, r * 0.6 + 30), y: mesh.position.y, ax: rp.x, az: rp.z, ay: rp.y - 0.5, rc: Math.max(30, Math.min(r, 90)) });
+      }
+      this.landmarks.push({ mesh, d, side, dist, kind, focus, size: Math.max(size.x, size.y, size.z), big, tour: !['miroir', 'cows', 'flamingos', 'menhir', 'glacier', 'aiguillemidi'].includes(kind) });
     }
   }
 
@@ -511,7 +536,7 @@ export class World {
           const p = c.world(d, u, _w);
           if (!okSpot(p.x, p.z, half + 3, u)) continue;
           this.terrain(p.x, p.z, t);
-          if (t.wet) continue;
+          if (t.wet || t.flat) continue; // 水の上と名所の敷地には木を生やさない
           const row = tt === 'vine' || tt === 'lavender';
           if (!row && pr.treeLine && t.h > pr.treeLine + hash(key, 6) * 15) continue; // 森林限界より上には木がない
           if (row && ((pr.bare && t.h > pr.bare - 30) || Math.abs(t.h - p.y) > 12)) continue; // 畑は山頂や急斜面にはない
@@ -638,14 +663,14 @@ export class World {
           if (row >= 1 && !inC) { d += 25; continue; }
           const key = Math.floor(d * 3) * 4 + (side > 0 ? 2 : 0) + row;
           const h = (k) => hash(key, 60 + k);
-          if (row < 2 && noHouse.some(([md, ms]) => ms === side && Math.abs(md - d) < 110)) { d += 10; continue; }
+          if (noHouse.some(([md, ms]) => ms === side && Math.abs(md - d) < 130)) { d += 10; continue; } // 名所の前は奥の列まで空ける
           if (!inC && h(20) < 0.45) { d += 8 + h(21) * 14; continue; } // 村の家の間の庭
           const setback = (paris ? 6.5 : inC ? 2.6 : 4 + h(22) * 4) + row * (paris ? 21 : 22);
           const u = side * (half + setback);
           const p = c.world(d, u, {});
           if (!okSpot(p.x, p.z, half + 2.5, half + setback)) { d += 6; continue; }
           this.terrain(p.x, p.z, t);
-          if (t.wet) { d += 6; continue; }
+          if (t.wet || t.flat) { d += 6; continue; }
           out.push({ d, x: p.x, y: Math.max(t.h, p.y - 0.3), z: p.z, hd: p.hd, side, key, inC });
           d += this.town.width(h, inC) + (paris ? 0 : inC ? (h(23) < 0.8 ? 0 : 3) : 6 + h(24) * 18);
         }
