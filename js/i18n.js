@@ -36,7 +36,9 @@ const D = {
     <li>ゴールすると<b>クリア</b>、次のステージに進めます。走っている途中は<b>自動でセーブ</b>。ポーズしてタイトルに戻っても「つづきから」で同じ地点から再開できます</li>
   </ul>`,
     pause: 'ポーズ', pauseNote: 'いまの地点まで自動でセーブしました', resume: 'つづける', restart: 'ステージを最初から',
-    next: '次のステージへ', retry: 'もう一度',
+    next: '次のステージへ', retry: 'もう一度', share: 'シェアする', copied: '結果をコピーしました',
+    shareText: '{game} 第{no}ステージ {route}\n{rank} ({passed}/{total}人抜き) タイム {time} {stars}',
+    shareFinal: '\n🏆 全21ステージ完走！',
     lblPassed: '抜いた人', lblRank: '順位', lblStamina: '体力', brake: 'ブレーキ', dash: 'ダッシュ', draft: 'スリップストリーム',
     stageN: '第{no}ステージ', rankN: '{n}位',
     contInfo: '第{no}ステージ {from} → {to}　{km}km 地点から',
@@ -92,7 +94,9 @@ const D = {
     <li>Reach the finish to <b>clear</b> the stage and unlock the next. Your ride is <b>saved automatically</b>; pause and go back to the title any time, then pick "Continue" to resume from the same spot</li>
   </ul>`,
     pause: 'Paused', pauseNote: 'Your progress has been saved', resume: 'Resume', restart: 'Restart stage',
-    next: 'Next stage', retry: 'Retry',
+    next: 'Next stage', retry: 'Retry', share: 'Share', copied: 'Result copied to clipboard',
+    shareText: '{game} Stage {no} {route}\nFinished {rank} (passed {passed}/{total}) · Time {time} {stars}',
+    shareFinal: '\n🏆 All 21 stages completed!',
     lblPassed: 'PASSED', lblRank: 'POS', lblStamina: 'Stamina', brake: 'Brake', dash: 'Dash', draft: 'Slipstream',
     stageN: 'Stage {no}', rankN: '#{n}',
     contInfo: 'Stage {no} {from} → {to} — from km {km}',
@@ -148,7 +152,9 @@ const D = {
     <li>Franchissez la ligne pour <b>valider</b> l’étape et débloquer la suivante. La course est <b>sauvegardée automatiquement</b> : mettez en pause, revenez à l’accueil, puis « Continuer » pour repartir du même endroit</li>
   </ul>`,
     pause: 'Pause', pauseNote: 'Progression sauvegardée', resume: 'Reprendre', restart: 'Recommencer l’étape',
-    next: 'Étape suivante', retry: 'Rejouer',
+    next: 'Étape suivante', retry: 'Rejouer', share: 'Partager', copied: 'Résultat copié',
+    shareText: '{game} Étape {no} {route}\nArrivée {rank} ({passed}/{total} dépassés) · Temps {time} {stars}',
+    shareFinal: '\n🏆 Les 21 étapes terminées !',
     lblPassed: 'DÉPASSÉS', lblRank: 'PLACE', lblStamina: 'Énergie', brake: 'Frein', dash: 'Sprint', draft: 'Aspiration',
     stageN: 'Étape {no}', rankN: '{n}e',
     contInfo: 'Étape {no} {from} → {to} — au km {km}',

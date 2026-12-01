@@ -128,3 +128,5 @@ body.touch #hSpeedBox { bottom: 108px; }
 
 .passpop { position: absolute; transform: translateX(-50%); font-weight: 900; font-size: 20px; color: #ffd400; text-shadow: 0 2px 4px #000; pointer-events: none; animation: passup 0.9s ease-out forwards; }
 @keyframes passup { 0% { opacity: 0; transform: translate(-50%, -6px) scale(0.7); } 20% { opacity: 1; transform: translate(-50%, 0) scale(1.15); } 100% { opacity: 0; transform: translate(-50%, 14px) scale(1); } }
+
+.panel button.xbtn { font-weight: 900; min-width: 46px; }

@@ -323,34 +323,34 @@ function personGeos() {
   const hairShort = new PB(), hairLong = new PB(), cap = new PB(), sunhat = new PB(), glasses = new PB(), backpack = new PB();
   const upDown = new PB(), foreDown = new PB(), upUp = new PB(), foreUp = new PB();
   for (const s of [-1, 1]) {
-    thighs.tube(V(s * 0.095, 0.9, 0), V(s * 0.085, 0.48, 0.02), 0.08, 0.06, W, 10);
-    shins.tube(V(s * 0.085, 0.5, 0.02), V(s * 0.08, 0.08, -0.01), 0.058, 0.04, W, 10);
-    shins.add(new THREE.SphereGeometry(0.06, 8, 6), W, [s * 0.085, 0.5, 0.02]);
+    thighs.tube(V(s * 0.095, 0.9, 0), V(s * 0.085, 0.48, 0.02), 0.08, 0.06, W, 6);
+    shins.tube(V(s * 0.085, 0.5, 0.02), V(s * 0.08, 0.08, -0.01), 0.058, 0.04, W, 6);
+    shins.add(new THREE.SphereGeometry(0.06, 6, 4), W, [s * 0.085, 0.5, 0.02]);
     shoes.add(new THREE.BoxGeometry(0.1, 0.08, 0.26), W, [s * 0.08, 0.04, 0.04]);
-    shoes.add(new THREE.SphereGeometry(0.05, 8, 6), W, [s * 0.08, 0.05, 0.15], [0, 0, 0], [1, 0.8, 1]);
+    shoes.add(new THREE.SphereGeometry(0.05, 6, 4), W, [s * 0.08, 0.05, 0.15], [0, 0, 0], [1, 0.8, 1]);
   }
-  skirt.addM(lathe([[0.17, 0.98], [0.2, 0.8], [0.27, 0.5], [0.0, 0.5]], 14, 0.8), W, new THREE.Matrix4());
+  skirt.addM(lathe([[0.17, 0.98], [0.2, 0.8], [0.27, 0.5], [0.0, 0.5]], 9, 0.8), W, new THREE.Matrix4());
   // 胴 (腰 → くびれ → 胸 → 肩)
-  torso.addM(lathe([[0.0, 0.86], [0.16, 0.86], [0.15, 1.0], [0.175, 1.18], [0.2, 1.34], [0.17, 1.42], [0.08, 1.46], [0.0, 1.46]], 14), W, new THREE.Matrix4());
+  torso.addM(lathe([[0.0, 0.86], [0.16, 0.86], [0.15, 1.0], [0.175, 1.18], [0.2, 1.34], [0.17, 1.42], [0.08, 1.46], [0.0, 1.46]], 9), W, new THREE.Matrix4());
   // 頭・首・鼻・耳 (肌)
-  head.tube(V(0, 1.42, -0.01), V(0, 1.53, 0.0), 0.055, 0.05, W, 8);
-  head.add(new THREE.SphereGeometry(0.105, 14, 12), W, [0, 1.62, 0.01], [0, 0, 0], [0.86, 1.05, 0.98]);
-  head.add(new THREE.SphereGeometry(0.06, 10, 8), W, [0, 1.545, 0.035], [0, 0, 0], [1.1, 0.7, 1]); // あご
+  head.tube(V(0, 1.42, -0.01), V(0, 1.53, 0.0), 0.055, 0.05, W, 5);
+  head.add(new THREE.SphereGeometry(0.105, 8, 7), W, [0, 1.62, 0.01], [0, 0, 0], [0.86, 1.05, 0.98]);
+  head.add(new THREE.SphereGeometry(0.06, 6, 4), W, [0, 1.545, 0.035], [0, 0, 0], [1.1, 0.7, 1]); // あご
   head.add(new THREE.ConeGeometry(0.018, 0.05, 6), W, [0, 1.6, 0.112], [Math.PI / 2 + 0.3, 0, 0]);   // 鼻
-  for (const s of [-1, 1]) head.add(new THREE.SphereGeometry(0.025, 6, 6), W, [s * 0.092, 1.615, 0.0], [0, 0, 0], [0.5, 1.1, 0.8]);
+  for (const s of [-1, 1]) head.add(new THREE.SphereGeometry(0.025, 6, 4), W, [s * 0.092, 1.615, 0.0], [0, 0, 0], [0.5, 1.1, 0.8]);
   // 顔 (目・まゆ・口): 暗い色
   for (const s of [-1, 1]) {
-    face.add(new THREE.SphereGeometry(0.013, 8, 6), W, [s * 0.036, 1.632, 0.094]);
+    face.add(new THREE.SphereGeometry(0.013, 6, 4), W, [s * 0.036, 1.632, 0.094]);
     face.add(new THREE.BoxGeometry(0.04, 0.008, 0.01), W, [s * 0.038, 1.66, 0.098], [0, 0, s * -0.12]);
   }
   face.add(new THREE.BoxGeometry(0.045, 0.01, 0.01), W, [0, 1.566, 0.103]);
   // 髪: 短い / 長い
-  hairShort.add(new THREE.SphereGeometry(0.112, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.52), W, [0, 1.64, -0.008], [-0.25, 0, 0], [0.92, 1.0, 1.04]);
-  hairLong.add(new THREE.SphereGeometry(0.114, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.55), W, [0, 1.64, -0.008], [-0.25, 0, 0], [0.93, 1.02, 1.05]);
+  hairShort.add(new THREE.SphereGeometry(0.112, 8, 6, 0, Math.PI * 2, 0, Math.PI * 0.52), W, [0, 1.64, -0.008], [-0.25, 0, 0], [0.92, 1.0, 1.04]);
+  hairLong.add(new THREE.SphereGeometry(0.114, 8, 6, 0, Math.PI * 2, 0, Math.PI * 0.55), W, [0, 1.64, -0.008], [-0.25, 0, 0], [0.93, 1.02, 1.05]);
   hairLong.add(new THREE.BoxGeometry(0.2, 0.26, 0.06), W, [0, 1.5, -0.075], [0.1, 0, 0]);
   for (const s of [-1, 1]) hairLong.add(new THREE.BoxGeometry(0.035, 0.2, 0.1), W, [s * 0.095, 1.54, -0.02]);
   // 帽子: キャップ / つばの広い帽子
-  cap.add(new THREE.SphereGeometry(0.116, 14, 8, 0, Math.PI * 2, 0, Math.PI * 0.5), W, [0, 1.655, 0], [0, 0, 0], [0.95, 0.82, 1.03]);
+  cap.add(new THREE.SphereGeometry(0.116, 8, 4, 0, Math.PI * 2, 0, Math.PI * 0.5), W, [0, 1.655, 0], [0, 0, 0], [0.95, 0.82, 1.03]);
   cap.add(new THREE.BoxGeometry(0.17, 0.012, 0.13), W, [0, 1.665, 0.135], [-0.12, 0, 0]);
   sunhat.add(new THREE.CylinderGeometry(0.19, 0.2, 0.012, 18), W, [0, 1.69, 0.0]);
   sunhat.add(new THREE.CylinderGeometry(0.09, 0.115, 0.1, 14), W, [0, 1.74, 0.0]);
@@ -360,43 +360,43 @@ function personGeos() {
   backpack.add(new THREE.BoxGeometry(0.28, 0.36, 0.14), W, [0, 1.18, -0.17]);
   // 腕 (おろしている): 半袖 + 肌
   for (const s of [-1, 1]) {
-    upDown.tube(V(s * 0.2, 1.37, 0), V(s * 0.25, 1.12, 0.02), 0.058, 0.05, W, 9);
-    upDown.add(new THREE.SphereGeometry(0.062, 8, 6), W, [s * 0.2, 1.37, 0]);
-    foreDown.tube(V(s * 0.25, 1.12, 0.02), V(s * 0.24, 0.86, 0.08), 0.042, 0.034, W, 8);
-    foreDown.add(new THREE.SphereGeometry(0.045, 8, 6), W, [s * 0.24, 0.83, 0.09], [0, 0, 0], [0.8, 1.2, 1]);
+    upDown.tube(V(s * 0.2, 1.37, 0), V(s * 0.25, 1.12, 0.02), 0.058, 0.05, W, 6);
+    upDown.add(new THREE.SphereGeometry(0.062, 6, 4), W, [s * 0.2, 1.37, 0]);
+    foreDown.tube(V(s * 0.25, 1.12, 0.02), V(s * 0.24, 0.86, 0.08), 0.042, 0.034, W, 5);
+    foreDown.add(new THREE.SphereGeometry(0.045, 6, 4), W, [s * 0.24, 0.83, 0.09], [0, 0, 0], [0.8, 1.2, 1]);
   }
   // 腕 (上げている): 肩が原点
   for (const s of [-1, 1]) {
-    upUp.tube(V(s * 0.2, 0, 0), V(s * 0.32, 0.24, 0.05), 0.058, 0.05, W, 9);
-    upUp.add(new THREE.SphereGeometry(0.062, 8, 6), W, [s * 0.2, 0, 0]);
-    foreUp.tube(V(s * 0.32, 0.24, 0.05), V(s * 0.37, 0.5, 0.08), 0.042, 0.034, W, 8);
-    foreUp.add(new THREE.SphereGeometry(0.046, 8, 6), W, [s * 0.375, 0.54, 0.08], [0, 0, 0], [0.8, 1.2, 1]);
+    upUp.tube(V(s * 0.2, 0, 0), V(s * 0.32, 0.24, 0.05), 0.058, 0.05, W, 6);
+    upUp.add(new THREE.SphereGeometry(0.062, 6, 4), W, [s * 0.2, 0, 0]);
+    foreUp.tube(V(s * 0.32, 0.24, 0.05), V(s * 0.37, 0.5, 0.08), 0.042, 0.034, W, 5);
+    foreUp.add(new THREE.SphereGeometry(0.046, 6, 4), W, [s * 0.375, 0.54, 0.08], [0, 0, 0], [0.8, 1.2, 1]);
   }
   // 2 色の服 (黒く描いた所が 2 色目: あとで aMask にする)
   const torsoProfile = [[0.0, 0.86], [0.16, 0.86], [0.15, 1.0], [0.175, 1.18], [0.2, 1.34], [0.17, 1.42], [0.08, 1.46], [0.0, 1.46]];
   const tstripe = new PB(), ttank = new PB(), tprint = new PB(), tjacket = new PB();
   const M2 = '#000000';
-  tstripe.addM(lathe(torsoProfile, 14), (p) => (Math.floor((p.y - 0.86) / 0.045) % 2 && p.y < 1.4 ? M2 : W), new THREE.Matrix4());   // マリニエール (ボーダー)
-  ttank.addM(lathe(torsoProfile, 14), (p) => (p.y > 1.3 && Math.abs(p.x) > 0.07 ? M2 : W), new THREE.Matrix4());                        // タンクトップ (肩は肌)
-  tprint.addM(lathe(torsoProfile, 14), (p) => (p.z > 0.06 && Math.abs(p.x) < 0.09 && p.y > 1.08 && p.y < 1.3 ? M2 : W), new THREE.Matrix4()); // 胸のプリント
-  tjacket.addM(lathe(torsoProfile, 14), (p) => (p.z > 0.05 && Math.abs(p.x) < 0.06 && p.y < 1.42 ? M2 : W), new THREE.Matrix4());   // 前をあけた上着
+  tstripe.addM(lathe(torsoProfile, 9), (p) => (Math.floor((p.y - 0.86) / 0.045) % 2 && p.y < 1.4 ? M2 : W), new THREE.Matrix4());   // マリニエール (ボーダー)
+  ttank.addM(lathe(torsoProfile, 9), (p) => (p.y > 1.3 && Math.abs(p.x) > 0.07 ? M2 : W), new THREE.Matrix4());                        // タンクトップ (肩は肌)
+  tprint.addM(lathe(torsoProfile, 9), (p) => (p.z > 0.06 && Math.abs(p.x) < 0.09 && p.y > 1.08 && p.y < 1.3 ? M2 : W), new THREE.Matrix4()); // 胸のプリント
+  tjacket.addM(lathe(torsoProfile, 9), (p) => (p.z > 0.05 && Math.abs(p.x) < 0.06 && p.y < 1.42 ? M2 : W), new THREE.Matrix4());   // 前をあけた上着
   // ひげ・まとめ髪・くせ毛
   const beard = new PB(), bun = new PB(), curly = new PB();
-  beard.add(new THREE.SphereGeometry(0.085, 10, 8, 0, Math.PI * 2, Math.PI * 0.45, Math.PI * 0.55), W, [0, 1.585, 0.025], [0, 0, 0], [1.0, 1.0, 1.05]);
+  beard.add(new THREE.SphereGeometry(0.085, 6, 4, 0, Math.PI * 2, Math.PI * 0.45, Math.PI * 0.55), W, [0, 1.585, 0.025], [0, 0, 0], [1.0, 1.0, 1.05]);
   beard.add(new THREE.BoxGeometry(0.06, 0.012, 0.012), W, [0, 1.582, 0.1]);
-  bun.add(new THREE.SphereGeometry(0.112, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.52), W, [0, 1.64, -0.008], [-0.25, 0, 0], [0.92, 1.0, 1.04]);
-  bun.add(new THREE.SphereGeometry(0.055, 8, 6), W, [0, 1.72, -0.09]);
-  for (let k = 0; k < 14; k++) { const a = (k / 14) * Math.PI * 2, e = (k % 3) * 0.3; curly.add(new THREE.SphereGeometry(0.045, 6, 5), W, [Math.cos(a) * 0.085 * (1 - e * 0.5), 1.66 + e * 0.05, Math.sin(a) * 0.085 * (1 - e * 0.5) - 0.01]); }
-  curly.add(new THREE.SphereGeometry(0.1, 10, 8, 0, Math.PI * 2, 0, Math.PI * 0.5), W, [0, 1.66, -0.01]);
+  bun.add(new THREE.SphereGeometry(0.112, 8, 6, 0, Math.PI * 2, 0, Math.PI * 0.52), W, [0, 1.64, -0.008], [-0.25, 0, 0], [0.92, 1.0, 1.04]);
+  bun.add(new THREE.SphereGeometry(0.055, 6, 4), W, [0, 1.72, -0.09]);
+  for (let k = 0; k < 14; k++) { const a = (k / 14) * Math.PI * 2, e = (k % 3) * 0.3; curly.add(new THREE.SphereGeometry(0.045, 6, 4), W, [Math.cos(a) * 0.085 * (1 - e * 0.5), 1.66 + e * 0.05, Math.sin(a) * 0.085 * (1 - e * 0.5) - 0.01]); }
+  curly.add(new THREE.SphereGeometry(0.1, 6, 4, 0, Math.PI * 2, 0, Math.PI * 0.5), W, [0, 1.66, -0.01]);
   // 腕のポーズ: 拍手 / スマホで撮影 (スマホは 2 色目) / 腰に手
   const upClap = new PB(), foreClap = new PB(), upPhone = new PB(), forePhone = new PB(), upHips = new PB(), foreHips = new PB();
   for (const s2 of [-1, 1]) {
-    upClap.tube(V(s2 * 0.2, 1.37, 0), V(s2 * 0.22, 1.13, 0.1), 0.058, 0.05, W, 9); upClap.add(new THREE.SphereGeometry(0.062, 8, 6), W, [s2 * 0.2, 1.37, 0]);
-    foreClap.tube(V(s2 * 0.22, 1.13, 0.1), V(s2 * 0.04, 1.28, 0.3), 0.042, 0.034, W, 8); foreClap.add(new THREE.SphereGeometry(0.045, 8, 6), W, [s2 * 0.03, 1.3, 0.32], [0, 0, 0], [0.7, 1.1, 1]);
-    upPhone.tube(V(s2 * 0.2, 1.37, 0), V(s2 * 0.2, 1.2, 0.18), 0.058, 0.05, W, 9); upPhone.add(new THREE.SphereGeometry(0.062, 8, 6), W, [s2 * 0.2, 1.37, 0]);
-    forePhone.tube(V(s2 * 0.2, 1.2, 0.18), V(s2 * 0.06, 1.5, 0.36), 0.042, 0.034, W, 8); forePhone.add(new THREE.SphereGeometry(0.045, 8, 6), W, [s2 * 0.05, 1.52, 0.37], [0, 0, 0], [0.8, 1.1, 1]);
-    upHips.tube(V(s2 * 0.2, 1.37, 0), V(s2 * 0.34, 1.15, -0.02), 0.058, 0.05, W, 9); upHips.add(new THREE.SphereGeometry(0.062, 8, 6), W, [s2 * 0.2, 1.37, 0]);
-    foreHips.tube(V(s2 * 0.34, 1.15, -0.02), V(s2 * 0.17, 0.98, 0.02), 0.042, 0.034, W, 8); foreHips.add(new THREE.SphereGeometry(0.045, 8, 6), W, [s2 * 0.16, 0.97, 0.03], [0, 0, 0], [0.8, 1.1, 1]);
+    upClap.tube(V(s2 * 0.2, 1.37, 0), V(s2 * 0.22, 1.13, 0.1), 0.058, 0.05, W, 6); upClap.add(new THREE.SphereGeometry(0.062, 6, 4), W, [s2 * 0.2, 1.37, 0]);
+    foreClap.tube(V(s2 * 0.22, 1.13, 0.1), V(s2 * 0.04, 1.28, 0.3), 0.042, 0.034, W, 5); foreClap.add(new THREE.SphereGeometry(0.045, 6, 4), W, [s2 * 0.03, 1.3, 0.32], [0, 0, 0], [0.7, 1.1, 1]);
+    upPhone.tube(V(s2 * 0.2, 1.37, 0), V(s2 * 0.2, 1.2, 0.18), 0.058, 0.05, W, 6); upPhone.add(new THREE.SphereGeometry(0.062, 6, 4), W, [s2 * 0.2, 1.37, 0]);
+    forePhone.tube(V(s2 * 0.2, 1.2, 0.18), V(s2 * 0.06, 1.5, 0.36), 0.042, 0.034, W, 5); forePhone.add(new THREE.SphereGeometry(0.045, 6, 4), W, [s2 * 0.05, 1.52, 0.37], [0, 0, 0], [0.8, 1.1, 1]);
+    upHips.tube(V(s2 * 0.2, 1.37, 0), V(s2 * 0.34, 1.15, -0.02), 0.058, 0.05, W, 6); upHips.add(new THREE.SphereGeometry(0.062, 6, 4), W, [s2 * 0.2, 1.37, 0]);
+    foreHips.tube(V(s2 * 0.34, 1.15, -0.02), V(s2 * 0.17, 0.98, 0.02), 0.042, 0.034, W, 5); foreHips.add(new THREE.SphereGeometry(0.045, 6, 4), W, [s2 * 0.16, 0.97, 0.03], [0, 0, 0], [0.8, 1.1, 1]);
   }
   forePhone.add(new THREE.BoxGeometry(0.08, 0.15, 0.012), M2, [0, 1.6, 0.38], [-0.3, 0, 0]); // スマホ
   const out = {};

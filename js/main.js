@@ -22,12 +22,12 @@ const realKm = (d) => d / SCALE / 1000;
 
 // ---------- 描画の準備 ----------
 const renderer = new THREE.WebGLRenderer({ antialias: !isTouch, powerPreference: 'high-performance' });
-let pixelRatio = Math.min(devicePixelRatio, isTouch ? 1.25 : 2);
+let pixelRatio = Math.min(devicePixelRatio, isTouch ? 1.25 : 1.5); // 高解像度の画面でも重くなりすぎないように
 renderer.setPixelRatio(pixelRatio);
 // 色の再現 (映画のようなトーンマッピング) と、パソコンでは太陽の影
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.12;
-if (!isTouch) { renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; }
+if (!isTouch) { renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; }
 renderer.setSize(innerWidth, innerHeight);
 $('app').appendChild(renderer.domElement);
 setFakeShadow(isTouch);
@@ -40,7 +40,7 @@ $('muteBtn').textContent = sfx.muted ? '🔇' : '🔊';
 
 // ---------- ゲームの状態 ----------
 const game = { state: 'title', stage: 0, course: null, race: null, countdown: 0, lastPassed: 0, saveT: 0, shake: 0, msgT: 0, placeShown: new Set() };
-if (location.search.includes('debug')) { window.game = game; window.world = world; }
+if (location.search.includes('debug')) { window.game = game; window.world = world; window.renderer = renderer; window.THREE = THREE; }
 // 確認用: ?unlock をつけると全ステージを選べる (記録は変えない)
 const UNLOCK = /[?&](unlock|debug)\b/.test(location.search);
 // 記録: 各ステージの星・順位・タイム・抜いた人数、累計の山岳・ポイント
@@ -188,6 +188,21 @@ $('howtoBack').onclick = () => { show('title'); $('hud').classList.add('hidden')
 $('resetBtn').onclick = () => { if (confirm(t('confirmReset'))) { store.del('progress'); store.del('save'); progress.cleared = 0; progress.stages = {}; toTitle(); } };
 $('nextBtn').onclick = () => { const n = Math.min(20, game.stage + 1); openIntro(n); };
 $('retryBtn').onclick = () => startStage(game.stage, null);
+// 結果のシェア: スマホは共有シート、パソコンはクリップボードへコピー。𝕏 ボタンは投稿画面を開く
+const SHARE_URL = 'https://techgymjp.github.io/france/';
+function shareText() {
+  const st = STAGES[game.stage], r = game.result || {};
+  return t('shareText', { game: t('docTitle'), no: st.no, route: `${fromName(st)} → ${toName(st)}`, rank: rankStr(r.rank || 0), passed: r.passes || 0, total: game.race ? game.race.total : 0, time: fmtTime(r.time), stars: '★'.repeat(r.stars || 0) + '☆'.repeat(3 - (r.stars || 0)) }) + (game.stage === 20 ? t('shareFinal') : '');
+}
+$('shareBtn').onclick = async () => {
+  const text = shareText();
+  try {
+    if (navigator.share) { await navigator.share({ title: t('docTitle'), text, url: SHARE_URL }); return; }
+  } catch (e) { if (e && e.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(`${text}\n${SHARE_URL}`); $('shareMsg').textContent = t('copied'); }
+  catch (e) { $('shareMsg').textContent = `${text} ${SHARE_URL}`; }
+};
+$('xBtn').onclick = () => { window.open(`https://x.com/intent/post?text=${encodeURIComponent(shareText())}&url=${encodeURIComponent(SHARE_URL)}`, '_blank', 'noopener'); };
 $('resTitleBtn').onclick = () => toTitle();
 for (const b of document.querySelectorAll('.panel button')) b.addEventListener('click', () => sfx.resume());
 // 最初に画面を触ったときに音を出せるようにする (ブラウザの決まり)
@@ -257,6 +272,7 @@ function finishStage() {
   sfx.fanfare(); fx('');
 }
 function showResult() {
+  $('shareMsg').textContent = '';
   const race = game.race, st = STAGES[game.stage], r = game.result;
   show('result');
   $('resHead').textContent = `${t('stageN', { no: st.no })}　${fromName(st)} → ${toName(st)}`;
@@ -353,19 +369,23 @@ function updateHud() {
   drawProfile($('profile'), c, race);
 }
 
+const SHOW_FOV = 78; // 案内中は少し広角に
 // 名所の案内カメラ: いちばん近い名所と、そのかかり具合 (0〜1)
 function showcase(P, c) {
+  // 名所が前方にあるうち (選手の進む向きから 65° 以内) に案内する。真横を過ぎたら元のカメラへ
   let best = null, bw = 0;
+  const pl = c.world(P.d, P.u, {});
   for (const lm of world.landmarks || []) {
     if (!lm.tour) continue;
-    const before = lm.big ? 150 : 95, after = lm.big ? 40 : 25;
-    const dd = P.d - lm.d;
-    if (dd < -before || dd > after) continue;
-    const w = Math.min(1, (dd + before) / 30, (after - dd) / 15);
+    const dd = lm.d - P.d;
+    const far = lm.big ? 700 : Math.min(300, 140 + lm.size * 0.6); // 小さな名所は近づいてから
+    if (dd < -20 || dd > far) continue;
+    const tx = lm.focus.x - pl.x, tz = lm.focus.z - pl.z, L = Math.hypot(tx, tz) || 1;
+    const ang = Math.acos(Math.max(-1, Math.min(1, (tx * pl.fx + tz * pl.fz) / L))) * 180 / Math.PI;
+    let w = Math.min(1, (far - dd) / 70, (65 - ang) / 15);
     if (w > bw) { bw = w; best = lm; }
   }
-  void c;
-  return { lm: best, w: bw };
+  return { lm: best, w: Math.max(0, bw) };
 }
 
 // ---------- 1コマ ----------
@@ -423,6 +443,8 @@ function loop(now) {
   const sp = Math.min(1, P.v / 20);
   const tp = new THREE.Vector3(back.x, back.y + CAM_UP - sp * 0.3, back.z);
   const tl = new THREE.Vector3(ahead.x, ahead.y + 0.9, ahead.z);
+  if (Math.abs(P.d - (game.camD ?? P.d)) > 40) camInit = false; // 再開やリスタートで遠くへ移ったら、カメラもすぐに移す
+  game.camD = P.d;
   if (!camInit || game.state === 'countdown' && game.countdown > 3) { camPos.copy(tp); camLook.copy(tl); camInit = true; }
   // 名所の案内: 名所の近くでは、カメラを斜め上に引いて名所の方へ向ける
   const sc = showcase(P, c);
@@ -436,16 +458,22 @@ function loop(now) {
     const toL = lm.focus.clone().sub(plV); toL.y = 0;
     const latD = toL.length(); toL.normalize();
     const fwd = new THREE.Vector3(fx, 0, fz);
-    // 案内のカメラ: 道の上の少し高い所から、名所そのものを見る (この間は選手が画面の外に出てもよい)
+    // 案内のカメラ: ふだんの追いかけカメラを少し高く・広角にして、名所の方へ最大 24° 向ける
+    // (選手と道はいつも画面に入る。名所は画面のはしの方に見える)
     const city = c.inCity(P.d);
-    let up = city ? 14 : 7;
-    if (world.pr.houses === 'paris') up = 20;
-    if (lm.big) up += 22; // 遠くの山は木の上から
-    const showPos = plV.clone().addScaledVector(fwd, -10).add(new THREE.Vector3(0, up, 0));
+    const up = world.pr.houses === 'paris' ? 17 : city ? 7 : 4.5; // パリは並木の上から
+    const showPos = plV.clone().addScaledVector(fwd, world.pr.houses === 'paris' ? -12 : -8.5).add(new THREE.Vector3(0, up, 0));
     const tg = world.terrain(showPos.x, showPos.z, {});
-    showPos.y = Math.max(showPos.y, tg.h + 5);
-    const showLook = lm.focus.clone();
-    void toL; void latD;
+    showPos.y = Math.max(showPos.y, tg.h + 3.5);
+    const anchor = plV.clone().addScaledVector(fwd, 9);
+    // 上を向きすぎると選手が画面の下から出るので、見上げる角度はおさえる
+    const fpt = lm.focus.clone(), hd2 = Math.hypot(fpt.x - showPos.x, fpt.z - showPos.z);
+    fpt.y = Math.min(fpt.y, showPos.y + hd2 * Math.tan(THREE.MathUtils.degToRad(6)));
+    const dA = anchor.clone().sub(showPos).normalize(), dL = fpt.sub(showPos).normalize();
+    const ang = dA.angleTo(dL), lim = THREE.MathUtils.degToRad(24);
+    const tt = ang > lim ? lim / ang : 1;
+    const showLook = showPos.clone().addScaledVector(dA.clone().lerp(dL, tt).normalize(), 40);
+    void toL; void latD; void rx; void rz;
     tp.lerp(showPos, w); tl.lerp(showLook, w);
   }
   camPos.lerp(tp, Math.min(1, dt * 8));
@@ -457,7 +485,7 @@ function loop(now) {
     camera.position.set(q.x, q.y + o[2], q.z); camLook.set(...(() => { const w = c.world(P.d + (o[3] || 0), P.u, {}); return [w.x, w.y + 0.9, w.z]; })());
   }
   camera.lookAt(camLook);
-  camera.fov = 66 + sp * 8; camera.updateProjectionMatrix();
+  camera.fov = (66 + sp * 8) * (1 - (game.showW || 0)) + SHOW_FOV * (game.showW || 0); camera.updateProjectionMatrix();
   // 音
   let crowd = 0;
   for (const p of world.crowd.list) if (Math.abs(p.d - P.d) < 30) crowd++;

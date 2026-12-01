@@ -65,7 +65,7 @@ export class World {
     if (!isTouch) {
       // プレイヤーのまわり 90m 四方に影を落とす
       this.sun.castShadow = true;
-      this.sun.shadow.mapSize.set(2048, 2048);
+      this.sun.shadow.mapSize.set(1024, 1024);
       const sc = this.sun.shadow.camera;
       sc.left = -45; sc.right = 45; sc.top = 45; sc.bottom = -45; sc.near = 10; sc.far = 900;
       this.sun.shadow.bias = -0.0008; this.sun.shadow.normalBias = 0.12;
@@ -390,27 +390,60 @@ export class World {
         if (n && n.dist < 1300) continue; // 道の上に山を置かない (曲がりくねった所)
         const rel = c.relief[Math.max(0, Math.min(c.N - 1, Math.floor(d)))];
         const h = (hMin + (hMax - hMin) * hash(k, 22)) * (0.55 + rel * 0.6);
-        items.push([p.x, p.y, p.z, h, 0.9 + hash(k, 23) * 0.9]);
+        items.push([p.x, p.y, p.z, h, 1.1 + hash(k, 23) * 0.9, k]);
       }
     }
-    const geo = new THREE.ConeGeometry(1, 1, 7, 1);
-    geo.translate(0, 0.5, 0);
-    const rock = new THREE.InstancedMesh(geo, new THREE.MeshLambertMaterial({ color, flatShading: true }), items.length);
-    const snowM = snow ? new THREE.InstancedMesh(geo, new THREE.MeshLambertMaterial({ color: '#f5f8fb', flatShading: true }), items.length) : null;
-    const m = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), v = new THREE.Vector3();
-    items.forEach(([x, y, z, h, w], i) => {
-      q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), hash(i, 30) * 6);
-      s.set(h * w, h, h * w * (0.8 + hash(i, 31) * 0.5)); v.set(x, y - h * 0.08, z);
-      m.compose(v, q, s); rock.setMatrixAt(i, m);
-      if (snowM) {
-        const f = 0.36 + hash(i, 32) * 0.12;
-        s.set(h * w * f, h * f, h * w * (0.8 + hash(i, 31) * 0.5) * f); v.set(x, y - h * 0.08 + h * (1 - f), z);
-        m.compose(v, q, s); snowM.setMatrixAt(i, m);
+    // 山の形: 尾根と谷のある山 (高さで色を変える: 森・草地・岩・雪)。雪も同じ面に塗るので、ちらつかない
+    const NV = 5;
+    const rock = new THREE.Color(color), forest = new THREE.Color('#3c5a32'), meadow = new THREE.Color(pr.fields ? pr.fields[0] : '#6f9a4a').lerp(new THREE.Color('#6a7a50'), 0.4);
+    const snowC = new THREE.Color('#f3f6fa'), scree = rock.clone().lerp(new THREE.Color('#b9b2a2'), 0.35);
+    const geos = [];
+    for (let v = 0; v < NV; v++) {
+      const g = new THREE.CylinderGeometry(0.0, 1, 1, 48, 18, true);
+      g.translate(0, 0.5, 0);
+      const P = g.attributes.position, cols = new Float32Array(P.count * 3);
+      const ridges = 3 + v;                                   // 尾根の数
+      const peakX = (hash(v, 50) - 0.5) * 0.35, peakZ = (hash(v, 51) - 0.5) * 0.35;
+      const snowLine = snow ? 0.55 + hash(v, 52) * 0.12 : 2;
+      for (let i = 0; i < P.count; i++) {
+        let x = P.getX(i), y = P.getY(i), z = P.getZ(i);
+        const r = Math.hypot(x, z), a = Math.atan2(z, x);
+        // 尾根と谷: 角度方向のでこぼこ + 細かいゆらぎ
+        const ridge = 0.72 + 0.28 * Math.abs(Math.sin(a * ridges * 0.5 + v)) + 0.12 * noise2(Math.cos(a) * 3 + v * 7, y * 4, 60 + v);
+        const rough = 1 + 0.18 * noise2(Math.cos(a) * 6 + v, y * 8, 70 + v) + 0.08 * noise2(Math.sin(a) * 14, y * 16, 80 + v);
+        const k = r > 1e-4 ? ridge * rough : 1;
+        x *= k; z *= k;
+        // 頂上を少しずらし、高さもでこぼこに
+        const top = 1 - y;
+        x += peakX * top * 0.0 + peakX * (1 - top) * 0.6; z += peakZ * (1 - top) * 0.6;
+        y = y * (1 + 0.06 * noise2(Math.cos(a) * 5, Math.sin(a) * 5, 90 + v));
+        P.setXYZ(i, x, y, z);
+        // 色: 下は森、草地、岩、上は雪 (雪の線はぎざぎざ。尾根は雪が少なく、谷に残る)
+        const n1 = noise2(Math.cos(a) * 8 + v, y * 10, 100 + v) * 0.08;
+        const sl = snowLine + n1 - (ridge - 0.86) * 0.25;
+        let cc;
+        if (y > sl) cc = snowC;
+        else if (y > sl - 0.06) cc = scree;
+        else if (y > 0.35 + n1) cc = rock;
+        else if (y > 0.18 + n1) cc = meadow.clone().lerp(rock, (y - 0.18) / 0.17);
+        else cc = forest.clone().lerp(meadow, y / 0.18);
+        const shade = 0.9 + 0.2 * noise2(Math.cos(a) * 20, y * 20, 110 + v);
+        cols[i * 3] = cc.r * shade; cols[i * 3 + 1] = cc.g * shade; cols[i * 3 + 2] = cc.b * shade;
       }
-    });
-    rock.frustumCulled = false;
-    this.root.add(rock);
-    if (snowM) { snowM.frustumCulled = false; this.root.add(snowM); }
+      g.setAttribute('color', new THREE.BufferAttribute(cols, 3));
+      g.computeVertexNormals();
+      geos.push(g);
+    }
+    const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
+    const meshes = geos.map((g) => { const m = new THREE.InstancedMesh(g, mat, items.length); m.count = 0; m.frustumCulled = false; this.root.add(m); return m; });
+    const m = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), v3 = new THREE.Vector3();
+    for (const [x, y, z, h, w, k] of items) {
+      const mm = meshes[((k % NV) + NV) % NV];
+      q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), hash(k, 30) * 6.28);
+      s.set(h * w, h, h * w * (0.8 + hash(k, 31) * 0.5)); v3.set(x, y - h * 0.08, z);
+      m.compose(v3, q, s); mm.setMatrixAt(mm.count++, m);
+    }
+    for (const mm of meshes) mm.instanceMatrix.needsUpdate = true;
   }
 
   // ---------- 名所 ----------
@@ -588,7 +621,7 @@ export class World {
     const caps = ['#ffd400', '#ffffff', '#d6001c', '#11934a', '#1d4fa3', '#111111'];
     const local = { bretagne: ['bzh', 'bzh', 'bzh'], normandy: ['nor', 'nor'], andorra: ['and', 'cat', 'cat', 'es'], mediterranee: ['cat', 'occ'], gascogne: ['occ', 'occ'], vosges: ['als'], provence: ['occ'] }[st.scene] || [];
     const flagPool = ['fr', 'fr', 'fr', 'fr', 'be', 'nl', 'dk', 'it', 'de', 'no', 'co', 'si', 'es', 'gb', ...local, ...local];
-    for (let n = Math.ceil(a / 1.1); n * 1.1 < Math.min(b, D + 700); n++) { // 1.1m ごとの決まった位置
+    for (let n = Math.ceil(a / 1.1); n * 1.1 < Math.min(b, D + (this.isTouch ? 380 : 520)); n++) { // 1.1m ごとの決まった位置
       const d = n * 1.1, di = n * 11;
       const g = c.grade(d);
       const cl = c.climbAt(d);
@@ -663,7 +696,7 @@ export class World {
           if (row >= 1 && !inC) { d += 25; continue; }
           const key = Math.floor(d * 3) * 4 + (side > 0 ? 2 : 0) + row;
           const h = (k) => hash(key, 60 + k);
-          if (noHouse.some(([md, ms]) => ms === side && Math.abs(md - d) < 130)) { d += 10; continue; } // 名所の前は奥の列まで空ける
+          if (noHouse.some(([md, ms]) => ms === side && d > md - 230 && d < md + 130)) { d += 10; continue; } // 名所の手前と前は奥の列まで空ける (近づくときに見えるように)
           if (!inC && h(20) < 0.45) { d += 8 + h(21) * 14; continue; } // 村の家の間の庭
           const setback = (paris ? 6.5 : inC ? 2.6 : 4 + h(22) * 4) + row * (paris ? 21 : 22);
           const u = side * (half + setback);
@@ -762,6 +795,8 @@ export class World {
     // 木・建物・観客
     if (Math.abs(Pl.d - this.decorAt) > 90) { this.decorAt = Pl.d; this.updateDecor(Pl.d); }
     this.trees.update(time);
+    // 名所は近くのものだけ描く (遠くの山は別)
+    for (const lm of this.landmarks) { const dd = lm.d - Pl.d; lm.mesh.visible = lm.big || (dd > -400 && dd < (lm.size > 200 ? 4000 : 2500)); }
     // 観客のジャンプ・応援 (近くの人だけ)
     this.crowd.update(time, (p) => p.d - Pl.d > -15 && p.d - Pl.d < 70);
     // 選手
