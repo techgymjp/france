@@ -250,35 +250,45 @@ export const LM_EAST = {
     return grp;
   },
 
-  // ---------- アヌシーのパレ・ド・リル (ティウ運河の中の、船の舳先のような三角の石の城) ----------
+  // ---------- アヌシーのパレ・ド・リル (ティウ運河の中の小島に建つ、船の舳先の形の石の館) ----------
   annecy() {
     const grp = new THREE.Group();
-    // 運河の水
-    const water = new THREE.Mesh(new THREE.PlaneGeometry(120, 34), lam(null, '#3f8a8a'));
+    // 運河 (x 方向に流れる。上流は -x)
+    const water = new THREE.Mesh(new THREE.PlaneGeometry(110, 30), lam(null, '#3c8f8c'));
     water.rotation.x = -Math.PI / 2; water.position.set(0, 0.3, 0); grp.add(water);
-    // 三角の島と建物 (舳先が道の方 +x を向く)
-    const stoneW = windowWall({ wall: '#d8cbb2', shutter: null, rx: 5, ry: 3, win: '#2f3740' });
-    const shape = new THREE.Shape();
-    shape.moveTo(-14, -7); shape.lineTo(8, -6); shape.lineTo(20, 0); shape.lineTo(8, 6); shape.lineTo(-14, 7); shape.closePath();
-    const ext = new THREE.ExtrudeGeometry(shape, { depth: 13, bevelEnabled: false });
-    ext.rotateX(-Math.PI / 2);
-    // 側面に窓の絵がのるように UV を作り直す
-    const P = ext.attributes.position, uv = ext.attributes.uv;
-    for (let i = 0; i < P.count; i++) uv.setXY(i, (P.getX(i) + P.getZ(i)) / 4.5, P.getY(i) / 4.3);
-    const body = new THREE.Mesh(ext, stoneW); body.position.y = 0.5; grp.add(body);
+    // 島と館: 舳先 (細い三角) が上流 -x を向く
+    const foot = (s, x0, x1, xp, hw) => { s.moveTo(x1, -hw); s.lineTo(x0, -hw); s.lineTo(xp, 0); s.lineTo(x0, hw); s.lineTo(x1, hw); s.closePath(); };
+    const isl = new THREE.Shape(); foot(isl, -12, 22, -30, 8);
+    const ig = new THREE.ExtrudeGeometry(isl, { depth: 1.4, bevelEnabled: false }); ig.rotateX(-Math.PI / 2);
+    grp.add(new THREE.Mesh(ig, lam(null, '#b5a88e')));
+    const hs = new THREE.Shape(); foot(hs, -10, 20, -26, 6.5);
+    const hg = new THREE.ExtrudeGeometry(hs, { depth: 11, bevelEnabled: false }); hg.rotateX(-Math.PI / 2);
+    const P = hg.attributes.position, uv = hg.attributes.uv;
+    for (let i = 0; i < P.count; i++) uv.setXY(i, (P.getX(i) + P.getZ(i)) / 4.2, P.getY(i) / 3.9);
+    const body = new THREE.Mesh(hg, windowWall({ wall: '#d9ccb1', win: '#2f3740', shutter: '#8a5a3a', rx: 1, ry: 1 })); body.position.y = 1.4; grp.add(body);
     const b = new Builder();
-    b.add(new THREE.ExtrudeGeometry(shape, { depth: 1.2, bevelEnabled: false }), '#bfb196', 0, 0.5, 0, -Math.PI / 2, 0, 0, 1.05, 1.05, 1);
-    // 屋根 (細長い切妻 + 舳先の塔)
-    b.add(new THREE.CylinderGeometry(0.01, 8, 5, 4, 1), '#6f6a62', 0, 16, 0, 0, Math.PI / 4, 0, 2.2, 1, 0.8);
-    b.box(7, 20, 7, '#d2c4a8', -10, 10, 0); b.add(new THREE.CylinderGeometry(0.01, 5.6, 6, 4, 1), '#6f6a62', -10, 23, 0, 0, Math.PI / 4, 0);
-    b.box(0.3, 2.5, 0.3, '#333', -10, 27, 0);
-    // 花の窓辺 (赤い花)
-    for (let k = 0; k < 6; k++) { b.box(2.2, 0.6, 0.8, '#7a4a2a', -12 + k * 4, 5.2, 7.4); b.sphere(0.7, '#e0283c', -12 + k * 4, 5.8, 7.6, 1.4, 0.6, 0.8, 6); }
-    // 運河の両岸と小さな橋
-    b.box(120, 2, 6, '#c9bea6', 0, 1, -20); b.box(120, 2, 6, '#c9bea6', 0, 1, 20);
-    for (const x of [-30, 34]) { b.box(5, 1.2, 36, '#bfb196', x, 3, 0); b.box(5.4, 1.4, 0.4, '#2a2a2a', x, 4.2, 18); }
-    for (let k = 0; k < 8; k++) b.box(12, 13 + (k % 3) * 3, 10, ['#e8b88a', '#f1d8a8', '#d98c6e', '#efe0c0', '#e6c27a'][k % 5], -48 + k * 13, 7, -28);
+    // 急な屋根: 舳先の三角に合わせた屋根 (ピラミッド) + 胴の切妻
+    b.add(new THREE.CylinderGeometry(0.01, 7.6, 6.5, 3, 1), '#5e5850', -16, 15.6, 0, 0, Math.PI, 0, 1.9, 1, 1);
+    b.add(new THREE.CylinderGeometry(0.01, 9.2, 7, 4, 1), '#5e5850', 5, 15.9, 0, 0, Math.PI / 4, 0, 2.3, 1, 1);
+    // 塔 (船尾、運河の下流側) と小さな鐘楼
+    b.box(6, 19, 6, '#d0c2a6', 17, 9.5 + 1.4, 0); b.add(new THREE.CylinderGeometry(0.01, 4.8, 6, 4, 1), '#5e5850', 17, 24.4, 0, 0, Math.PI / 4, 0);
+    b.box(1.4, 2.2, 0.3, '#2f3740', 17, 15, 3.1); b.box(1.4, 2.2, 0.3, '#2f3740', 17, 15, -3.1);
+    b.box(0.3, 2.6, 0.3, '#333', -2, 21, 0); b.cone(0.9, 2, '#5e5850', -2, 22.8, 0, 6);
+    // 窓辺の赤い花
+    for (let k = 0; k < 6; k++) for (const sz of [-1, 1]) { b.box(2.2, 0.5, 0.7, '#7a4a2a', -6 + k * 4.2, 5.3, sz * 6.8); b.sphere(0.6, '#e0283c', -6 + k * 4.2, 5.8, sz * 7.0, 1.6, 0.6, 0.8, 6); }
+    // 両岸の石の河岸
+    b.box(110, 1.6, 5, '#c9bea6', 0, 0.8, -17.5); b.box(110, 1.6, 5, '#c9bea6', 0, 0.8, 17.5);
+    // 島へ渡る小さな橋 (花の手すり) と、運河をまたぐ橋
+    for (const sz of [-1, 1]) { b.box(4, 1, 7, '#bfb196', 14, 2.2, sz * 11.5); for (let k = 0; k < 3; k++) b.sphere(0.5, '#e0283c', 15.8, 3, sz * (9 + k * 2), 1, 0.7, 1, 6); b.box(0.2, 1, 7, '#2a2a2a', 15.9, 2.8, sz * 11.5); }
+    b.box(6, 1.2, 35, '#bfb196', 44, 2.4, 0); for (let k = 0; k < 8; k++) b.sphere(0.55, k % 2 ? '#e0283c' : '#ff7a8a', 46.9, 3.4, -15 + k * 4.3, 1, 0.7, 1, 6);
     grp.add(b.mesh());
+    // 両岸の色とりどりの旧市街の家 (アーケードの 1 階)
+    const cols = ['#e8b88a', '#f1d8a8', '#d98c6e', '#efe0c0', '#e6c27a', '#c9d6a8', '#f0c0a0'];
+    for (const sz of [-1, 1]) for (let k = 0; k < 8; k++) {
+      const x = -48 + k * 13.5, h = 13 + (k % 3) * 3;
+      tbox(grp, 12.6, h, 10, x, 0, sz * 26, windowWall({ wall: cols[(k + (sz > 0 ? 3 : 0)) % cols.length], shutter: ['#5a7a8a', '#7a5a3a', '#6a8a5a'][k % 3], rx: 3, ry: Math.round(h / 3.4) }), '#8a5a40');
+      const r = new THREE.Mesh(gable(13, 11, 4), tileMat(2, 1)); r.position.set(x, h, sz * 26); grp.add(r);
+    }
     return grp;
   },
 
@@ -390,29 +400,54 @@ export const LM_EAST = {
     return grp;
   },
 
-  // ---------- スキーリゾート (山小屋風の集合住宅、リフトのケーブルと鉄塔、夏の緑のゲレンデ) ----------
+  // ---------- スキーリゾート (平らな所に集まる山小屋風の集合住宅、リフトの駅、チェアリフトとロープウェイ、夏の緑のゲレンデ) ----------
+  // 山そのものはゲームの地形が作るので、ここでは町だけ (道から約 80m)
   skistation() {
     const grp = new THREE.Group();
-    const wood = lam(vTex(64, 64, (g, W, H) => { g.fillStyle = '#8a6440'; g.fillRect(0, 0, W, H); for (let x = 0; x < W; x += 6) { g.fillStyle = 'rgba(0,0,0,0.18)'; g.fillRect(x, 0, 1, H); } g.fillStyle = '#f0ece4'; g.fillRect(0, 0, W, H * 0.35); g.fillStyle = '#3a4552'; g.fillRect(W * 0.3, H * 0.45, W * 0.4, H * 0.3); g.fillStyle = '#5a3a20'; g.fillRect(0, H * 0.82, W, 4); for (let x = 2; x < W; x += 6) g.fillRect(x, H * 0.7, 2, H * 0.13); }, 6, 4));
-    // 夏のゲレンデ (緑の斜面と、リフトの通る切れ目)
-    const hill = mountain(700, 420, { snow: 2, rock: '#6f8a4e', grass: '#7fa056', seed: 41, sharp: 0.9, rough: 0.15 }); hill.position.set(40, -5, -800); grp.add(hill);
-    const hill2 = mountain(900, 900, { snow: 0.75, rock: '#7a786f', grass: '#6d8f4a', seed: 42 }); hill2.position.set(-700, -5, -1300); grp.add(hill2);
+    // 山小屋風の集合住宅の壁: 石の土台の上に木の壁、各階に木のバルコニー
+    const chalet = (rx, ry) => lam(vTex(64, 64, (g, W, H) => {
+      g.fillStyle = '#9a6a42'; g.fillRect(0, 0, W, H);
+      for (let x = 0; x < W; x += 5) { g.fillStyle = 'rgba(0,0,0,0.15)'; g.fillRect(x, 0, 1, H); }
+      g.fillStyle = '#2f3740'; g.fillRect(W * 0.2, H * 0.12, W * 0.24, H * 0.5); g.fillRect(W * 0.56, H * 0.12, W * 0.24, H * 0.5);
+      g.fillStyle = '#e8e2d6'; g.fillRect(W * 0.31, H * 0.12, 2, H * 0.5); g.fillRect(W * 0.67, H * 0.12, 2, H * 0.5);
+      g.fillStyle = '#5a3a20'; g.fillRect(0, H * 0.66, W, 4); for (let x = 1; x < W; x += 5) g.fillRect(x, H * 0.7, 2, H * 0.22); g.fillRect(0, H * 0.9, W, 3);
+      g.fillStyle = 'rgba(0,0,0,0.25)'; g.fillRect(0, H * 0.93, W, 3);
+    }, rx, ry));
+    const stoneBase = lam(vTex(64, 32, (g, W, H) => { g.fillStyle = '#9a948a'; g.fillRect(0, 0, W, H); for (let k = 0; k < 40; k++) { const v = 120 + Math.random() * 60; g.fillStyle = `rgb(${v},${v - 4},${v - 10})`; g.fillRect(Math.random() * W, Math.random() * H, 8 + Math.random() * 8, 5 + Math.random() * 4); } }, 6, 1));
     const b = new Builder();
-    // 山小屋風の集合住宅 (木と石、深い屋根)
-    for (let k = 0; k < 6; k++) {
-      const x = -90 + k * 40, z = -(k % 2) * 22, h = 18 + (k % 3) * 5;
-      tbox(grp, 34, h, 16, x, 0, z, wood, '#5a5048');
-      const r = new THREE.Mesh(gable(38, 20, 7), slateMat(5, 2, '#4a4038')); r.position.set(x, h, z); grp.add(r);
-      b.box(34, 3, 16.2, '#9a9088', x, 1.5, z);
+    // 集合住宅 (4〜7 階、急な暗い屋根、木の破風)
+    const blocks = [[-60, -10, 40, 7], [-14, -22, 36, 5], [30, -8, 34, 6], [-48, -60, 34, 4], [10, -66, 38, 5], [56, -50, 30, 4]];
+    for (const [x, z, w, fl] of blocks) {
+      const h = fl * 3;
+      tbox(grp, w, 4, 15, x, 0, z, stoneBase, '#6a645c');
+      tbox(grp, w, h, 15, x, 4, z, chalet(Math.round(w / 4), fl), '#4a4038');
+      const r = new THREE.Mesh(gable(w + 3, 19, 8), slateMat(Math.round(w / 6), 2, '#3e3a36')); r.position.set(x, 4 + h, z); grp.add(r);
+      for (const ex of [-1, 1]) b.add(new THREE.CylinderGeometry(0.01, 9, 7.5, 3, 1), '#8a6440', x + ex * (w / 2 + 0.2), 4 + h + 3.6, z, Math.PI / 2, 0, Math.PI / 2, 0.1, 1, 1);
+      b.box(1.4, 3, 1.4, '#7a746c', x - w * 0.25, 4 + h + 7, z);
     }
-    // リフト: 下の駅、鉄塔、ケーブル、いす
-    const s0 = new THREE.Vector3(60, 0, -60), s1 = new THREE.Vector3(48, 395, -790);
-    b.box(14, 8, 10, '#d0d0d0', s0.x, 4, s0.z); b.box(12, 8, 10, '#d0d0d0', s1.x, s1.y + 4, s1.z);
-    const n = 8;
-    for (let k = 1; k < n; k++) { const p = s0.clone().lerp(s1, k / n); b.box(1.2, 14, 1.2, '#7a7a7a', p.x, p.y + 7, p.z); b.box(7, 0.8, 0.8, '#7a7a7a', p.x, p.y + 14, p.z); }
-    const dir = s1.clone().sub(s0), len = dir.length(), mid = s0.clone().add(s1).multiplyScalar(0.5);
-    for (const off of [-3, 3]) { const cg = new THREE.CylinderGeometry(0.12, 0.12, len, 4); cg.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize())); cg.translate(mid.x + off, mid.y + 14, mid.z); b.add(cg, '#2a2a2a', 0, 0, 0); }
-    for (let k = 1; k < 16; k++) { const p = s0.clone().lerp(s1, k / 16); const off = k % 2 ? -3 : 3; b.box(0.15, 2.5, 0.15, '#333', p.x + off, p.y + 12.5, p.z); b.box(1.8, 0.4, 0.8, '#c8352f', p.x + off, p.y + 11.2, p.z); }
+    // リフトの駅 (チェアリフトの下の駅) と、ロープウェイの駅
+    b.box(22, 8, 14, '#d6d0c4', 10, 4, 30); b.box(24, 1, 16, '#3e3a36', 10, 8.5, 30); b.box(10, 3, 10, '#8a8a8a', 10, 10.5, 30);
+    b.box(16, 10, 12, '#c8c2b6', -40, 5, 34); b.box(18, 1, 14, '#3e3a36', -40, 10.5, 34);
+    const line = (s0, s1, pyl, chairCol, gondola) => {
+      const dir = s1.clone().sub(s0), len = dir.length(), mid = s0.clone().add(s1).multiplyScalar(0.5);
+      const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize());
+      for (const off of gondola ? [-1, 1] : [-2.5, 2.5]) { const cg = new THREE.CylinderGeometry(0.1, 0.1, len, 4); cg.applyQuaternion(q); cg.translate(mid.x + off, mid.y, mid.z); b.add(cg, '#2a2a2a', 0, 0, 0); }
+      const n = Math.max(2, Math.round(len / 60));
+      for (let k = 1; k < n; k++) { const p = s0.clone().lerp(s1, k / n); const ph = p.y - (s0.y + (s1.y - s0.y) * 0) * 0; b.box(1.2, ph, 1.2, '#7a7a7a', p.x, ph / 2 - 0.1 + (s0.y - 12) * 0, p.z); b.box(gondola ? 4 : 7, 0.8, 0.8, '#7a7a7a', p.x, p.y + 0.4, p.z); }
+      if (gondola) { const c = s0.clone().lerp(s1, 0.35); b.box(0.2, 3, 0.2, '#333', c.x, c.y - 1.5, c.z); b.box(4, 3, 3, '#c8352f', c.x, c.y - 4.5, c.z); b.box(4.1, 1, 3.1, '#bfe0ef', c.x, c.y - 4, c.z); }
+      else for (let k = 1; k < 14; k++) { const p = s0.clone().lerp(s1, k / 14), off = k % 2 ? -2.5 : 2.5; b.box(0.12, 2.2, 0.12, '#333', p.x + off, p.y - 1.1, p.z); b.box(1.8, 0.35, 0.8, chairCol, p.x + off, p.y - 2.3, p.z); b.box(1.8, 0.8, 0.15, chairCol, p.x + off, p.y - 1.8, p.z - 0.35); }
+    };
+    // チェアリフト (奥へゆるやかに上る) とロープウェイ
+    line(new THREE.Vector3(10, 12, 26), new THREE.Vector3(22, 70, -480), true, '#1d4fa3', false);
+    line(new THREE.Vector3(-40, 13, 30), new THREE.Vector3(-90, 95, -620), true, '#c8352f', true);
+    // 夏のゲレンデ (刈った草の明るい帯)
+    const piste = new THREE.Mesh(new THREE.PlaneGeometry(40, 520), lam(null, '#93b766'));
+    piste.rotation.x = -Math.PI / 2 + Math.atan2(58, 506); piste.position.set(16, 0.6 + 29, -228); grp.add(piste);
+    // 駐車場の車と旗
+    const carCols = ['#c62828', '#1d4fa3', '#eeeeee', '#2a2a2a', '#8a8a8a', '#2e7d32'];
+    for (let k = 0; k < 10; k++) { const x = -70 + k * 6, z = 52; b.box(2, 1.2, 4.3, carCols[k % 6], x, 0.8, z); b.box(1.8, 0.7, 2.2, '#3a4552', x, 1.7, z - 0.2); for (const wx of [-1, 1]) for (const wz of [-1.4, 1.4]) b.cyl(0.35, 0.35, 0.3, '#111', x + wx * 1.0, 0.35, z + wz, 8, 0, 0, Math.PI / 2); }
+    b.box(70, 0.1, 12, '#5a5a5a', -43, 0.05, 52);
+    for (let k = 0; k < 5; k++) { b.cyl(0.1, 0.1, 8, '#dddddd', 26 + k * 4, 4, 44, 5); b.box(0.05, 1.4, 2.2, ['#0055a4', '#ffffff', '#ef4135', '#ffd400', '#2a9d3c'][k], 26 + k * 4, 7.2, 45.1); }
     grp.add(b.mesh());
     return grp;
   },

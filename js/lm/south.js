@@ -148,9 +148,11 @@ export const LM_SOUTH = {
     b.box(37, 6.5, 3, '#ece0ca', 0, 3.25, 3.2);                         // 1 階の土台
     for (const x of [-9, 0, 9]) b.box(3.6, 4.6, 0.4, '#3d3630', x, 2.3, 4.75);
     b.box(37, 1.6, 3.4, '#f1e6d2', 0, 21.6, 3.2);
-    b.add(new THREE.CylinderGeometry(0.01, 13.2, 5, 3, 1), '#f1e6d2', 0, 25, 3.2, Math.PI / 2, 0, Math.PI / 2, 1, 1, 0.24); // 三角のペディメント
-    b.cyl(0.08, 0.08, 7, '#888', -3, 30, 3.0, 6); b.box(0.05, 1.6, 2.4, '#1d3fa3', -3, 32.4, 4.2); b.box(0.05, 1.6, 2.4, '#f4f4f4', -3, 32.4, 6.6);
-    b.cyl(0.08, 0.08, 7, '#888', 3, 30, 3.0, 6); b.box(0.05, 1.6, 3.2, '#c8102e', 3, 32.4, 4.6); b.box(0.06, 0.7, 0.7, '#f6c600', 3.03, 32.4, 4.6);
+    // 三角のペディメント (中央の柱の上)。外枠と、少しへこんだ中の三角 (ティンパヌム)
+    { const tri = (w, h, d, col, z) => { const t = new THREE.Shape(); t.moveTo(-w / 2, 0); t.lineTo(w / 2, 0); t.lineTo(0, h); t.lineTo(-w / 2, 0); const g = new THREE.ExtrudeGeometry(t, { depth: d, bevelEnabled: false }); b.add(g, col, 0, 22.4, z); };
+      tri(38, 6.4, 3.4, '#f4ead8', 1.5); tri(33, 4.9, 0.3, '#e6d8bf', 4.95); b.box(38.6, 0.7, 3.8, '#f4ead8', 0, 22.4, 3.2); }
+    b.cyl(0.08, 0.08, 7, '#888', -3, 31.5, 3.0, 6); b.box(0.05, 1.6, 2.4, '#1d3fa3', -3, 34, 4.2); b.box(0.05, 1.6, 2.4, '#f4f4f4', -3, 34, 6.6);
+    b.cyl(0.08, 0.08, 7, '#888', 3, 31.5, 3.0, 6); b.box(0.05, 1.6, 3.2, '#c8102e', 3, 34, 4.6); b.box(0.06, 0.7, 0.7, '#f6c600', 3.03, 34, 4.6);
     // 広場とオクシタンの十字 (床の模様)
     const sq = new THREE.Mesh(new THREE.PlaneGeometry(130, 50), lam(vTex(256, 256, (g, W) => {
       g.fillStyle = '#d6c6a8'; g.fillRect(0, 0, W, W);
@@ -159,7 +161,7 @@ export const LM_SOUTH = {
       for (let k = 0; k < 4; k++) { g.rotate(Math.PI / 2); g.beginPath(); g.moveTo(-10, 8); g.lineTo(10, 8); g.lineTo(24, 70); g.lineTo(-24, 70); g.fill(); g.beginPath(); g.arc(24, 70, 5, 0, 7); g.arc(0, 74, 5, 0, 7); g.arc(-24, 70, 5, 0, 7); g.fill(); }
       g.restore();
     })));
-    sq.rotation.x = -Math.PI / 2; sq.position.set(0, 0.05, 30); grp.add(sq);
+    sq.rotation.x = -Math.PI / 2; sq.position.set(0, 0.3, 30); sq.material.polygonOffset = true; sq.material.polygonOffsetFactor = -2; sq.material.polygonOffsetUnits = -2; grp.add(sq);
     grp.add(b.mesh());
     return grp;
   },
@@ -373,38 +375,45 @@ export const LM_SOUTH = {
   },
 
   // ---------- ポン・デュ・ガール: 3 層 (6 / 11 / 35 アーチ)、高さ 49m、長さ 275m、金色の石灰岩、ガルドン川 ----------
+  // 各層は「アーチの穴があいた 1 枚の厚い石の壁」(柱ではない)。下の層ほど厚い
   pontdugard() {
     const grp = new THREE.Group(), b = new Builder();
-    const G = '#d8bf86';
-    const tier = (y, h, n, spanW, len, depth, archFrac) => {
-      const t = vTex(128, 128, (g, W, Hh) => {
-        g.fillStyle = G; g.fillRect(0, 0, W, Hh);
-        for (let yy = 0; yy < Hh; yy += 12) for (let x = (yy / 12) % 2 ? -14 : 0; x < W; x += 28) { const v = Math.random() * 30 - 15; g.fillStyle = `rgb(${216 + v},${190 + v},${134 + v * 0.8})`; g.fillRect(x + 1, yy + 1, 26, 10); }
-        const aw = W * archFrac, x0 = (W - aw) / 2, top = Hh * (1 - archFrac * 0.9);
-        g.fillStyle = '#000'; g.beginPath(); g.rect(x0, top, aw, Hh - top); g.arc(W / 2, top, aw / 2, Math.PI, 0); g.fill();
-        // 張り出した石 (足場の穴)
-        g.fillStyle = 'rgba(0,0,0,0.35)'; for (const x of [6, W - 10]) g.fillRect(x, Hh * 0.2, 4, 6);
-      }, n, 1);
-      t.format = THREE.RGBAFormat;
-      // 黒い所を透かす
-      const m = new THREE.MeshLambertMaterial({ map: t, alphaTest: 0.5, side: THREE.DoubleSide });
-      m.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <alphatest_fragment>', 'if (diffuseColor.r + diffuseColor.g + diffuseColor.b < 0.12) discard;'); };
-      for (const z of [depth / 2, -depth / 2]) { const pl = new THREE.Mesh(new THREE.PlaneGeometry(len, h), m); pl.position.set(0, y + h / 2, z); grp.add(pl); }
-      // 橋脚の厚み (アーチの間の柱)
-      // 橋脚 (アーチの足もとまでの太い柱) とアーチの裏側の厚み
-      for (let k = 0; k <= n; k++) b.box(spanW * (1 - archFrac) + 0.4, h * 0.74, depth - 0.1, G, -len / 2 + k * spanW, y + h * 0.37, 0);
-      for (let k = 0; k < n; k++) b.add(new THREE.CylinderGeometry(spanW * archFrac / 2 + 0.6, spanW * archFrac / 2 + 0.6, depth - 0.2, 16, 1, true, 0, Math.PI), G, -len / 2 + (k + 0.5) * spanW, y + h * 0.74, 0, Math.PI / 2, 0, Math.PI / 2);
-      b.box(len, h * 0.22, depth, G, 0, y + h - h * 0.11, 0);
+    // 金色の石灰岩 (切石の目地)。押し出し形の UV は m 単位なので 8m で 1 枚
+    const stoneM = () => { const t = vTex(128, 128, (g, W, H) => {
+      g.fillStyle = '#d6bb80'; g.fillRect(0, 0, W, H);
+      for (let y = 0; y < H; y += 16) for (let x = (y / 16) % 2 ? -16 : 0; x < W; x += 32) { const v = Math.random() * 34 - 17; g.fillStyle = `rgb(${216 + v},${188 + v},${128 + v * 0.8})`; g.fillRect(x + 1, y + 1, 30, 14); }
+      for (let k = 0; k < 5; k++) { const x = Math.random() * W; const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, 'rgba(90,70,40,0)'); gr.addColorStop(1, 'rgba(90,70,40,0.2)'); g.fillStyle = gr; g.fillRect(x, 0, 4 + Math.random() * 8, H); }
+    }, 1, 1); t.repeat.set(1 / 8, 1 / 8); return lam(t); };
+    const M = stoneM();
+    // 層: 長さ L・高さ H・厚さ D、n 個のアーチ (幅 span、アーチの頂上の高さ top)
+    const tier = (y0, L, H, D, n, span, top) => {
+      const pier = (L - n * span) / (n + 1), r = span / 2, spring = top - r;
+      const sh = new THREE.Shape();
+      sh.moveTo(-L / 2, 0); sh.lineTo(-L / 2, H); sh.lineTo(L / 2, H); sh.lineTo(L / 2, 0);
+      // 下の辺を右から左へ、アーチの形にくりぬきながらたどる
+      for (let k = n - 1; k >= 0; k--) {
+        const x1 = -L / 2 + pier + k * (span + pier), x2 = x1 + span;
+        sh.lineTo(x2, 0); sh.lineTo(x2, spring);
+        sh.absarc(x1 + r, spring, r, 0, Math.PI, false);
+        sh.lineTo(x1, 0);
+      }
+      sh.lineTo(-L / 2, 0);
+      const g = new THREE.ExtrudeGeometry(sh, { depth: D, bevelEnabled: false, curveSegments: 10 });
+      g.translate(0, y0, -D / 2);
+      const m = new THREE.Mesh(g, M); grp.add(m);
+      // 層の上のでっぱった石の帯
+      b.box(L + 0.6, 0.6, D + 0.6, '#cfb47a', 0, y0 + H - 0.3, 0);
     };
-    tier(0, 22, 6, 142 / 6, 142, 6.4, 0.8);
-    tier(22, 20, 11, 242 / 11, 242, 4.6, 0.78);
-    tier(42, 7.4, 35, 275 / 35, 275, 3.1, 0.72);
-    b.box(275, 1.2, 3.3, '#cdb37a', 0, 49.4, 0);
-    // ガルドン川と岩・オリーブ
-    b.box(70, 0.4, 40, '#3f7f9a', 0, -0.1, 0);
-    for (const sx of [-1, 1]) b.box(40, 5, 40, '#cfc6a6', sx * 55, -1.5, 0);
+    tier(0, 142, 22, 6.3, 6, 17, 19.5);
+    tier(22, 242, 20, 4.6, 11, 17, 17.5);
+    tier(42, 275, 5.2, 3.1, 35, 4.6, 4.6);
+    // いちばん上の水路 (ふたのある四角い通路)
+    b.box(275, 1.8, 3.1, '#d2b77c', 0, 47.2 + 0.9, 0);
+    b.box(275.6, 0.5, 3.5, '#c9ad72', 0, 49.2, 0);
+    // ガルドン川と岩の岸
+    b.box(80, 0.4, 70, '#3d7a90', 0, -0.2, 0);
+    for (const sx of [-1, 1]) for (let k = 0; k < 4; k++) b.box(14 + k * 4, 3 + k * 1.2, 70, ['#cfc6a6', '#c6bb98', '#d8cfb2', '#bfb391'][k], sx * (44 + k * 12), (3 + k * 1.2) / 2 - 0.6, (k % 2) * 3);
     grp.add(b.mesh());
-    grp.position.y = 0;
     return grp;
   },
 

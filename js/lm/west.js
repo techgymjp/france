@@ -60,18 +60,25 @@ function classicTex(rx, ry, o = {}) {
     if (o.arcade) { g.fillStyle = '#3a3a3a'; g.beginPath(); g.rect(x0 - 6, H * 0.42, ww + 12, H * 0.5); g.arc(W / 2, H * 0.42, ww / 2 + 6, Math.PI, 0); g.fill(); }
   }, rx, ry);
 }
+// 同じ作り方・同じ繰り返しの素材は 1 つにまとめる (素材の数を減らす)
+const MEMO = new WeakMap();
+function memo(fn, ...args) {
+  let m = MEMO.get(fn); if (!m) MEMO.set(fn, (m = new Map()));
+  const k = args.map(String).join('|');
+  if (!m.has(k)) m.set(k, fn(...args));
+  return m.get(k);
+}
 // 箱 (正面・側面に壁の絵、上は屋上の色)。mk(rx, ry) は壁の素材を作る関数、bay はスパンの幅 (m)、fl は階の高さ (m)
 function wallBox(grp, w, h, d, x, y, z, mk, bay = 4, fl = 5, top = '#7d7a70', ry = 0) {
   const ny = Math.max(1, Math.round(h / fl));
-  const mz = mk(Math.max(1, Math.round(w / bay)), ny), mx = mk(Math.max(1, Math.round(d / bay)), ny), mt = lam(null, top);
+  const mz = memo(mk, Math.max(1, Math.round(w / bay)), ny), mx = memo(mk, Math.max(1, Math.round(d / bay)), ny), mt = memo(lam, null, top);
   const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), [mx, mx, mt, mt, mz, mz]);
   m.position.set(x, y + h / 2, z); m.rotation.y = ry;
   grp.add(m);
   return m;
 }
 function roofMesh(grp, L, W, H, x, y, z, ry = 0, hip = 0, tex = null, color = '#ffffff') {
-  const t = tex || slateTex();
-  const m = new THREE.Mesh(gableGeo(L, W, H, hip), lam(t, color, { side: THREE.DoubleSide }));
+  const m = new THREE.Mesh(gableGeo(L, W, H, hip), tex ? lam(tex, color, { side: THREE.DoubleSide }) : memo(() => lam(slateTex(), color, { side: THREE.DoubleSide }), color));
   m.position.set(x, y, z); m.rotation.y = ry;
   grp.add(m);
   return m;
@@ -107,8 +114,10 @@ function rockTex(base, rx, ry, bands = null) {
 }
 
 // ---------- ゴシックの大聖堂 (共通の部品) ----------
+const GOTH = (rx, ry) => lam(gothicTex(rx, ry, { tall: true }));
+const GOTHO = (rx, ry) => lam(gothicTex(rx, ry, { tall: true, open: true }));
 function gothicNave(grp, b, L, W, H, z, roofH, stone) {
-  wallBox(grp, W, H, L, 0, 0, z, (rx, ry) => lam(gothicTex(rx, ry, { tall: true })), 7, H, '#8a8676');
+  wallBox(grp, W, H, L, 0, 0, z, GOTH, 7, H, '#8a8676');
   roofMesh(grp, L, W + 1.5, roofH, 0, H, z, Math.PI / 2);
   for (let k = 0; k < Math.floor(L / 9); k++) for (const sx of [-1, 1]) {
     const zz = z + L / 2 - 6 - k * 9;
@@ -125,27 +134,27 @@ export const LM_WEST = {
     const S = '#d3cab6', CU = CUPRUM, IRON = '#2a2d31';
     // 身廊と翼廊 (切妻の屋根)
     gothicNave(grp, b, 120, 32, 30, -72, 20, S);
-    wallBox(grp, 70, 28, 24, 0, 0, -60, (rx, ry) => lam(gothicTex(rx, ry, { tall: true })), 7, 28);
+    wallBox(grp, 70, 28, 24, 0, 0, -60, GOTH, 7, 28);
     roofMesh(grp, 70, 25.5, 18, 0, 28, -60, 0);
     // 正面 (西のファサード)
-    wallBox(grp, 44, 40, 6, 0, 0, 0, (rx, ry) => lam(gothicTex(rx, ry, { tall: true })), 6.3, 14);
+    wallBox(grp, 44, 40, 6, 0, 0, 0, GOTH, 6.3, 14);
     for (let k = -3; k <= 3; k++) { b.cone(1.8, 12 + (k % 2 ? 0 : 6), S, k * 6.4, 46 + (k % 2 ? 0 : 3), 3.2, 4); b.box(1.4, 12, 1.4, S, k * 6.4, 34, 3.6); }
     b.cone(9, 16, S, 0, 49, 3.2, 3);
     b.add(new THREE.CylinderGeometry(6, 6, 0.6, 24), '#5a4e70', 0, 26, 3.4, Math.PI / 2, 0, 0);
     b.add(new THREE.CylinderGeometry(6.6, 6.6, 0.4, 24), S, 0, 26, 3.2, Math.PI / 2, 0, 0);
     for (const [x, w] of [[0, 9], [-13, 6], [13, 6]]) { b.box(w + 3, 15, 1.2, '#c4b9a2', x, 7.5, 3.6); b.box(w, 12, 1.4, '#2f2a26', x, 6, 3.8); b.cone(w * 0.62, 8, '#c4b9a2', x, 18, 3.6, 3); }
     // サン・ロマン塔 (左): スレートのとがった屋根
-    wallBox(grp, 14, 62, 14, -30, 0, -1, (rx, ry) => lam(gothicTex(rx, ry, { tall: true, open: true })), 7, 15.5);
+    wallBox(grp, 14, 62, 14, -30, 0, -1, GOTHO, 7, 15.5);
     b.add(new THREE.CylinderGeometry(0.4, 9.6, 26, 4, 1), SLATE, -30, 75, -1, 0, Math.PI / 4, 0);
     for (const [dx, dz] of [[-6, -6], [6, -6], [-6, 6], [6, 6]]) b.cone(1.2, 8, S, -30 + dx, 66, -1 + dz, 4);
     // バターの塔 (右): 八角形の王冠
-    wallBox(grp, 16, 56, 16, 30, 0, -1, (rx, ry) => lam(gothicTex(rx, ry, { tall: true })), 8, 14);
+    wallBox(grp, 16, 56, 16, 30, 0, -1, GOTH, 8, 14);
     const oct = new THREE.Mesh(new THREE.CylinderGeometry(7.2, 7.6, 18, 8, 1, true), lam(gothicTex(8, 1, { tall: true, open: true }), '#ffffff', { side: THREE.DoubleSide }));
     oct.position.set(30, 65, -1); grp.add(oct);
     for (let k = 0; k < 8; k++) { const a = (k / 8) * Math.PI * 2; b.cone(1.0, 7, S, 30 + Math.cos(a) * 7.4, 77.5, -1 + Math.sin(a) * 7.4, 4); }
     for (const [dx, dz] of [[-8, -8], [8, -8], [-8, 8], [8, 8]]) { b.box(1.6, 10, 1.6, S, 30 + dx, 61, -1 + dz); b.cone(1.4, 8, S, 30 + dx, 70, -1 + dz, 4); }
     // 交差部の塔 + 緑青の小塔 + 鋳鉄の尖塔 (151m)
-    wallBox(grp, 18, 34, 18, 0, 36, -60, (rx, ry) => lam(gothicTex(rx, ry, { tall: true, open: true })), 6, 17);
+    wallBox(grp, 18, 34, 18, 0, 36, -60, GOTHO, 6, 17);
     for (const [dx, dz] of [[-9, -9], [9, -9], [-9, 9], [9, 9]]) { b.cyl(1.6, 1.8, 16, CU, dx, 78, -60 + dz, 8); b.cone(1.9, 12, CU, dx, 92, -60 + dz, 8); }
     b.cyl(7, 8.5, 14, CU, 0, 77, -60, 8);
     const spire = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 6.2, 68, 8, 1, true), new THREE.MeshLambertMaterial({ map: latticeTex(), color: IRON, alphaTest: 0.4, side: THREE.DoubleSide }));
@@ -236,11 +245,11 @@ export const LM_WEST = {
     const grp = new THREE.Group(), b = new Builder();
     const S = '#ded6c4';
     gothicNave(grp, b, 110, 30, 32, -62, 20, S);
-    wallBox(grp, 50, 44, 6, 0, 0, 0, (rx, ry) => lam(gothicTex(rx, ry, { tall: true })), 6, 14.5);
+    wallBox(grp, 50, 44, 6, 0, 0, 0, GOTH, 6, 14.5);
     for (const [x, w] of [[0, 10], [-17, 7], [17, 7]]) { b.box(w + 3, 18, 1.2, '#cfc6b1', x, 9, 3.6); b.box(w, 14, 1.4, '#2f2a26', x, 7, 3.8); b.cone(w * 0.7, 10, '#cfc6b1', x, 21, 3.6, 3); }
     b.add(new THREE.CylinderGeometry(5.5, 5.5, 0.6, 24), '#5a4e70', 0, 31, 3.4, Math.PI / 2, 0, 0);
     for (const x of [-18, 18]) {
-      wallBox(grp, 15, 56, 15, x, 0, -1, (rx, ry) => lam(gothicTex(rx, ry, { tall: true, open: true })), 7.5, 14);
+      wallBox(grp, 15, 56, 15, x, 0, -1, GOTHO, 7.5, 14);
       // 王冠のような透かしの 2 段 (円い柱の輪)
       for (const [y, r, n] of [[56, 7.2, 16], [66, 5.4, 12]]) {
         b.cyl(r + 0.6, r + 0.6, 1, S, x, y, -1, 24);
@@ -378,12 +387,12 @@ export const LM_WEST = {
     const grp = new THREE.Group(), b = new Builder();
     const S = '#e3dccb';
     gothicNave(grp, b, 100, 28, 30, -55, 18, S);
-    wallBox(grp, 44, 38, 6, 0, 0, 0, (rx, ry) => lam(gothicTex(rx, ry, { tall: true })), 6, 12.5);
+    wallBox(grp, 44, 38, 6, 0, 0, 0, GOTH, 6, 12.5);
     for (const [x, w] of [[0, 10], [-15, 7], [15, 7]]) { b.box(w + 3, 17, 1.2, '#d6cdb9', x, 8.5, 3.6); b.box(w, 13, 1.4, '#2f2a26', x, 6.5, 3.8); b.cone(w * 0.75, 12, '#d6cdb9', x, 23, 3.6, 3); for (const dx of [-w / 2 - 1.2, w / 2 + 1.2]) b.cone(0.6, 6, S, x + dx, 22, 3.8, 4); }
     b.add(new THREE.CylinderGeometry(5, 5, 0.6, 24), '#5a4e70', 0, 28, 3.4, Math.PI / 2, 0, 0);
     for (let k = -3; k <= 3; k++) b.cone(0.9, 7, S, k * 6.2, 41.5, 3.2, 4);
     for (const x of [-17, 17]) {
-      wallBox(grp, 12, 56, 12, x, 0, -1, (rx, ry) => lam(gothicTex(rx, ry, { tall: true, open: true })), 6, 14);
+      wallBox(grp, 12, 56, 12, x, 0, -1, GOTHO, 6, 14);
       // ルネサンスのランタン: 八角形 + 丸屋根 + 小さな頂塔
       b.cyl(5.2, 5.6, 9, S, x, 60.5, -1, 8);
       for (let k = 0; k < 8; k++) { const a = (k / 8) * Math.PI * 2; b.box(0.7, 9, 0.7, '#d4cbb6', x + Math.cos(a) * 5.6, 60.5, -1 + Math.sin(a) * 5.6); }
@@ -476,8 +485,9 @@ export const LM_WEST = {
     b.cyl(3.6, 4.2, 10, S, -95, 31, -40, 8); b.add(new THREE.CylinderGeometry(0.2, 4.2, 22, 8, 1), S, -95, 47, -40);
     for (let k = 0; k < 8; k++) { const a = (k / 8) * Math.PI * 2; b.cone(0.5, 4, S, -95 + Math.cos(a) * 4.6, 38, -40 + Math.sin(a) * 4.6, 4); }
     // 岸壁と白い家並み
+    const tiles = tileTex();
     const quay = (rx, ry) => lam(classicTex(rx, ry, { stone: '#ece6d6', tall: 0.5, frame: '#ffffff' }));
-    for (let k = 0; k < 8; k++) { const x = -70 + k * 18; wallBox(grp, 17, 14, 12, x, 1.5, -60, quay, 4, 4.6); roofMesh(grp, 17, 12.5, 5, x, 15.5, -60, 0, 0, tileTex()); }
+    for (let k = 0; k < 8; k++) { const x = -70 + k * 18; wallBox(grp, 17, 14, 12, x, 1.5, -60, quay, 4, 4.6); roofMesh(grp, 17, 12.5, 5, x, 15.5, -60, 0, 0, tiles); }
     b.box(300, 1.6, 20, '#cfc5ad', 0, 0.8, -46);
     for (let k = 0; k < 7; k++) { const x = -50 + k * 15, z = -20 + (k % 2) * 8; b.box(3, 1.4, 9, '#ffffff', x, 0.9, z); b.cyl(0.1, 0.12, 12, '#cccccc', x, 7, z, 4); b.add(new THREE.ConeGeometry(2.4, 9, 3), '#f5f5f5', x + 1.2, 6, z, 0, 0, 0, 0.1, 1, 1); }
     grp.add(b.mesh());
@@ -599,13 +609,15 @@ export const LM_WEST = {
       const R = () => ((a = (a * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
       for (let k = 0; k < 9; k++) { g.fillStyle = R() < 0.6 ? '#6b3a22' : '#2a1d16'; g.beginPath(); g.ellipse(R() * W, R() * H, 8 + R() * 18, 6 + R() * 12, R() * 3, 0, Math.PI * 2); g.fill(); }
     });
+    const white = lam(null, '#f4efe6'), dark = lam(null, '#4a2a1a'), pink = lam(null, '#e8b4a4'), hornM = lam(null, '#e8dcc0');
+    const pats = [lam(patch(5)), lam(patch(82)), lam(patch(159))];
     for (let k = 0; k < 7; k++) {
-      const cow = new THREE.Group(), mat = lam(patch(k * 77 + 5)), white = lam(null, '#f4efe6'), dark = lam(null, '#4a2a1a'), pink = lam(null, '#e8b4a4');
+      const cow = new THREE.Group(), mat = pats[k % 3];
       const body = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 12), mat); body.scale.set(0.75, 0.72, 1.25); body.position.y = 1.25; cow.add(body);
       const hip = new THREE.Mesh(new THREE.BoxGeometry(1.3, 1.0, 1.4), mat); hip.position.set(0, 1.35, -0.6); cow.add(hip);
       const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.5, 0.9, 10), mat); neck.position.set(0, 1.55, 1.25); neck.rotation.x = 1.0; cow.add(neck);
       const head = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.55, 0.75), white); head.position.set(0, 1.45 - (k % 2) * 0.6, 1.75); head.rotation.x = 0.5 + (k % 2) * 0.6; cow.add(head);
-      for (const s of [-1, 1]) { const eye = new THREE.Mesh(new THREE.SphereGeometry(0.13, 8, 6), dark); eye.position.set(s * 0.22, 0.12, 0.05); head.add(eye); const ear = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.08, 0.14), mat); ear.position.set(s * 0.35, 0.2, -0.2); head.add(ear); const horn = new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.22, 5), lam(null, '#e8dcc0')); horn.position.set(s * 0.16, 0.32, -0.25); head.add(horn); }
+      for (const s of [-1, 1]) { const eye = new THREE.Mesh(new THREE.SphereGeometry(0.13, 8, 6), dark); eye.position.set(s * 0.22, 0.12, 0.05); head.add(eye); const ear = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.08, 0.14), mat); ear.position.set(s * 0.35, 0.2, -0.2); head.add(ear); const horn = new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.22, 5), hornM); horn.position.set(s * 0.16, 0.32, -0.25); head.add(horn); }
       const muzzle = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.3, 0.2), pink); muzzle.position.set(0, -0.12, 0.42); head.add(muzzle);
       for (const [x, z] of [[-0.42, 0.75], [0.42, 0.75], [-0.42, -0.95], [0.42, -0.95]]) { const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.11, 1.0, 8), white); leg.position.set(x, 0.5, z); cow.add(leg); const hoof = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.12, 0.22), dark); hoof.position.set(x, 0.06, z); cow.add(hoof); }
       const udder = new THREE.Mesh(new THREE.SphereGeometry(0.28, 8, 6), pink); udder.position.set(0, 0.62, -0.7); cow.add(udder);
