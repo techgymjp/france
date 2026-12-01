@@ -10,12 +10,12 @@ export function setLang(l) { if (!LANGS.includes(l)) return; lang = l; try { loc
 
 const D = {
   ja: {
-    docTitle: 'ツール・ド・フランス ライド',
+    docTitle: 'フランス一周ライド',
     loading: '読み込んでいます…',
-    titleH1: 'ツール・ド・フランス<br><span>全21ステージ ライド</span>',
+    titleH1: 'フランス一周ライド<br><span>全21ステージ</span>',
     sub: 'バルセロナからパリまで、2026年の全21ステージを<b>1/10の距離</b>で走破しよう。<br>前を走る大集団を、何人抜けるか！',
     cont: 'つづきから', choose: 'ステージを選ぶ', howto: '遊び方', reset: '記録を消す', lang: '言語 / Language',
-    credit: 'コースは2026年大会の公式発表ルート (スタート・ゴール・距離・主な峠) をもとに再構成したものです。チーム・選手は架空です。<br>本ゲームは非公式のファンメイド作品で、A.S.O.・ツール・ド・フランスとは関係ありません。',
+    credit: 'コースは2026年に行われたフランス一周の自転車レースの公開ルート (スタート・ゴール・距離・主な峠) をもとに再構成したものです。チーム・選手は架空です。<br>本ゲームは非公式のファンメイド作品で、実在の大会やその主催者とは関係ありません。',
     selTitle: 'ステージを選ぶ', toTitle: 'タイトルへ', back: 'もどる', start: 'スタート',
     howtoBody: `<h2>遊び方</h2>
   <table class="keys">
@@ -54,7 +54,7 @@ const D = {
     resTime: 'タイム {t}', resPassed: '抜いた人 <b>{p} / {total}</b> 人', resCrashes: '落車 {n} 回', resKom: '山岳賞 {list}', komItem: '{name} {rank}位{pts}', sep: '、',
     resPts: 'ポイント +{pts}（中間{s}・ゴール +{f}）', none: 'なし', sprintRank: ' {rank}位',
     jWins: 'ステージ優勝 {n}', jPts: 'ポイント {n}', jKom: '山岳 {n}', jPassed: '抜いた人 {n}',
-    totalLine: 'ここまでの成績（{n}/21 ステージ）　合計タイム {t}', paris: '🏆 パリ・シャンゼリゼに到着！ ツール・ド・フランス完走おめでとう！',
+    totalLine: 'ここまでの成績（{n}/21 ステージ）　合計タイム {t}', paris: '🏆 パリ・シャンゼリゼに到着！ フランス一周を完走、おめでとう！',
     toFinish: 'ゴールまで {km}km', toClimb: '{name}（{cat}）まで {km}km', toSprint: '中間スプリントまで {km}km',
     gradeUp: '上り {g}%', gradeDown: '下り {g}%',
     ahead: '前の{kind}（{n}人）まで {m}m', nobody: '前には誰もいない！',
@@ -66,12 +66,12 @@ const D = {
     km: '{n}km',
   },
   en: {
-    docTitle: 'Tour de France Ride',
+    docTitle: 'Pedal Across France',
     loading: 'Loading…',
-    titleH1: 'Tour de France<br><span>All 21 Stages Ride</span>',
-    sub: 'Ride all 21 stages of the 2026 Tour, from Barcelona to Paris, at <b>1/10 of the distance</b>.<br>How many riders in the bunch ahead can you pass?',
+    titleH1: 'Pedal Across France<br><span>All 21 Stages</span>',
+    sub: 'Ride all 21 stages of the 2026 race around France, from Barcelona to Paris, at <b>1/10 of the distance</b>.<br>How many riders in the bunch ahead can you pass?',
     cont: 'Continue', choose: 'Choose a stage', howto: 'How to play', reset: 'Erase records', lang: 'Language',
-    credit: 'Courses are rebuilt from the official 2026 route announcement (start, finish, distance and main climbs). Teams and riders are fictional.<br>This is an unofficial fan-made game, not affiliated with A.S.O. or the Tour de France.',
+    credit: 'Courses are rebuilt from the published route of the 2026 cycling race around France (start, finish, distance and main climbs). Teams and riders are fictional.<br>This is an unofficial fan-made game, not affiliated with any real race or its organisers.',
     selTitle: 'Choose a stage', toTitle: 'Title', back: 'Back', start: 'Start',
     howtoBody: `<h2>How to play</h2>
   <table class="keys">
@@ -110,7 +110,7 @@ const D = {
     resTime: 'Time {t}', resPassed: 'Riders passed <b>{p} / {total}</b>', resCrashes: 'Crashes {n}', resKom: 'KOM {list}', komItem: '{name} {rank}{pts}', sep: ', ',
     resPts: 'Points +{pts} (sprint{s} · finish +{f})', none: ' none', sprintRank: ' {rank}',
     jWins: 'Stage wins {n}', jPts: 'Points {n}', jKom: 'KOM {n}', jPassed: 'Passed {n}',
-    totalLine: 'So far ({n}/21 stages) · Total time {t}', paris: '🏆 You made it to the Champs-Élysées! Congratulations on finishing the Tour de France!',
+    totalLine: 'So far ({n}/21 stages) · Total time {t}', paris: '🏆 You made it to the Champs-Élysées! Congratulations on riding all the way around France!',
     toFinish: '{km} km to the finish', toClimb: '{km} km to {name} ({cat})', toSprint: '{km} km to the sprint',
     gradeUp: 'Up {g}%', gradeDown: 'Down {g}%',
     ahead: '{kind} ahead ({n}): {m} m', nobody: 'Nobody ahead!',
@@ -122,12 +122,12 @@ const D = {
     km: '{n} km',
   },
   fr: {
-    docTitle: 'Tour de France – La Course',
+    docTitle: 'La France à vélo',
     loading: 'Chargement…',
-    titleH1: 'Tour de France<br><span>Les 21 étapes</span>',
-    sub: 'De Barcelone à Paris, roulez les 21 étapes du Tour 2026 <b>au 1/10e de la distance</b>.<br>Combien de coureurs du peloton allez-vous dépasser ?',
+    titleH1: 'La France à vélo<br><span>Les 21 étapes</span>',
+    sub: 'De Barcelone à Paris, roulez les 21 étapes de la course autour de la France 2026 <b>au 1/10e de la distance</b>.<br>Combien de coureurs du peloton allez-vous dépasser ?',
     cont: 'Continuer', choose: 'Choisir une étape', howto: 'Comment jouer', reset: 'Effacer les records', lang: 'Langue',
-    credit: 'Parcours reconstitués d’après le tracé officiel 2026 (départ, arrivée, distance et principales ascensions). Équipes et coureurs fictifs.<br>Jeu non officiel réalisé par des fans, sans lien avec A.S.O. ni le Tour de France.',
+    credit: 'Parcours reconstitués d’après le tracé publié de la course cycliste autour de la France 2026 (départ, arrivée, distance et principales ascensions). Équipes et coureurs fictifs.<br>Jeu non officiel réalisé par des fans, sans lien avec une course réelle ni ses organisateurs.',
     selTitle: 'Choisir une étape', toTitle: 'Accueil', back: 'Retour', start: 'Départ',
     howtoBody: `<h2>Comment jouer</h2>
   <table class="keys">
@@ -166,7 +166,7 @@ const D = {
     resTime: 'Temps {t}', resPassed: 'Coureurs dépassés <b>{p} / {total}</b>', resCrashes: 'Chutes {n}', resKom: 'Montagne {list}', komItem: '{name} {rank}{pts}', sep: ', ',
     resPts: 'Points +{pts} (sprint{s} · arrivée +{f})', none: ' aucun', sprintRank: ' {rank}',
     jWins: 'Victoires {n}', jPts: 'Points {n}', jKom: 'Montagne {n}', jPassed: 'Dépassés {n}',
-    totalLine: 'Bilan ({n}/21 étapes) · Temps total {t}', paris: '🏆 Arrivée sur les Champs-Élysées ! Bravo, vous avez terminé le Tour de France !',
+    totalLine: 'Bilan ({n}/21 étapes) · Temps total {t}', paris: '🏆 Arrivée sur les Champs-Élysées ! Bravo, vous avez fait le tour de la France à vélo !',
     toFinish: 'Arrivée dans {km} km', toClimb: '{name} ({cat}) dans {km} km', toSprint: 'Sprint dans {km} km',
     gradeUp: 'Montée {g} %', gradeDown: 'Descente {g} %',
     ahead: '{kind} devant ({n}) : {m} m', nobody: 'Personne devant !',
