@@ -66,7 +66,7 @@ npm run android:open
 - `js/stages.js` 21ステージのデータ ／ `js/course.js` 高低図と道の形 ／ `js/race.js` 選手・当たり判定・セーブ（描画なし、node でも動く）
 - `js/world.js` 3D の景色 ／ `js/models.js` 選手・名所のモデル ／ `js/main.js` 画面・操作・セーブ ／ `js/audio.js` 効果音・BGM ／ `js/people.js` 選手と観客のモデル ／ `js/buildings.js` 町並み ／ `js/trees.js` 木 ／ `js/i18n.js` 日本語・英語・フランス語の文言
 
-チーム・選手は架空です。本作は非公式のファンメイド作品で、実在の大会やその主催者とは関係ありません。大会名・ロゴなどの商標は使っていません。three.js は MIT ライセンス（`vendor/three.LICENSE`）。
+チーム・選手は架空です。本作はオリジナル作品で、実在の自転車レース大会やその主催者とは関係ありません。大会名・ロゴなどの商標は使っていません。three.js は MIT ライセンス（`vendor/three.LICENSE`）。
 
 ## BGM
 

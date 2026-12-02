@@ -15,7 +15,7 @@ const D = {
     titleH1: 'フランス自転車大冒険<br><span>全21ステージ</span>',
     sub: 'パリ郊外からノルマンディー、ピレネー、アルプスを回ってパリへ。フランスをぐるりと一周する全21ステージを<b>1/10の距離</b>で走破しよう。<br>前を走る大集団を、何人抜けるか！',
     cont: 'つづきから', choose: 'ステージを選ぶ', howto: '遊び方', reset: '記録を消す', lang: '言語 / Language',
-    credit: 'コースは実在の地名・峠・名所をもとにしたオリジナルのルートです（実在の大会のルートではありません）。チーム・選手は架空です。<br>本ゲームは非公式のファンメイド作品で、実在の大会やその主催者とは関係ありません。',
+    credit: 'コースは実在の地名・峠・名所をもとにしたオリジナルのルートです（実在の大会のルートではありません）。チーム・選手は架空です。<br>本ゲームはオリジナル作品で、実在の自転車レース大会やその主催者とは関係ありません。',
     selTitle: 'ステージを選ぶ', toTitle: 'タイトルへ', back: 'もどる', start: 'スタート',
     howtoBody: `<h2>遊び方</h2>
   <table class="keys">
@@ -75,7 +75,7 @@ const D = {
     titleH1: 'Pedal Across France<br><span>All 21 Stages</span>',
     sub: 'From the outskirts of Paris through Normandy, the Pyrenees and the Alps and back to Paris: ride 21 stages all the way around France at <b>1/10 of the distance</b>.<br>How many riders in the bunch ahead can you pass?',
     cont: 'Continue', choose: 'Choose a stage', howto: 'How to play', reset: 'Erase records', lang: 'Language',
-    credit: 'The route is original, built from real places, climbs and landmarks (it is not the route of any real race). Teams and riders are fictional.<br>This is an unofficial fan-made game, not affiliated with any real race or its organisers.',
+    credit: 'The route is original, built from real places, climbs and landmarks (it is not the route of any real race). Teams and riders are fictional.<br>This is an original game, not affiliated with any real cycling race or its organisers.',
     selTitle: 'Choose a stage', toTitle: 'Title', back: 'Back', start: 'Start',
     howtoBody: `<h2>How to play</h2>
   <table class="keys">
@@ -135,7 +135,7 @@ const D = {
     titleH1: 'À Vélo à Travers la France<br><span>Les 21 étapes</span>',
     sub: 'De la banlieue parisienne à Paris en passant par la Normandie, les Pyrénées et les Alpes : faites le tour de l’Hexagone en 21 étapes <b>au 1/10e de la distance</b>.<br>Combien de coureurs du peloton allez-vous dépasser ?',
     cont: 'Continuer', choose: 'Choisir une étape', howto: 'Comment jouer', reset: 'Effacer les records', lang: 'Langue',
-    credit: 'Parcours original, construit à partir de lieux, de cols et de monuments réels (ce n’est le parcours d’aucune course réelle). Équipes et coureurs fictifs.<br>Jeu non officiel réalisé par des fans, sans lien avec une course réelle ni ses organisateurs.',
+    credit: 'Parcours original, construit à partir de lieux, de cols et de monuments réels (ce n’est le parcours d’aucune course réelle). Équipes et coureurs fictifs.<br>Jeu original, sans lien avec une course cycliste réelle ni ses organisateurs.',
     selTitle: 'Choisir une étape', toTitle: 'Accueil', back: 'Retour', start: 'Départ',
     howtoBody: `<h2>Comment jouer</h2>
   <table class="keys">
