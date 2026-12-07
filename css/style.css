@@ -177,3 +177,7 @@ body.touch #pauseBtn, body.touch #muteBtn { width: 40px; height: 40px; font-size
 #redo .note { margin: 8px 0; }
 /* アプリ版: バナー広告 (画面の下、高さ 50) が出ているときは、パネルを上に寄せてボタンが隠れないように */
 body.banner .panel { top: calc(50% - 30px); max-height: calc(100vh - 84px); max-height: calc(100dvh - 84px); }
+/* Web 版だけの Google Play へのリンク (アプリ用のビルドでは HTML ごと取り除く) */
+.store-link { display: inline-flex; align-items: center; gap: 8px; margin: 10px auto 4px; padding: 8px 18px; border-radius: 10px; background: #000; border: 1px solid rgba(255, 255, 255, 0.55); color: #fff; font-size: 14px; font-weight: bold; text-decoration: none; }
+.store-link .gp { color: #3ddc84; font-size: 13px; }
+.store-link:hover { background: #1a1a1a; }
