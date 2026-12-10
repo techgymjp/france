@@ -136,8 +136,23 @@ export const STAGES = [
     marks: [[0.6, 'chantilly', 1, 380], [98, 'sacrecoeur', -1, 420], [106, 'arc', 1, 0], [112, 'louvre', -1, 260], [114, 'river', 1, 5], [114.5, 'notredame', 1, 320], [119.6, 'eiffel', 1, 380]],
     sprint: 100, desc: 'いよいよ最終日。凱旋門をくぐり、ルーヴル美術館、セーヌ川とノートルダム大聖堂を横目に、エッフェル塔の下で最後のスプリント！',
   },
+  // ---- スペシャルステージ (最初から遊べる。本編の進み具合・累計には入らない) ----
+  {
+    no: 22, special: 'alpe', region: 'アルプス', from: 'ル・ブール＝ドアザン', to: 'ラルプ・デュエズ', type: 'itt', kind: 'climbTT', km: 14.4, scene: 'oisans', roadW: 6.5, curvy: 1.3,
+    pts: [[0, 720], [0.6, 724], [14.4, 1850, 'ラルプ・デュエズ', 'HC']],
+    city: [[0, 0.8], [13.9, 14.4]], marks: [[0.3, 'church', 1, 160], [10.6, 'church', -1, 120], [14.2, 'skistation', 1, 80]],
+    hairpins: [[0.8, 14.1, 21]],
+    desc: '伝説の峠だけを走るヒルクライム・タイムトライアル。ふもとのル・ブール＝ドアザンから、番号つきの「21のヘアピン」をのぼってラルプ・デュエズの頂上ゴールへ（13.8km・平均8.1%）。実際の距離に換算したタイムで記録に挑戦！',
+  },
+  {
+    no: 23, special: 'saitama', region: 'さいたま', from: 'さいたま新都心', to: 'さいたまスーパーアリーナ', type: 'flat', kind: 'criterium', km: 30, scene: 'saitama', roadW: 10, curvy: 0.9,
+    pts: [[0, 12], [8, 14], [15, 11], [22, 13], [30, 12]],
+    city: [[0, 30]], marks: [[0.4, 'superarena', 1, 110], [3, 'shintoshin', -1, 120], [7, 'keyaki', 1, 90], [11, 'torii', -1, 30], [14.6, 'superarena', -1, 110], [18, 'shintoshin', 1, 130], [22, 'keyaki', -1, 90], [26, 'torii', 1, 30], [29.5, 'superarena', 1, 110]],
+    sprint: 15, desc: '日本・さいたま新都心の街を駆け抜けるクリテリウム。ビルに囲まれた広い道を、スーパーアリーナの前を何度も通りながら走る。ゴールはアリーナ前の大集団スプリント！',
+  },
 ];
 
 // カテゴリの表示名
 export const CAT_NAME = { HC: '超級', 1: '1級', 2: '2級', 3: '3級', 4: '4級' };
+export const MAIN_STAGES = 21; // 本編のステージ数 (この先はスペシャルステージ)
 export const TYPE_NAME = { flat: '平坦', hilly: '丘陵', mountain: '山岳', itt: '個人TT', ttt: 'チームTT' };

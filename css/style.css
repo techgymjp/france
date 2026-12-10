@@ -37,6 +37,9 @@ button.stage .ty { display: inline-block; font-size: 10.5px; padding: 0 6px; bor
 button.stage .ty.mountain { background: #8a2b1d; } button.stage .ty.extreme { background: #5a0f2e; } button.stage .ty.hilly, button.stage .ty.rolling { background: #8a5a1d; } button.stage .ty.flat { background: #1d6a3a; } button.stage .ty.flatSprint, button.stage .ty.finalSprint { background: #1d4fa3; }
 button.stage:disabled { opacity: 0.35; cursor: default; }
 button.stage.cur { border-color: #ffd400; }
+.spHead { grid-column: 1 / -1; margin: 12px 0 2px; font-weight: 700; color: #7fd6ff; font-size: 14px; }
+button.stage.sp { border-color: #7fd6ff; background: rgba(127, 214, 255, 0.1); }
+button.stage .ty.climbTT { background: #8a2b1d; } button.stage .ty.criterium { background: #1d4fa3; }
 
 #introHead { line-height: 1.5; }
 #introHead .no { font-size: 13px; color: #ffd400; letter-spacing: 0.1em; }

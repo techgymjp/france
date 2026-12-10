@@ -45,6 +45,7 @@ const P = {
   chamonix: { sky: ['#2672d6', '#cde3f7'], fog: '#cfdfec', fogFar: 14000, amp: 55, lift: 0.3, peaks: [1800, 3600, true, '#6c717b', 1.6], fields: ['#6f964a', '#80a356', '#93a85f'], trees: [['fir', 0.6], ['larch', 0.25]], houses: 'chalet', snow: 220, rock: '#85827a', treeLine: 200 },
   champagne: { sky: ['#4f96e0', '#dce9f4'], fog: '#dfe6ec', fogFar: 6000, amp: 10, lift: 0.03, peaks: null, fields: ['#7e9d4a', '#d9cfae', '#a7ad5e', '#c8bf8e'], trees: [['vine', 0.7], ['broad', 0.2]], houses: 'champagne' },
   lorraine: { sky: ['#5292d8', '#dbe7f2'], fog: '#dbe4ec', fogFar: 6000, amp: 9, lift: 0.02, peaks: null, fields: ['#86a84f', '#c9b866', '#9fb35a', '#6f9442'], trees: [['broad', 0.45], ['fir', 0.15]], houses: 'lorraine' },
+  saitama: { sky: ['#4f98e2', '#dbe9f5'], fog: '#dde6ee', fogFar: 5500, amp: 3, lift: 0.01, peaks: null, fields: ['#7f9a5a', '#90a46a', '#9fa58c'], trees: [['broad', 0.25]], houses: 'jp' },
   paris: { sky: ['#4a92de', '#dde9f4'], fog: '#dbe3ea', fogFar: 5500, amp: 5, lift: 0.01, peaks: null, fields: ['#7fa24c', '#b9b062', '#90ab55'], trees: [['broad', 0.3], ['plane', 0]], houses: 'paris' },
 };
 

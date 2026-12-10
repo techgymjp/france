@@ -39,15 +39,16 @@ const D = {
     getPlay: 'Google Play でダウンロード', privacy: 'プライバシーポリシー', privacyUrl: 'https://techgym.jp/privacy-policy/', adSettings: '広告の設定',
     redoWatch: '▶ 広告を見て、落車の前から走り直す', redoNote: '落車をなかったことにして、少し前から走り直せます（このステージであと {n} 回）', redoNext: 'このまま再スタート（{s}）', redoLoading: '広告を読み込んでいます…', redoFail: '広告を読み込めませんでした', resRedo: 'やり直し {n} 回', shareRedo: '（やり直し {n} 回）',
     next: '次のステージへ', retry: 'もう一度', share: 'シェアする', copied: '結果をコピーしました',
-    shareText: '{game} 第{no}ステージ {route}\n{rank} ({passed}/{total}人抜き) タイム {time} {stars}',
+    shareText: '{game} {stage} {route}\n{rank} ({passed}/{total}人抜き) タイム {time} {stars}',
     shareFinal: '\n🏆 全21ステージ完走！',
     lblPassed: '抜いた人', lblRank: '順位', lblStamina: '体力', brake: 'ブレーキ', dash: 'ダッシュ', draft: 'スリップストリーム',
+    spStage: 'スペシャルステージ', spHead: 'スペシャルステージ（最初から挑戦できます）', spBest: '自己ベスト {t}', realTime: '実際の距離に換算したタイム <b>{t}</b>', shareReal: '\n実距離換算タイム {t}', spNote: 'スペシャルステージの成績は、本編の累計には入りません',
     stageN: '第{no}ステージ', rankN: '{n}位',
-    contInfo: '第{no}ステージ {from} → {to}　{km}km 地点から',
+    contInfo: '{stage} {from} → {to}　{km}km 地点から',
     tourSummary: '完走 {n} / 21 ステージ　ステージ優勝 {wins}　抜いた人 合計 {passes} 人',
     realDist: '実際の距離 {km} km → ゲームでは {g} km（1/10）',
     climbInfo: '{cat} {name}（{at}km地点・{len}km・{avg}%）', sprintAt: '中間スプリント {at}km地点',
-    building: '第{no}ステージのコースを作っています…', resumeFlash: '第{no}ステージ　つづきから',
+    building: '{stage}のコースを作っています…', resumeFlash: '{stage}　つづきから',
     confirmReset: 'クリアの記録とセーブを消しますか？',
     noStamina: '体力切れ！', feed: '補給成功！<small>サコッシュを受け取って体力満タン</small>', graze: '接触！', respawn: '再スタート！',
     crash: '落車！<small>{by}…その地点から再スタート</small>',
@@ -64,7 +65,7 @@ const D = {
     ahead: '前の{kind}（{n}人）まで {m}m', nobody: '前には誰もいない！',
     k_break: '逃げ集団', k_chase: '追走集団', k_peloton: 'メイン集団', k_grupetto: 'グルペット', k_solo: '選手', k_ttt: 'チーム', k_pack: '集団',
     ptsLine: '山岳 {k}pt ／ ポイント {p}pt',
-    climbFlash: '{cat}山岳 {name}<small>{len}km・平均 {avg}%</small>', lastKm: '残り 1 km！', startFlash: '第{no}ステージ<small>{from} → {to}</small>',
+    climbFlash: '{cat}山岳 {name}<small>{len}km・平均 {avg}%</small>', lastKm: '残り 1 km！', startFlash: '{stage}<small>{from} → {to}</small>',
     signStart: 'DÉPART  スタート', signFinish: 'ARRIVÉE  ゴール', signKmLeft: '残り {k} km', signKom: '山岳賞 {cat}', signSummit: '頂上まで {k} km\n{g}%',
     signSprint: 'SPRINT  中間スプリント', signFeed: '補給所\nRAVITAILLEMENT', flamme: '残り 1 km', painted: ['がんばれ！', '頂上まであと少し'],
     km: '{n}km',
@@ -99,15 +100,16 @@ const D = {
     getPlay: 'Get it on Google Play', privacy: 'Privacy policy', privacyUrl: 'https://techgym.jp/privacy-policy-en/', adSettings: 'Ad settings',
     redoWatch: '▶ Watch an ad to undo the crash', redoNote: 'Ride again from just before the crash ({n} left on this stage)', redoNext: 'Restart from here ({s})', redoLoading: 'Loading ad…', redoFail: 'The ad could not be loaded', resRedo: 'Retries {n}', shareRedo: ' (retries: {n})',
     next: 'Next stage', retry: 'Retry', share: 'Share', copied: 'Result copied to clipboard',
-    shareText: '{game} Stage {no} {route}\nFinished {rank} (passed {passed}/{total}) · Time {time} {stars}',
+    shareText: '{game} {stage} {route}\nFinished {rank} (passed {passed}/{total}) · Time {time} {stars}',
     shareFinal: '\n🏆 All 21 stages completed!',
     lblPassed: 'PASSED', lblRank: 'POS', lblStamina: 'Stamina', brake: 'Brake', dash: 'Dash', draft: 'Slipstream',
+    spStage: 'Special stage', spHead: 'Special stages (open from the start)', spBest: 'Personal best {t}', realTime: 'Time over the real distance <b>{t}</b>', shareReal: '\nReal-distance time {t}', spNote: 'Special stage results do not count toward the tour totals',
     stageN: 'Stage {no}', rankN: '#{n}',
-    contInfo: 'Stage {no} {from} → {to} — from km {km}',
+    contInfo: '{stage} {from} → {to} — from km {km}',
     tourSummary: 'Finished {n} / 21 stages · Stage wins {wins} · Riders passed {passes}',
     realDist: 'Real distance {km} km → {g} km in the game (1/10)',
     climbInfo: '{cat} {name} (km {at} · {len} km · {avg}%)', sprintAt: 'Intermediate sprint at km {at}',
-    building: 'Building the course for stage {no}…', resumeFlash: 'Stage {no} — continue',
+    building: 'Building the course: {stage}…', resumeFlash: '{stage} — continue',
     confirmReset: 'Erase your cleared stages and save data?',
     noStamina: 'Out of stamina!', feed: 'Feed!<small>Musette grabbed, stamina full</small>', graze: 'Contact!', respawn: 'Restart!',
     crash: 'Crash!<small>{by}… restarting from here</small>',
@@ -124,7 +126,7 @@ const D = {
     ahead: '{kind} ahead ({n}): {m} m', nobody: 'Nobody ahead!',
     k_break: 'Breakaway', k_chase: 'Chase group', k_peloton: 'Peloton', k_grupetto: 'Gruppetto', k_solo: 'Rider', k_ttt: 'Team', k_pack: 'Group',
     ptsLine: 'KOM {k} pts / Points {p} pts',
-    climbFlash: '{cat} {name}<small>{len} km · avg {avg}%</small>', lastKm: 'Last kilometre!', startFlash: 'Stage {no}<small>{from} → {to}</small>',
+    climbFlash: '{cat} {name}<small>{len} km · avg {avg}%</small>', lastKm: 'Last kilometre!', startFlash: '{stage}<small>{from} → {to}</small>',
     signStart: 'DÉPART  START', signFinish: 'ARRIVÉE  FINISH', signKmLeft: '{k} km to go', signKom: 'KOM {cat}', signSummit: 'Summit {k} km\n{g}%',
     signSprint: 'SPRINT', signFeed: 'FEED ZONE\nRAVITAILLEMENT', flamme: '1 km to go', painted: ['GO GO GO!', 'ALMOST THERE'],
     km: '{n} km',
@@ -159,15 +161,16 @@ const D = {
     getPlay: 'Disponible sur Google Play', privacy: 'Politique de confidentialité', privacyUrl: 'https://techgym.jp/privacy-policy-en/', adSettings: 'Paramètres des annonces',
     redoWatch: '▶ Regarder une pub pour annuler la chute', redoNote: 'Repartez juste avant la chute (encore {n} sur cette étape)', redoNext: 'Repartir d’ici ({s})', redoLoading: 'Chargement de la pub…', redoFail: 'Impossible de charger la pub', resRedo: 'Reprises {n}', shareRedo: ' (reprises : {n})',
     next: 'Étape suivante', retry: 'Rejouer', share: 'Partager', copied: 'Résultat copié',
-    shareText: '{game} Étape {no} {route}\nArrivée {rank} ({passed}/{total} dépassés) · Temps {time} {stars}',
+    shareText: '{game} {stage} {route}\nArrivée {rank} ({passed}/{total} dépassés) · Temps {time} {stars}',
     shareFinal: '\n🏆 Les 21 étapes terminées !',
     lblPassed: 'DÉPASSÉS', lblRank: 'PLACE', lblStamina: 'Énergie', brake: 'Frein', dash: 'Sprint', draft: 'Aspiration',
+    spStage: 'Étape spéciale', spHead: 'Étapes spéciales (ouvertes dès le début)', spBest: 'Record personnel {t}', realTime: 'Temps sur la distance réelle <b>{t}</b>', shareReal: '\nTemps sur la distance réelle {t}', spNote: 'Les étapes spéciales ne comptent pas dans le classement général',
     stageN: 'Étape {no}', rankN: '{n}e',
-    contInfo: 'Étape {no} {from} → {to} — au km {km}',
+    contInfo: '{stage} {from} → {to} — au km {km}',
     tourSummary: 'Étapes terminées {n} / 21 · Victoires {wins} · Coureurs dépassés {passes}',
     realDist: 'Distance réelle {km} km → {g} km dans le jeu (1/10e)',
     climbInfo: '{cat} {name} (km {at} · {len} km · {avg} %)', sprintAt: 'Sprint intermédiaire au km {at}',
-    building: 'Construction du parcours de l’étape {no}…', resumeFlash: 'Étape {no} — reprise',
+    building: 'Construction du parcours : {stage}…', resumeFlash: '{stage} — reprise',
     confirmReset: 'Effacer les étapes validées et la sauvegarde ?',
     noStamina: 'Plus d’énergie !', feed: 'Ravito !<small>Musette attrapée, énergie au maximum</small>', graze: 'Contact !', respawn: 'C’est reparti !',
     crash: 'Chute !<small>{by}… on repart d’ici</small>',
@@ -184,7 +187,7 @@ const D = {
     ahead: '{kind} devant ({n}) : {m} m', nobody: 'Personne devant !',
     k_break: 'Échappée', k_chase: 'Groupe de contre', k_peloton: 'Peloton', k_grupetto: 'Gruppetto', k_solo: 'Coureur', k_ttt: 'Équipe', k_pack: 'Groupe',
     ptsLine: 'Montagne {k} pts / Points {p} pts',
-    climbFlash: '{cat} {name}<small>{len} km · moyenne {avg} %</small>', lastKm: 'Flamme rouge !', startFlash: 'Étape {no}<small>{from} → {to}</small>',
+    climbFlash: '{cat} {name}<small>{len} km · moyenne {avg} %</small>', lastKm: 'Flamme rouge !', startFlash: '{stage}<small>{from} → {to}</small>',
     signStart: 'DÉPART', signFinish: 'ARRIVÉE', signKmLeft: '{k} km', signKom: 'GPM {cat}', signSummit: 'Sommet {k} km\n{g} %',
     signSprint: 'SPRINT', signFeed: 'RAVITAILLEMENT', flamme: 'Dernier km', painted: ['ALLEZ LES GARS !', 'COURAGE !'],
     km: '{n} km',
@@ -213,9 +216,9 @@ export const catName = (c) => CAT[lang][c] || c;
 
 // ステージの特徴 (表示用)
 const TYPE = {
-  ja: { flat: '平坦', hilly: '丘陵', mountain: '山岳', flatSprint: '平坦・スプリント', rolling: '起伏', extreme: '超山岳', finalSprint: '最終スプリント' },
-  en: { flat: 'Flat', hilly: 'Hilly', mountain: 'Mountain', flatSprint: 'Flat · Sprint', rolling: 'Rolling', extreme: 'High mountain', finalSprint: 'Final sprint' },
-  fr: { flat: 'Plaine', hilly: 'Vallonnée', mountain: 'Montagne', flatSprint: 'Plaine · Sprint', rolling: 'Accidentée', extreme: 'Haute montagne', finalSprint: 'Sprint final' },
+  ja: { flat: '平坦', hilly: '丘陵', mountain: '山岳', flatSprint: '平坦・スプリント', rolling: '起伏', extreme: '超山岳', finalSprint: '最終スプリント', climbTT: 'ヒルクライムTT', criterium: 'クリテリウム' },
+  en: { flat: 'Flat', hilly: 'Hilly', mountain: 'Mountain', flatSprint: 'Flat · Sprint', rolling: 'Rolling', extreme: 'High mountain', finalSprint: 'Final sprint', climbTT: 'Hill-climb TT', criterium: 'Criterium' },
+  fr: { flat: 'Plaine', hilly: 'Vallonnée', mountain: 'Montagne', flatSprint: 'Plaine · Sprint', rolling: 'Accidentée', extreme: 'Haute montagne', finalSprint: 'Sprint final', climbTT: 'Chrono en côte', criterium: 'Critérium' },
 };
 export const typeName = (ty) => TYPE[lang][ty] || ty;
 export const kindName = (st) => TYPE[lang][st.kind || st.type] || st.type;
@@ -243,9 +246,12 @@ const PLACES = {
   19: ['Nancy', 'Metz', 'Lorraine', 'Lorraine'],
   20: ['Soissons', 'Chantilly', 'Chantilly', 'Chantilly'],
   21: ['Chantilly', 'Paris', 'Paris', 'Paris'],
+  22: ['Le Bourg-d’Oisans', 'Alpe d’Huez', 'Alps', 'Alpes'],
+  23: ['Saitama-Shintoshin', 'Saitama Super Arena', 'Saitama', 'Saitama'],
 };
 export function fromName(st) { return lang === 'ja' ? st.from : PLACES[st.no][0]; }
 export function toName(st) { return lang === 'ja' ? st.to : PLACES[st.no][1]; }
+export function stageLabel(st) { return st.special ? t('spStage') : t('stageN', { no: st.no }); }
 export function regionName(st) { return lang === 'ja' ? st.region : PLACES[st.no][lang === 'fr' ? 3 : 2]; }
 
 // ---- 峠の名前 (英語・フランス語は現地のつづり) ----
@@ -280,7 +286,7 @@ const LM = {
     champagnehouse: 'シャンパーニュ大通りのメゾン', windmill: 'ヴェルズネーの風車', strasbourg: 'ストラスブール大聖堂', koenigsbourg: 'オー・クニグスブール城', stanislas: 'スタニスラス広場', chantilly: 'シャンティイ城',
     notredame: 'ノートルダム大聖堂', chateau: '城', castle: '古城', cathedral: '大聖堂', church: '村の教会', arena: 'ニームの円形闘技場', bourse: 'ブルス広場', miroir: '水鏡', pontdepierre: 'ピエール橋',
     skistation: 'スキーリゾート', radar: 'グラン・バロンのレーダー', alsace: 'アルザスの木組みの家', montblanc: 'モンブラン', chateaupau: 'ポー城', opera: 'コメディ広場のオペラ座', palace: 'ブルゴーニュ公宮殿',
-    eiffel: 'エッフェル塔', arc: '凱旋門', sacrecoeur: 'サクレ・クール寺院', louvre: 'ルーヴル美術館', cows: 'ノルマンディーの牛',
+    superarena: 'さいたまスーパーアリーナ', shintoshin: 'さいたま新都心のビル群', keyaki: 'けやきひろば', torii: '氷川神社の大鳥居', eiffel: 'エッフェル塔', arc: '凱旋門', sacrecoeur: 'サクレ・クール寺院', louvre: 'ルーヴル美術館', cows: 'ノルマンディーの牛',
   },
   en: {
     stgermain: 'Château de Saint-Germain-en-Laye', caen: "Abbaye aux Hommes, Caen", orleans: 'Orléans Cathedral', blois: 'Château de Blois', amboise: "Château d'Amboise", tours: 'Tours Cathedral', cognac: 'Château de Cognac', winechateau: 'Wine château', castillet: 'Le Castillet, Perpignan', narbonne: 'Narbonne Cathedral', lyon: 'Lyon Cathedral', annecy: "Palais de l'Isle, Annecy", closvougeot: 'Château du Clos de Vougeot', dijon: 'Palace of the Dukes of Burgundy', reims: 'Reims Cathedral', metz: 'Metz Cathedral', soissons: 'Soissons Cathedral', compiegne: 'Château de Compiègne',
@@ -291,7 +297,7 @@ const LM = {
     champagnehouse: 'Champagne houses', windmill: 'Verzenay windmill', strasbourg: 'Strasbourg Cathedral', koenigsbourg: 'Haut-Kœnigsbourg Castle', stanislas: 'Place Stanislas', chantilly: 'Château de Chantilly',
     notredame: 'Notre-Dame de Paris', chateau: 'Château', castle: 'Old castle', cathedral: 'Cathedral', church: 'Village church', arena: 'Arena of Nîmes', bourse: 'Place de la Bourse', miroir: "Miroir d'eau", pontdepierre: 'Pont de Pierre',
     skistation: 'Ski resort', radar: 'Grand Ballon radar', alsace: 'Alsatian half-timbered houses', montblanc: 'Mont Blanc', chateaupau: 'Château de Pau', opera: 'Opéra Comédie', palace: 'Palace of the Dukes of Burgundy',
-    eiffel: 'Eiffel Tower', arc: 'Arc de Triomphe', sacrecoeur: 'Sacré-Cœur Basilica', louvre: 'The Louvre', cows: 'Normandy cows',
+    superarena: 'Saitama Super Arena', shintoshin: 'Saitama-Shintoshin towers', keyaki: 'Keyaki Hiroba', torii: 'Great torii of Hikawa Shrine', eiffel: 'Eiffel Tower', arc: 'Arc de Triomphe', sacrecoeur: 'Sacré-Cœur Basilica', louvre: 'The Louvre', cows: 'Normandy cows',
   },
   fr: {
     stgermain: 'Château de Saint-Germain-en-Laye', caen: 'Abbaye aux Hommes', orleans: 'Cathédrale d’Orléans', blois: 'Château de Blois', amboise: 'Château d’Amboise', tours: 'Cathédrale de Tours', cognac: 'Château de Cognac', winechateau: 'Château viticole', castillet: 'Le Castillet', narbonne: 'Cathédrale de Narbonne', lyon: 'Cathédrale Saint-Jean de Lyon', annecy: 'Palais de l’Isle', closvougeot: 'Château du Clos de Vougeot', dijon: 'Palais des ducs de Bourgogne', reims: 'Cathédrale de Reims', metz: 'Cathédrale de Metz', soissons: 'Cathédrale de Soissons', compiegne: 'Château de Compiègne',
@@ -302,7 +308,7 @@ const LM = {
     champagnehouse: 'Maisons de Champagne', windmill: 'Moulin de Verzenay', strasbourg: 'Cathédrale de Strasbourg', koenigsbourg: 'Château du Haut-Kœnigsbourg', stanislas: 'Place Stanislas', chantilly: 'Château de Chantilly',
     notredame: 'Notre-Dame de Paris', chateau: 'Château', castle: 'Château fort', cathedral: 'Cathédrale', church: 'Église du village', arena: 'Arènes de Nîmes', bourse: 'Place de la Bourse', miroir: 'Miroir d’eau', pontdepierre: 'Pont de pierre',
     skistation: 'Station de ski', radar: 'Radar du Grand Ballon', alsace: 'Maisons à colombages', montblanc: 'Mont Blanc', chateaupau: 'Château de Pau', opera: 'Opéra Comédie', palace: 'Palais des ducs de Bourgogne',
-    eiffel: 'Tour Eiffel', arc: 'Arc de Triomphe', sacrecoeur: 'Basilique du Sacré-Cœur', louvre: 'Musée du Louvre', cows: 'Vaches normandes',
+    superarena: 'Saitama Super Arena', shintoshin: 'Tours de Saitama-Shintoshin', keyaki: 'Place Keyaki', torii: 'Torii du sanctuaire Hikawa', eiffel: 'Tour Eiffel', arc: 'Arc de Triomphe', sacrecoeur: 'Basilique du Sacré-Cœur', louvre: 'Musée du Louvre', cows: 'Vaches normandes',
   },
 };
 export const lmName = (k) => LM[lang][k];
@@ -331,6 +337,8 @@ const DESC = {
     'From the golden gates of Place Stanislas in Nancy along the Moselle to Metz, city of stained glass.',
     'Through the forest of Compiègne to Chantilly, famous for its château and racecourse. Sprint in front of the château on its lake.',
     'The final day. Under the Arc de Triomphe, past the Louvre, the Seine and Notre-Dame, for one last sprint below the Eiffel Tower!',
+    'A hill-climb time trial on the legendary climb alone. From Le Bourg-d’Oisans up the 21 numbered hairpins to the summit finish at Alpe d’Huez (13.8 km, avg 8.1%). Chase a record with your time converted to the real distance!',
+    'A criterium through the streets of Saitama-Shintoshin in Japan. Wide roads between the towers, passing the Super Arena again and again, and a bunch sprint in front of the arena!',
   ],
   fr: [
     'Départ devant les grilles dorées du château de Versailles, puis les méandres de la Seine et une arrivée au sprint massif !',
@@ -354,6 +362,8 @@ const DESC = {
     'Des grilles dorées de la place Stanislas à Nancy, le long de la Moselle, jusqu’à Metz et ses vitraux.',
     'À travers la forêt de Compiègne jusqu’à Chantilly, célèbre pour son château et son hippodrome. Sprint devant le château sur l’eau.',
     'Le dernier jour. Sous l’Arc de Triomphe, devant le Louvre, la Seine et Notre-Dame, pour un ultime sprint au pied de la tour Eiffel !',
+    'Un chrono en côte sur la seule montée mythique. Du Bourg-d’Oisans, par les 21 virages numérotés, jusqu’au sommet de l’Alpe d’Huez (13,8 km à 8,1 %). Visez un record avec le temps ramené à la distance réelle !',
+    'Un critérium dans les rues de Saitama-Shintoshin, au Japon. De larges avenues entre les tours, plusieurs passages devant la Super Arena et un sprint massif devant l’arène !',
   ],
 };
 export const descText = (st) => (lang === 'ja' ? st.desc : DESC[lang][st.no - 1]);

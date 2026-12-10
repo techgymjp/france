@@ -24,6 +24,7 @@ export const STYLES = {
   lorraine: { wall: ['#e8dcc0', '#efe4cc', '#ddcfb0', '#e6d2b8'], shutters: ['#9aa6ad', '#7f9a8a', '#c9cfcf'], roof: ['#a85a36', '#9a4e34'], roofType: 'tile', floors: [2, 3], pitch: 0.4, chimney: '#c9b89a' },
   paris: { wall: ['#efe6d0', '#e9dec4', '#f2ead8', '#e6dac0'], shutters: ['#efe6d0'], roof: ['#6b7580', '#5f6973'], roofType: 'mansard', floors: [6, 6], pitch: 0.45, chimney: '#d8cbb0', stone: true, haussmann: true },
   stone: { wall: ['#cbbd9e', '#b9a98a', '#d6c9ab'], shutters: ['#6b4a32', '#7f9a8a'], roof: ['#9a4a30', '#4f565c'], roofType: 'tile', floors: [2, 3], pitch: 0.5, chimney: '#b9a98a', stone: true },
+  jp: { wall: ['#eeeeea', '#d9d6cf', '#c9c3b8', '#e6e1d6', '#b9bcc0'], shutters: ['#8a9098'], roof: ['#7c8086', '#6c7076'], roofType: 'tile', floors: [3, 8], pitch: 0.03, chimney: '#9aa0a6', modern: true },
   fr: { wall: ['#efe7d6', '#e6dcc6', '#f4efe3'], shutters: ['#9aa6ad', '#e8e4dc'], roof: ['#8f4a32', '#55606a'], roofType: 'tile', floors: [2, 3], pitch: 0.45, chimney: '#c9b89a' },
 };
 
@@ -87,7 +88,7 @@ function facadeTexture(st, variant) {
     g.fillStyle = '#dcd6c8'; g.fillRect(x0 - 7 * S, y0 + wy + wh + 2 * S, ww + 14 * S, 4 * S);           // 窓台
     g.fillStyle = 'rgba(0,0,0,0.35)'; g.fillRect(x0 - 7 * S, y0 + wy + wh + 6 * S, ww + 14 * S, 2 * S);   // 窓台の影
     m.fillStyle = '#000'; m.fillRect(x0 - 8 * S, y0 + wy - 11 * S, ww + 16 * S, wh + 19 * S);
-    if (kind === 'closed' && st.shutters && !st.haussmann) {
+    if (kind === 'closed' && st.shutters && !st.haussmann && !st.modern) {
       // 閉めたよろい戸 (2 枚)
       for (const sx of [x0, x0 + ww / 2]) { g.fillStyle = shut; g.fillRect(sx + S, y0 + wy, ww / 2 - 2 * S, wh); g.fillStyle = 'rgba(0,0,0,0.2)'; for (let y = y0 + wy + 3 * S; y < y0 + wy + wh; y += 5 * S) g.fillRect(sx + 3 * S, y, ww / 2 - 6 * S, 1.6 * S); g.fillStyle = 'rgba(255,255,255,0.12)'; g.fillRect(sx + S, y0 + wy, 2 * S, wh); }
       g.fillStyle = 'rgba(0,0,0,0.35)'; g.fillRect(x0, y0 + wy, ww, 3 * S);
@@ -110,7 +111,7 @@ function facadeTexture(st, variant) {
       g.fillStyle = '#f4f2ec'; g.fillRect(x0 + ww / 2 - 1.5 * S, y0 + wy + 3 * S, 3 * S, wh - 3 * S);
       if (kind !== 'airy') for (let k = 1; k < 3; k++) g.fillRect(x0 + 3 * S, y0 + wy + (wh * k) / 3 - S, ww - 6 * S, 2 * S);
       g.fillRect(x0, y0 + wy + 2 * S, ww, 2 * S); g.fillRect(x0, y0 + wy + wh - 2 * S, ww, 2 * S); g.fillRect(x0 + S, y0 + wy, 2 * S, wh); g.fillRect(x0 + ww - 3 * S, y0 + wy, 2 * S, wh);
-      if (st.shutters && !st.haussmann && !opts.noShutters) {
+      if (st.shutters && !st.haussmann && !st.modern && !opts.noShutters) {
         // 開いたよろい戸 (壁にそって左右に)
         for (const sx of [x0 - ww / 2 - 6 * S, x0 + ww + 6 * S]) {
           g.fillStyle = 'rgba(0,0,0,0.22)'; g.fillRect(sx + 2 * S, y0 + wy, ww / 2, wh + 4 * S); // 影
@@ -120,7 +121,7 @@ function facadeTexture(st, variant) {
         }
       }
     }
-    const flowers = st.flowers || (kind === 'airy' && !st.haussmann);
+    const flowers = st.flowers || (kind === 'airy' && !st.haussmann && !st.modern);
     if (flowers) {
       g.fillStyle = '#7a4a2a'; g.fillRect(x0 - 2 * S, y0 + wy + wh - 2 * S, ww + 4 * S, 7 * S);
       g.fillStyle = '#3f7a2a'; for (let k = 0; k < 14; k++) { g.beginPath(); g.arc(x0 + rnd() * ww, y0 + wy + wh - 2 * S, 3 * S, 0, 7); g.fill(); }
@@ -511,7 +512,7 @@ export class Town {
       }
     }
     // 煙突 (上に素焼きの煙突ポット)
-    const nch = 1 + (h(7) < 0.5 ? 1 : 0) + (st.haussmann ? 2 : 0);
+    const nch = st.modern ? 0 : 1 + (h(7) < 0.5 ? 1 : 0) + (st.haussmann ? 2 : 0);
     for (let k = 0; k < nch; k++) {
       const along = ((k / Math.max(1, nch - 1)) - 0.5) * W * 0.7, off = (h(8 + k) - 0.5) * D * 0.3;
       const chx = cx + fx * along + ax * off, chz = cz + fz * along + az * off;

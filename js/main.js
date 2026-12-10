@@ -1,7 +1,7 @@
 // フランス自転車大冒険: 画面・操作・セーブ・ゲームの流れ
 import * as THREE from '../vendor/three.module.min.js';
-import { STAGES } from './stages.js';
-import { t, getLang, setLang, catName, kindName, regionName, fromName, toName, climbName, lmName, descText, rankStr } from './i18n.js';
+import { STAGES, MAIN_STAGES } from './stages.js';
+import { t, getLang, setLang, catName, kindName, regionName, fromName, toName, climbName, lmName, descText, rankStr, stageLabel } from './i18n.js';
 import { Course, SCALE } from './course.js';
 import { Race, V_CRUISE, FINISH_PTS } from './race.js';
 import { World } from './world.js';
@@ -98,9 +98,9 @@ function toTitle() {
   show('title');
   const sv = store.get('save', null);
   $('contBtn').classList.toggle('hidden', !sv);
-  $('contInfo').textContent = sv ? t('contInfo', { no: STAGES[sv.stage].no, from: fromName(STAGES[sv.stage]), to: toName(STAGES[sv.stage]), km: realKm(sv.race.P.d).toFixed(1) }) : '';
-  const n = Object.keys(progress.stages).length;
-  let wins = 0, passes = 0; for (const k in progress.stages) { if (progress.stages[k].rank === 1) wins++; passes += progress.stages[k].passes; }
+  $('contInfo').textContent = sv ? t('contInfo', { stage: stageLabel(STAGES[sv.stage]), from: fromName(STAGES[sv.stage]), to: toName(STAGES[sv.stage]), km: realKm(sv.race.P.d).toFixed(1) }) : '';
+  const n = Object.keys(progress.stages).filter((k) => k < MAIN_STAGES).length;
+  let wins = 0, passes = 0; for (const k in progress.stages) { if (k >= MAIN_STAGES) continue; if (progress.stages[k].rank === 1) wins++; passes += progress.stages[k].passes; }
   $('tour').innerHTML = n ? t('tourSummary', { n, wins, passes }) : '';
   $('hud').classList.add('hidden');
 }
@@ -110,13 +110,15 @@ function openSelect() {
   const g = $('stageGrid');
   g.innerHTML = '';
   STAGES.forEach((st, i) => {
+    if (i === MAIN_STAGES) { const h = document.createElement('div'); h.className = 'spHead'; h.textContent = t('spHead'); g.appendChild(h); }
     const rec = progress.stages[i];
     const b = document.createElement('button');
     const open = UNLOCK ? 20 : progress.cleared;
-    b.className = 'stage' + (i === progress.cleared ? ' cur' : '');
-    b.disabled = i > open;
-    const stars = rec ? '★'.repeat(rec.stars) + '☆'.repeat(3 - rec.stars) : i > open ? '🔒' : '';
-    b.innerHTML = `<b>${t('stageN', { no: st.no })}</b> ${regionName(st)}<br><span class="ty ${st.kind}">${kindName(st)}</span><br>${fromName(st)} → ${toName(st)}<br>${st.km}km <span class="st">${stars}</span>${rec ? ` ${rankStr(rec.rank)}` : ''}`;
+    const locked = !st.special && i > open;
+    b.className = 'stage' + (i === progress.cleared ? ' cur' : '') + (st.special ? ' sp' : '');
+    b.disabled = locked;
+    const stars = rec ? '★'.repeat(rec.stars) + '☆'.repeat(3 - rec.stars) : locked ? '🔒' : '';
+    b.innerHTML = `<b>${stageLabel(st)}</b> ${regionName(st)}<br><span class="ty ${st.kind}">${kindName(st)}</span><br>${fromName(st)} → ${toName(st)}<br>${st.km}km <span class="st">${stars}</span>${rec ? ` ${rankStr(rec.rank)}` : ''}`;
     b.onclick = () => openIntro(i);
     g.appendChild(b);
   });
@@ -126,7 +128,7 @@ function openIntro(i) {
   $('hud').classList.add('hidden');
   const st = STAGES[i];
   const c = new Course(st);
-  $('introHead').innerHTML = `<div class="no">${t('stageN', { no: st.no })}　${regionName(st)}　${kindName(st)}</div><div class="route">${fromName(st)} → ${toName(st)}</div><div class="meta">${t('realDist', { km: st.km, g: (c.L / 1000).toFixed(2) })}</div>`;
+  $('introHead').innerHTML = `<div class="no">${stageLabel(st)}　${regionName(st)}　${kindName(st)}</div><div class="route">${fromName(st)} → ${toName(st)}</div><div class="meta">${t('realDist', { km: st.km, g: (c.L / 1000).toFixed(2) })}</div>`;
   drawProfile($('introProfile'), c, null, true);
   $('introClimbs').innerHTML = c.climbs.map((k) => `<span>${t('climbInfo', { cat: catName(k.cat), name: climbName(k.name), at: realKm(k.top).toFixed(1), len: realKm(k.len).toFixed(1), avg: k.avg.toFixed(1) })}</span>`).join('') + (c.sprint ? `<span>${t('sprintAt', { at: realKm(c.sprint).toFixed(0) })}</span>` : '');
   $('introDesc').textContent = descText(st);
@@ -136,7 +138,7 @@ function openIntro(i) {
 function startStage(i, saveData) {
   sfx.resumeAll();
   $('loading').classList.remove('hidden');
-  $('loadMsg').textContent = t('building', { no: STAGES[i].no });
+  $('loadMsg').textContent = t('building', { stage: stageLabel(STAGES[i]) });
   setTimeout(() => {
     loadStage(i);
     if (saveData) game.race.load(saveData);
@@ -157,7 +159,7 @@ function startStage(i, saveData) {
     game.saveT = 0;
     game.redoUsed = 0; game.redoAt = 0; snaps.length = 0; game.snapT = 0;
     if (game.introLm) setTimeout(() => { if (game.state === 'countdown' && game.introLm) flash(lmName(game.introLm.kind) || '', 2.6, 'place'); }, 2700);
-    flash(saveData ? t('resumeFlash', { no: STAGES[i].no }) : t('startFlash', { no: STAGES[i].no, from: fromName(STAGES[i]), to: toName(STAGES[i]) }), 2.6, 'place');
+    flash(saveData ? t('resumeFlash', { stage: stageLabel(STAGES[i]) }) : t('startFlash', { stage: stageLabel(STAGES[i]), from: fromName(STAGES[i]), to: toName(STAGES[i]) }), 2.6, 'place');
     sfx.resume();
   }, 30);
 }
@@ -211,7 +213,7 @@ const SHARE_URL = 'https://techgym.jp/column/claude-code-game-france/';
 function shareText() {
   const st = STAGES[game.stage], r = game.result || {};
   const rd = r.redo ? t('shareRedo', { n: r.redo }) : '';
-  return t('shareText', { game: t('docTitle'), no: st.no, route: `${fromName(st)} → ${toName(st)}`, rank: rankStr(r.rank || 0), passed: r.passes || 0, total: game.race ? game.race.total : 0, time: fmtTime(r.time), stars: '★'.repeat(r.stars || 0) + '☆'.repeat(3 - (r.stars || 0)) }) + rd + (game.stage === 20 ? t('shareFinal') : '');
+  return t('shareText', { game: t('docTitle'), stage: stageLabel(st), route: `${fromName(st)} → ${toName(st)}`, rank: rankStr(r.rank || 0), passed: r.passes || 0, total: game.race ? game.race.total : 0, time: fmtTime(r.time), stars: '★'.repeat(r.stars || 0) + '☆'.repeat(3 - (r.stars || 0)) }) + (st.special === 'alpe' && r.time ? t('shareReal', { t: fmtTime(r.time * 10) }) : '') + rd + (game.stage === 20 ? t('shareFinal') : '');
 }
 $('shareBtn').onclick = async () => {
   const text = shareText();
@@ -379,9 +381,10 @@ function finishStage() {
   race.pts += fpts;
   const prev = progress.stages[game.stage];
   const rec = { rank, time, passes, stars, kom: race.kom, pts: race.pts };
-  if (!prev || rank < prev.rank || (rank === prev.rank && time < prev.time)) progress.stages[game.stage] = rec;
+  const better = st.special === 'alpe' ? !prev || time < prev.time : !prev || rank < prev.rank || (rank === prev.rank && time < prev.time);
+  if (better) progress.stages[game.stage] = rec;
   else progress.stages[game.stage] = { ...prev, stars: Math.max(prev.stars, stars), kom: Math.max(prev.kom || 0, race.kom), pts: Math.max(prev.pts || 0, race.pts) };
-  progress.cleared = Math.max(progress.cleared, Math.min(20, game.stage + 1));
+  if (!st.special) progress.cleared = Math.max(progress.cleared, Math.min(20, game.stage + 1));
   if (game.stage === 20) progress.allDone = true;
   store.set('progress', progress);
   game.result = { rank, time, passes, stars, fpts, redo: game.redoUsed || 0 };
@@ -392,12 +395,12 @@ function showResult() {
   $('shareMsg').textContent = '';
   const race = game.race, st = STAGES[game.stage], r = game.result;
   show('result');
-  $('resHead').textContent = `${t('stageN', { no: st.no })}　${fromName(st)} → ${toName(st)}`;
+  $('resHead').textContent = `${stageLabel(st)}　${fromName(st)} → ${toName(st)}`;
   $('resStars').textContent = '★'.repeat(r.stars) + '☆'.repeat(3 - r.stars);
   $('resRank').innerHTML = r.rank === 1 ? t('resWin') : t('resRank', { rank: rankStr(r.rank) });
   const total = race.total;
   $('resStats').innerHTML = [
-    t('resTime', { t: fmtTime(r.time) }),
+    t('resTime', { t: fmtTime(r.time) }) + (st.special === 'alpe' ? `<br>${t('realTime', { t: fmtTime(r.time * 10) })}` : ''),
     t('resPassed', { p: r.passes, total }),
     t('resCrashes', { n: race.crashes || 0 }) + (r.redo ? `　${t('resRedo', { n: r.redo })}` : ''),
     race.komLog.length ? t('resKom', { list: race.komLog.map((k) => t('komItem', { name: climbName(k.name), rank: rankStr(k.rank), pts: k.pts ? ` +${k.pts}` : '' })).join(t('sep')) }) : '',
@@ -405,7 +408,7 @@ function showResult() {
   ].filter(Boolean).join('<br>');
   // 累計
   let kom = 0, pts = 0, wins = 0, time = 0, n = 0, passes = 0;
-  for (const k in progress.stages) { const s = progress.stages[k]; kom += s.kom || 0; pts += s.pts || 0; time += s.time; n++; passes += s.passes; if (s.rank === 1) wins++; }
+  for (const k in progress.stages) { if (k >= MAIN_STAGES) continue; const s = progress.stages[k]; kom += s.kom || 0; pts += s.pts || 0; time += s.time; n++; passes += s.passes; if (s.rank === 1) wins++; }
   const j = [];
   if (wins > 0) j.push(`<span class="jersey y">${t('jWins', { n: wins })}</span>`);
   if (pts > 0) j.push(`<span class="jersey g">${t('jPts', { n: pts })}</span>`);
@@ -414,6 +417,10 @@ function showResult() {
   $('resTotal').innerHTML = `${t('totalLine', { n, t: fmtTime(time) })}<br>${j.join(' ')}` +
     (game.stage === 20 ? `<br><b style="color:#ffd400;font-size:18px">${t('paris')}</b>` : '');
   $('nextBtn').classList.toggle('hidden', game.stage >= 20);
+  if (st.special) {
+    const best = progress.stages[game.stage];
+    $('resTotal').innerHTML = (best ? t('spBest', { t: fmtTime(best.time) }) + (st.special === 'alpe' ? ` (${fmtTime(best.time * 10)})` : '') + '<br>' : '') + `<small>${t('spNote')}</small>`;
+  }
 }
 
 // ---------- 高低図 ----------
