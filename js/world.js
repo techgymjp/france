@@ -839,18 +839,20 @@ export class World {
     const p = c.world(d, u, _w);
     g.position.set(p.x, p.y, p.z);
     const pitch = -Math.atan(c.grade(d));
-    let lean = 0, phase, spin;
+    // カーブでは内側へ傾く (+z 回転で右へ倒れる。左カーブは curv > 0)
+    const turn = Math.max(-0.4, Math.min(0.4, -(v * v * c.curv(d)) / 9.8 * 0.7));
+    let lean = turn, phase, spin;
     if (Pl) {
-      lean = -Pl.lat * 0.06;
+      lean = turn + Pl.lat * 0.06;
       if (Pl.crashT > 0) { lean = (1.8 - Pl.crashT) * 0.9; }
       Pl.phase = (Pl.phase || 0) + v * (this.dt || 0) * 0.55;
       phase = Pl.phase; spin = Pl.d / 0.335;
     } else {
       // 速さに合ったケイデンス (ギア比で 1 回転 ≒ 6m)
       phase = (d / 6) * Math.PI * 2 + ph; spin = d / 0.335;
-      lean = Math.sin(d * 0.3 + ph) * 0.03;
+      lean = turn + Math.sin(d * 0.3 + ph) * 0.03;
     }
-    g.rotation.set(pitch, p.hd, Math.min(1.3, lean), 'YXZ');
+    g.rotation.set(pitch, p.hd, Math.max(-1.3, Math.min(1.3, lean)), 'YXZ');
     m.update(phase, -spin);
   }
 }

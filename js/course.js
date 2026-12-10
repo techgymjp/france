@@ -153,6 +153,8 @@ export class Course {
   idx(d) { return Math.max(0, Math.min(this.N - 2, d)); }
   elev(d) { const c = this.idx(d), i = Math.floor(c), f = c - i; return this.y[i] + (this.y[i + 1] - this.y[i]) * f; }
   grade(d) { const c = this.idx(d), i = Math.floor(c); return this.gr[i]; }
+  // 曲がり具合 (1m あたりの向きの変化、+ は左カーブ。前後 4m の平均)
+  curv(d) { const a = this.idx(d - 4), b = this.idx(d + 4); return b > a ? (this.heading(b) - this.heading(a)) / (b - a) : 0; }
   heading(d) { const c = this.idx(d), i = Math.floor(c), f = c - i; return this.h[i] + (this.h[i + 1] - this.h[i]) * f; }
   // d, u の位置 (世界座標)
   world(d, u = 0, out = {}) {
