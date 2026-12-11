@@ -67,7 +67,7 @@ const D = {
     ptsLine: '山岳 {k}pt ／ ポイント {p}pt',
     climbFlash: '{cat}山岳 {name}<small>{len}km・平均 {avg}%</small>', lastKm: '残り 1 km！', startFlash: '{stage}<small>{from} → {to}</small>',
     signStart: 'DÉPART  スタート', signFinish: 'ARRIVÉE  ゴール', signKmLeft: '残り {k} km', signKom: '山岳賞 {cat}', signSummit: '頂上まで {k} km\n{g}%',
-    signSprint: 'SPRINT  中間スプリント', signFeed: '補給所\nRAVITAILLEMENT', flamme: '残り 1 km', painted: ['がんばれ！', '頂上まであと少し'],
+    signSprint: 'SPRINT  中間スプリント', signFeed: '補給所\nRAVITAILLEMENT', flamme: '残り 1 km', dutchSign: 'オランダ人コーナー', dutchFlash: 'オランダ人コーナー！<small>7番ヘアピン</small>', painted: ['がんばれ！', '頂上まであと少し'],
     km: '{n}km',
   },
   en: {
@@ -128,7 +128,7 @@ const D = {
     ptsLine: 'KOM {k} pts / Points {p} pts',
     climbFlash: '{cat} {name}<small>{len} km · avg {avg}%</small>', lastKm: 'Last kilometre!', startFlash: '{stage}<small>{from} → {to}</small>',
     signStart: 'DÉPART  START', signFinish: 'ARRIVÉE  FINISH', signKmLeft: '{k} km to go', signKom: 'KOM {cat}', signSummit: 'Summit {k} km\n{g}%',
-    signSprint: 'SPRINT', signFeed: 'FEED ZONE\nRAVITAILLEMENT', flamme: '1 km to go', painted: ['GO GO GO!', 'ALMOST THERE'],
+    signSprint: 'SPRINT', signFeed: 'FEED ZONE\nRAVITAILLEMENT', flamme: '1 km to go', dutchSign: 'DUTCH CORNER', dutchFlash: 'Dutch Corner!<small>Bend 7</small>', painted: ['GO GO GO!', 'ALMOST THERE'],
     km: '{n} km',
   },
   fr: {
@@ -189,7 +189,7 @@ const D = {
     ptsLine: 'Montagne {k} pts / Points {p} pts',
     climbFlash: '{cat} {name}<small>{len} km · moyenne {avg} %</small>', lastKm: 'Flamme rouge !', startFlash: '{stage}<small>{from} → {to}</small>',
     signStart: 'DÉPART', signFinish: 'ARRIVÉE', signKmLeft: '{k} km', signKom: 'GPM {cat}', signSummit: 'Sommet {k} km\n{g} %',
-    signSprint: 'SPRINT', signFeed: 'RAVITAILLEMENT', flamme: 'Dernier km', painted: ['ALLEZ LES GARS !', 'COURAGE !'],
+    signSprint: 'SPRINT', signFeed: 'RAVITAILLEMENT', flamme: 'Dernier km', dutchSign: 'VIRAGE DES HOLLANDAIS', dutchFlash: 'Virage des Hollandais !<small>Virage 7</small>', painted: ['ALLEZ LES GARS !', 'COURAGE !'],
     km: '{n} km',
   },
 };
@@ -328,7 +328,7 @@ const DESC = {
     'From the Roman arena of Nîmes to the Pont du Gard aqueduct, through lavender, olive groves and the rocky village of Les Baux, to the papal city of Avignon.',
     'Mont Ventoux, the "Giant of Provence", twice! Up from lavender-scented Sault, then the hardest side from Bédoin (21.4 km, 7.5%) to a lunar summit of white stone.',
     'North along the Rhône through the Côtes du Rhône vineyards to Lyon, capital of gastronomy, with the Basilica of Fourvière watching the sprint.',
-    'From Grenoble, gateway to the Alps, to the legendary 21 hairpins of Alpe d’Huez (13.8 km, 8.1%), each bend marked with its number.',
+    'From Grenoble, gateway to the Alps, to the legendary 21 hairpins of Alpe d’Huez (13.8 km, 8.1%), each bend marked with its number. Bend 7 is the all-orange Dutch Corner.',
     'Four passes in one high-mountain day, finishing at Chamonix below Mont Blanc (4,809 m), its glaciers and the Aiguille du Midi.',
     'To Lake Annecy, said to be the clearest lake in Europe. Over the Col de la Forclaz above the water, then straight up from the lakeshore to the Semnoz.',
     'North through the world-famous vineyards of Burgundy, past the colourful tiled roofs of the Hospices de Beaune, to a sprint in Dijon.',
@@ -337,7 +337,7 @@ const DESC = {
     'From the golden gates of Place Stanislas in Nancy along the Moselle to Metz, city of stained glass.',
     'Through the forest of Compiègne to Chantilly, famous for its château and racecourse. Sprint in front of the château on its lake.',
     'The final day. Under the Arc de Triomphe, past the Louvre, the Seine and Notre-Dame, for one last sprint below the Eiffel Tower!',
-    'A hill-climb time trial on the legendary climb alone. From Le Bourg-d’Oisans up the 21 numbered hairpins to the summit finish at Alpe d’Huez (13.8 km, avg 8.1%). Chase a record with your time converted to the real distance!',
+    'A hill-climb time trial on the legendary climb alone. From Le Bourg-d’Oisans up the 21 numbered hairpins to the summit finish at Alpe d’Huez (13.8 km, avg 8.1%). Bend 7 is the famous Dutch Corner, painted orange right down to the road. Chase a record with your time converted to the real distance!',
     'A criterium through the streets of Saitama-Shintoshin in Japan. Wide roads between the towers, passing the Super Arena again and again, and a bunch sprint in front of the arena!',
   ],
   fr: [
@@ -353,7 +353,7 @@ const DESC = {
     'Des arènes de Nîmes au Pont du Gard, parmi la lavande, les oliviers et le village perché des Baux, jusqu’à la cité des papes, Avignon.',
     'Le Mont Ventoux, « Géant de Provence », deux fois ! Par Sault et sa lavande, puis par Bédoin, le versant le plus dur (21,4 km à 7,5 %), vers un sommet lunaire de pierre blanche.',
     'Le long du Rhône et des vignobles des Côtes du Rhône jusqu’à Lyon, capitale de la gastronomie, sous le regard de Fourvière.',
-    'De Grenoble, porte des Alpes, aux 21 virages mythiques de l’Alpe d’Huez (13,8 km à 8,1 %), chacun avec son numéro.',
+    'De Grenoble, porte des Alpes, aux 21 virages mythiques de l’Alpe d’Huez (13,8 km à 8,1 %), chacun avec son numéro. Le virage 7, c’est le virage des Hollandais, tout en orange.',
     'Quatre cols en une journée de haute montagne, arrivée à Chamonix au pied du Mont Blanc (4 809 m), de ses glaciers et de l’Aiguille du Midi.',
     'Vers le lac d’Annecy, réputé le plus pur d’Europe. Le col de la Forclaz au-dessus du lac, puis la montée directe du Semnoz.',
     'Plein nord à travers les vignobles de Bourgogne, devant les toits colorés des Hospices de Beaune, jusqu’au sprint à Dijon.',
@@ -362,7 +362,7 @@ const DESC = {
     'Des grilles dorées de la place Stanislas à Nancy, le long de la Moselle, jusqu’à Metz et ses vitraux.',
     'À travers la forêt de Compiègne jusqu’à Chantilly, célèbre pour son château et son hippodrome. Sprint devant le château sur l’eau.',
     'Le dernier jour. Sous l’Arc de Triomphe, devant le Louvre, la Seine et Notre-Dame, pour un ultime sprint au pied de la tour Eiffel !',
-    'Un chrono en côte sur la seule montée mythique. Du Bourg-d’Oisans, par les 21 virages numérotés, jusqu’au sommet de l’Alpe d’Huez (13,8 km à 8,1 %). Visez un record avec le temps ramené à la distance réelle !',
+    'Un chrono en côte sur la seule montée mythique. Du Bourg-d’Oisans, par les 21 virages numérotés, jusqu’au sommet de l’Alpe d’Huez (13,8 km à 8,1 %). Le virage 7, c’est le célèbre virage des Hollandais, orange jusqu’au bitume. Visez un record avec le temps ramené à la distance réelle !',
     'Un critérium dans les rues de Saitama-Shintoshin, au Japon. De larges avenues entre les tours, plusieurs passages devant la Super Arena et un sprint massif devant l’arène !',
   ],
 };

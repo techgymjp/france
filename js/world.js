@@ -256,6 +256,30 @@ export class World {
         this.root.add(m);
       }
     }
+    // オランダ人コーナー: 路面をオレンジにぬって、応援の文字を書く
+    const dz = this.dutchZone();
+    if (dz) {
+      const orange = new THREE.MeshBasicMaterial({ color: '#f07a16', polygonOffset: true, polygonOffsetFactor: -5 });
+      const strip = new THREE.PlaneGeometry(half * 2 + 0.3, 1.9);
+      for (let d = dz[0]; d < dz[2]; d += 1.5) {
+        const p = c.world(d, 0, {});
+        const m = new THREE.Mesh(strip, orange);
+        m.rotation.order = 'YXZ'; m.rotation.y = p.hd + Math.PI; m.rotation.x = -Math.PI / 2 + Math.atan(c.grade(d));
+        m.position.set(p.x, p.y + 0.035, p.z);
+        this.root.add(m);
+      }
+      const dw = ['HUP HOLLAND', 'ORANJE !', 'HOP HOP HOP', 'NL ♥ ALPE', 'HUP HOLLAND HUP'];
+      const dt = dw.map((w) => new THREE.MeshBasicMaterial({ map: canvasTex(512, 128, (g, W, H) => { g.clearRect(0, 0, W, H); g.fillStyle = 'rgba(255,255,255,0.92)'; g.font = 'bold 80px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(w, W / 2, H / 2, W - 16); }), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -7 }));
+      let k = 0;
+      for (let d = dz[0] + 4; d < dz[2] - 2; d += 7) {
+        const u = (k % 2 ? 1 : -1) * half * 0.35;
+        const p = c.world(d, u, {});
+        const m = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 1.05), dt[k++ % dt.length]);
+        m.rotation.order = 'YXZ'; m.rotation.y = p.hd + Math.PI; m.rotation.x = -Math.PI / 2 + Math.atan(c.grade(d));
+        m.position.set(p.x, p.y + 0.045, p.z);
+        this.root.add(m);
+      }
+    }
   }
 
   // 路肩 (道のすぐ横の地面。道とぴったりつなぐ)
@@ -484,6 +508,13 @@ export class World {
     }
   }
 
+  // オランダ人コーナー (ラルプ・デュエズの7番ヘアピン): [始まり, 中心, 終わり] (ゲーム内の m)
+  dutchZone() {
+    const c = this.c, no = c.stage.dutchCorner;
+    if (!no) return null;
+    const hp = c.hairpins.find((h) => h.no === no);
+    return hp ? [hp.d - 40, hp.d, hp.d + 42] : null;
+  }
   // ---------- 横断幕・看板 ----------
   makeBanners() {
     const c = this.c, half = this.half, L = c.L, st = c.stage;
@@ -493,6 +524,7 @@ export class World {
     place(makeArch(half * 2, t('signFinish'), '#fff', '#111', 'checker', 5.6), L);
     if (L > 300) place(makeFlammeRouge(half * 2, t('flamme')), L - 1000 * SCALE);
     for (const k of [25, 10, 5, 3, 2]) { const d = L - k * 1000 * SCALE; if (d > 50) place(makeSign(t('signKmLeft', { k }), '#fff', '#1d4fa3', 2.6, 1.0, 2.2), d, half + 1.6, Math.PI); }
+    { const dz = this.dutchZone(); if (dz) { place(makeArch(half * 2, t('dutchSign'), '#ff7a00', '#fff', '', 5.0), dz[0] - 3); place(makeSign('NL', '#ff7a00', '#fff', 1.6, 1.0, 1.8), dz[0] + 10, half + 1.2, Math.PI); } }
     for (const cl of c.climbs) {
       const isKomFinish = cl.top >= L - 1;
       if (!isKomFinish) place(makeArch(half * 2, t('signKom', { cat: catName(cl.cat) }), '#fff', '#c00018', 'polka', 5.0), cl.top);
@@ -622,6 +654,7 @@ export class World {
     const caps = ['#ffd400', '#ffffff', '#d6001c', '#11934a', '#1d4fa3', '#111111'];
     const local = { bretagne: ['bzh', 'bzh', 'bzh'], normandy: ['nor', 'nor'], andorra: ['and', 'cat', 'cat', 'es'], mediterranee: ['cat', 'occ'], gascogne: ['occ', 'occ'], vosges: ['als'], provence: ['occ'] }[st.scene] || [];
     const flagPool = ['fr', 'fr', 'fr', 'fr', 'be', 'nl', 'dk', 'it', 'de', 'no', 'co', 'si', 'es', 'gb', ...local, ...local];
+    const dzc = this.dutchZone();
     for (let n = Math.ceil(a / 1.1); n * 1.1 < Math.min(b, D + (this.isTouch ? 380 : 520)); n++) { // 1.1m ごとの決まった位置
       const d = n * 1.1, di = n * 11;
       const g = c.grade(d);
@@ -633,6 +666,8 @@ export class World {
       if (cl && Math.abs(cl.top - d) < 40) dens = 0.85;
       if (c.sprint && Math.abs(c.sprint - d) < 40) dens = 0.7;
       if (d < 40 && d > -50) dens = 0.8;
+      const dutch = dzc && d > dzc[0] - 10 && d < dzc[2] + 10;
+      if (dutch) dens = 1;
       for (const side of [-1, 1]) {
         for (let row = 0; row < 3; row++) {
           const key = di * 6 + (side > 0 ? 3 : 0) + row;
@@ -650,16 +685,16 @@ export class World {
           this.crowd.add({
             x: p.x, y, z: p.z, d, ry: p.hd + (side > 0 ? Math.PI / 2 : -Math.PI / 2) + (h(46) - 0.5) * 0.8,
             s: kid ? 0.66 : (female ? 0.92 : 0.97) + h(42) * 0.1,
-            shirt: polkaFan ? '#ffffff' : shirts[Math.floor(h(43) * shirts.length)], pants: pants[Math.floor(h(52) * pants.length)],
+            shirt: dutch && h(80) < 0.8 ? '#ff7a00' : polkaFan ? '#ffffff' : shirts[Math.floor(h(43) * shirts.length)], pants: dutch && h(83) < 0.4 ? '#ff7a00' : pants[Math.floor(h(52) * pants.length)],
             skin: SKINS[Math.floor(h(53) * SKINS.length)], hair: h(59) < 0.06 && !female ? null : hairC, hairLong: female && h(60) < 0.75,
-            cap: h(55) < 0.3 ? (polkaFan ? '#d6001c' : caps[Math.floor(h(56) * caps.length)]) : null, sunhat: h(55) > 0.9 ? ['#efe2c0', '#ffffff', '#d8c49a'][Math.floor(h(61) * 3)] : null,
-            design: polkaFan ? 'print' : ['plain', 'plain', 'stripe', 'tank', 'print', 'jacket', 'plain'][Math.floor(h(70) * 7)],
+            cap: dutch && h(81) < 0.5 ? '#ff7a00' : h(55) < 0.3 ? (polkaFan ? '#d6001c' : caps[Math.floor(h(56) * caps.length)]) : null, sunhat: h(55) > 0.9 ? ['#efe2c0', '#ffffff', '#d8c49a'][Math.floor(h(61) * 3)] : null,
+            design: dutch ? 'plain' : polkaFan ? 'print' : ['plain', 'plain', 'stripe', 'tank', 'print', 'jacket', 'plain'][Math.floor(h(70) * 7)],
             shirt2: polkaFan ? '#d6001c' : ['#ffffff', '#1d3a6b', '#111111', '#d62828', '#f4ecd8', '#ffd400'][Math.floor(h(71) * 6)],
             beard: !female && !kid && h(72) < 0.25, hairStyle: female ? (h(60) < 0.45 ? 'hairLong' : h(60) < 0.7 ? 'bun' : h(60) < 0.85 ? 'curly' : 'hairShort') : (h(73) < 0.15 ? 'curly' : 'hairShort'),
             pose: ['down', 'clap', 'clap', 'phone', 'hips', 'down'][Math.floor(h(74) * 6)],
             glasses: h(62) < 0.35, shorts: h(63) < 0.5, skirt: female && h(64) < 0.3, backpack: h(65) < 0.1 ? ['#1d4fa3', '#222', '#c62828', '#2a9d3c'][Math.floor(h(66) * 4)] : null,
             shoes: ['#f2f2f2', '#2a2a2a', '#6b4a32', '#1d4fa3'][Math.floor(h(67) * 4)],
-            armsUp: h(57) < 0.45, flag: h(44) < 0.14 ? (polkaFan || (cl && h(45) < 0.3) ? 'polka' : flagPool[Math.floor(h(45) * flagPool.length)]) : null,
+            armsUp: h(57) < (dutch ? 0.8 : 0.45), flag: dutch && h(82) < 0.3 ? 'nl' : h(44) < 0.14 ? (polkaFan || (cl && h(45) < 0.3) ? 'polka' : flagPool[Math.floor(h(45) * flagPool.length)]) : null,
             ph: h(47) * 6.28, sp: 6 + h(48) * 6, ex: kid ? 1.4 : 0.6 + h(49) * 0.8,
           });
         }

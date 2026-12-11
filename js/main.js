@@ -551,6 +551,12 @@ function loop(now) {
       const key = m[0] + m[1];
       if (!game.placeShown.has(key) && P.d > d - 80 && P.d < d + 30 && lmName(m[1])) { game.placeShown.add(key); flash(lmName(m[1]), 3.5, 'place'); }
     }
+    // オランダ人コーナー (教会の名前の代わりに出す)
+    const dz = world.dutchZone();
+    if (dz) {
+      for (const m of c.stage.marks || []) if (m[1] === 'church' && Math.abs(m[0] * 1000 * SCALE - dz[1]) < 80) game.placeShown.add(m[0] + m[1]);
+      if (!game.placeShown.has('dutch') && P.d > dz[0] - 60 && P.d < dz[2]) { game.placeShown.add('dutch'); flash(t('dutchFlash'), 3.5, 'place'); }
+    }
     const cl = c.climbAt(P.d);
     if (cl && cl !== game.lastClimb && P.d - cl.start < 40) { game.lastClimb = cl; flash(t('climbFlash', { cat: catName(cl.cat), name: climbName(cl.name), len: realKm(cl.len).toFixed(1), avg: cl.avg.toFixed(1) }), 3, 'kom'); }
     if (!game.flammeShown && c.L - P.d < 1000 * SCALE && c.L > 300) { game.flammeShown = true; flash(t('lastKm'), 1.8, 'warn'); }
