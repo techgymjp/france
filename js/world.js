@@ -476,11 +476,13 @@ export class World {
     const c = this.c;
     this.landmarks = [];
     for (const [km, kind, side, dist] of this.c.stage.marks || []) {
+      if (kind === 'devil') continue;
       const mesh = makeLandmark(kind);
       if (!mesh) continue;
       const d = Math.min(c.L + 300, km * 1000 * SCALE);
       const big = dist > 600;
-      const u = kind === 'arc' ? 0 : side * (this.half + dist);
+      const thru = kind === 'arc' || kind === 'arenathru';
+      const u = thru ? 0 : side * (this.half + dist);
       const p = c.world(d, u, {});
       let y = p.y;
       if (!big) { const t = this.terrain(p.x, p.z, {}); y = (t.wet ? Math.max(t.h, p.y - 1) : p.y) - 0.2; } // 道と同じ高さに (まわりの地面をならす)
@@ -489,7 +491,7 @@ export class World {
       mesh.position.set(p.x, y, p.z);
       // 道の方を向く
       mesh.rotation.y = p.hd + (side > 0 ? Math.PI / 2 : -Math.PI / 2);
-      if (kind === 'arc') mesh.rotation.y = p.hd;
+      if (thru) mesh.rotation.y = p.hd;
       if (kind === 'versailles') mesh.rotation.y += side * 0.55; // 走ってくる選手の方へ少し向ける
       this.root.add(mesh);
       // 案内カメラで見る所 (名所のまんなか) と大きさ
@@ -498,7 +500,7 @@ export class World {
       const focus = box.getCenter(new THREE.Vector3()), size = box.getSize(new THREE.Vector3());
       if (big) focus.y = Math.max(focus.y, p.y + Math.min(size.y * 0.5, 600));
       else focus.y = Math.min(focus.y, box.min.y + Math.min(size.y * 0.35, 45)); // 高い塔は下のほうを見る (選手も画面に入るように)
-      if (!big && !['miroir', 'cows', 'flamingos', 'menhir', 'arc'].includes(kind)) {
+      if (!big && !['miroir', 'cows', 'flamingos', 'menhir', 'arc', 'arenathru'].includes(kind)) {
         // 敷地の半径 (横の大きさ)。道にはかからないように
         const r = Math.min(Math.max(size.x, size.z) / 2, Math.max(8, dist - 4), 300);
         const rp = c.world(Math.max(0, d - 55), side * (this.half + 6), {}); // 手前から見る線にそってならす
@@ -655,6 +657,7 @@ export class World {
     const local = { bretagne: ['bzh', 'bzh', 'bzh'], normandy: ['nor', 'nor'], andorra: ['and', 'cat', 'cat', 'es'], mediterranee: ['cat', 'occ'], gascogne: ['occ', 'occ'], vosges: ['als'], provence: ['occ'] }[st.scene] || [];
     const flagPool = ['fr', 'fr', 'fr', 'fr', 'be', 'nl', 'dk', 'it', 'de', 'no', 'co', 'si', 'es', 'gb', ...local, ...local];
     const dzc = this.dutchZone();
+    const devilAt = (c.stage.marks || []).filter((m) => m[1] === 'devil').map((m) => [m[0] * 1000 * SCALE, m[2]]);
     for (let n = Math.ceil(a / 1.1); n * 1.1 < Math.min(b, D + (this.isTouch ? 380 : 520)); n++) { // 1.1m ごとの決まった位置
       const d = n * 1.1, di = n * 11;
       const g = c.grade(d);
@@ -672,6 +675,7 @@ export class World {
         for (let row = 0; row < 3; row++) {
           const key = di * 6 + (side > 0 ? 3 : 0) + row;
           if (hash(key, 40) > dens * (1 - row * 0.3)) continue;
+          if (devilAt.some(([dd, ds]) => ds === side && Math.abs(d - dd) < 5)) continue;
           const barrier = L - d < 450 && L - d > -60;
           const u = side * (half + (barrier ? 1.1 : 0.75) + row * 0.8 + hash(key, 41) * 0.3);
           const p = c.world(d, u, _w);
@@ -732,7 +736,7 @@ export class World {
           if (row >= 1 && !inC) { d += 25; continue; }
           const key = Math.floor(d * 3) * 4 + (side > 0 ? 2 : 0) + row;
           const h = (k) => hash(key, 60 + k);
-          if (noHouse.some(([md, ms]) => ms === side && d > md - 230 && d < md + 130)) { d += 10; continue; } // 名所の手前と前は奥の列まで空ける (近づくときに見えるように)
+          if (noHouse.some(([md, ms]) => (ms === side || ms === 0) && d > md - 230 && d < md + 130)) { d += 10; continue; } // 名所の手前と前は奥の列まで空ける (近づくときに見えるように)
           if (!inC && h(20) < 0.45) { d += 8 + h(21) * 14; continue; } // 村の家の間の庭
           const setback = (paris ? 6.5 : inC ? 2.6 : 4 + h(22) * 4) + row * (paris ? 21 : 22);
           const u = side * (half + setback);
@@ -806,6 +810,25 @@ export class World {
       this.root.add(m);
       s.mesh = m;
     }
+    // 悪魔の仮装をした応援者 (三つ又のほこを振って跳びはねる。手前の路面に三つ又の絵)
+    this.devils = [];
+    for (const [km, kind, side] of c.stage.marks || []) {
+      if (kind !== 'devil') continue;
+      const d = km * 1000 * SCALE;
+      const m = makeDevil();
+      const p = c.world(d, side * (this.half + 0.7), {});
+      m.scale.setScalar(1.12);
+      m.position.set(p.x, p.y, p.z); m.rotation.y = p.hd + (side > 0 ? Math.PI / 2 : -Math.PI / 2);
+      this.root.add(m);
+      this.devils.push({ m, y: p.y, ph: d });
+      for (let k = 1; k <= 4; k++) {
+        const dd = d - k * 9, pp = c.world(dd, (k % 2 ? -1 : 1) * this.half * 0.3, {});
+        const t = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 2.0), TRIDENT_MAT());
+        t.rotation.order = 'YXZ'; t.rotation.y = pp.hd + Math.PI; t.rotation.x = -Math.PI / 2 + Math.atan(c.grade(dd));
+        t.position.set(pp.x, pp.y + 0.045, pp.z);
+        this.root.add(t);
+      }
+    }
   }
 
   // ---------- 毎コマ ----------
@@ -832,6 +855,11 @@ export class World {
     if (Math.abs(Pl.d - this.decorAt) > 90) { this.decorAt = Pl.d; this.updateDecor(Pl.d); }
     this.trees.update(time);
     // 名所は近くのものだけ描く (遠くの山は別)
+    for (const dv of this.devils || []) {
+      const j = Math.abs(Math.sin(time * 5 + dv.ph));
+      dv.m.position.y = dv.y + j * 0.45;
+      if (dv.m.userData.arms) dv.m.userData.arms.rotation.z = Math.sin(time * 5 + dv.ph) * 0.4;
+    }
     for (const lm of this.landmarks) { const dd = lm.d - Pl.d; lm.mesh.visible = lm.big || (dd > -400 && dd < (lm.size > 200 ? 4000 : 2500)); }
     // 観客のジャンプ・応援 (近くの人だけ)
     this.crowd.update(time, (p) => p.d - Pl.d > -15 && p.d - Pl.d < 70);
@@ -898,4 +926,35 @@ function disposeTree(o) {
     if (x.geometry && !x.geometry.userData.shared) x.geometry.dispose();
     if (x.material) for (const m of [].concat(x.material)) { if (m.map) m.map.dispose(); m.dispose(); }
   });
+}
+
+// 悪魔の仮装 (赤い全身タイツ・つの・黒いマント・ひげ・三つ又のほこ)
+let _tridentMat = null;
+function TRIDENT_MAT() {
+  if (!_tridentMat) {
+    _tridentMat = new THREE.MeshBasicMaterial({ map: canvasTex(128, 160, (g, W, H) => {
+      g.clearRect(0, 0, W, H); g.fillStyle = 'rgba(220,20,30,0.92)';
+      g.fillRect(W / 2 - 6, 50, 12, 106);
+      for (const x of [22, W / 2 - 6, W - 34]) g.fillRect(x, 14, 12, 50);
+      g.fillRect(22, 56, W - 44, 12);
+      g.beginPath(); for (const x of [28, W / 2, W - 28]) { g.moveTo(x - 12, 18); g.lineTo(x, 0); g.lineTo(x + 12, 18); } g.fill();
+    }), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -7 });
+  }
+  return _tridentMat;
+}
+function makeDevil() {
+  const RED = '#c8101c';
+  const g = personMesh({ shirt: RED, pants: RED, skin: SKINS[1], hair: '#e8e4dc', armsUp: true });
+  const b = new Builder();
+  b.cone(0.05, 0.2, '#111', -0.09, 1.86, 0.02, 6); b.cone(0.05, 0.2, '#111', 0.09, 1.86, 0.02, 6); // つの
+  b.box(0.2, 0.16, 0.08, '#e8e4dc', 0, 1.5, 0.1);  // 白いひげ
+  b.box(0.6, 1.1, 0.04, '#111', 0, 1.0, -0.2, 0.12, 0, 0); // マント
+  g.add(b.mesh());
+  const tb = new Builder();
+  tb.cyl(0.025, 0.025, 2.0, '#d8b000', 0.33, 0.6, 0, 6);
+  tb.box(0.36, 0.04, 0.04, '#d8b000', 0.33, 1.6, 0);
+  for (const x of [-0.16, 0, 0.16]) tb.cone(0.04, 0.28, '#d8b000', 0.33 + x, 1.76, 0, 6);
+  const tr = tb.mesh();
+  (g.userData.arms || g).add(tr);
+  return g;
 }

@@ -286,7 +286,7 @@ const LM = {
     champagnehouse: 'シャンパーニュ大通りのメゾン', windmill: 'ヴェルズネーの風車', strasbourg: 'ストラスブール大聖堂', koenigsbourg: 'オー・クニグスブール城', stanislas: 'スタニスラス広場', chantilly: 'シャンティイ城',
     notredame: 'ノートルダム大聖堂', chateau: '城', castle: '古城', cathedral: '大聖堂', church: '村の教会', arena: 'ニームの円形闘技場', bourse: 'ブルス広場', miroir: '水鏡', pontdepierre: 'ピエール橋',
     skistation: 'スキーリゾート', radar: 'グラン・バロンのレーダー', alsace: 'アルザスの木組みの家', montblanc: 'モンブラン', chateaupau: 'ポー城', opera: 'コメディ広場のオペラ座', palace: 'ブルゴーニュ公宮殿',
-    superarena: 'さいたまスーパーアリーナ', shintoshin: 'さいたま新都心のビル群', keyaki: 'けやきひろば', torii: '氷川神社の大鳥居', eiffel: 'エッフェル塔', arc: '凱旋門', sacrecoeur: 'サクレ・クール寺院', louvre: 'ルーヴル美術館', cows: 'ノルマンディーの牛',
+    superarena: 'さいたまスーパーアリーナ', arenathru: 'さいたまスーパーアリーナを通り抜け！', devil: '悪魔の仮装の応援者！', shintoshin: 'さいたま新都心のビル群', keyaki: 'けやきひろば', torii: '氷川神社の大鳥居', eiffel: 'エッフェル塔', arc: '凱旋門', sacrecoeur: 'サクレ・クール寺院', louvre: 'ルーヴル美術館', cows: 'ノルマンディーの牛',
   },
   en: {
     stgermain: 'Château de Saint-Germain-en-Laye', caen: "Abbaye aux Hommes, Caen", orleans: 'Orléans Cathedral', blois: 'Château de Blois', amboise: "Château d'Amboise", tours: 'Tours Cathedral', cognac: 'Château de Cognac', winechateau: 'Wine château', castillet: 'Le Castillet, Perpignan', narbonne: 'Narbonne Cathedral', lyon: 'Lyon Cathedral', annecy: "Palais de l'Isle, Annecy", closvougeot: 'Château du Clos de Vougeot', dijon: 'Palace of the Dukes of Burgundy', reims: 'Reims Cathedral', metz: 'Metz Cathedral', soissons: 'Soissons Cathedral', compiegne: 'Château de Compiègne',
@@ -297,7 +297,7 @@ const LM = {
     champagnehouse: 'Champagne houses', windmill: 'Verzenay windmill', strasbourg: 'Strasbourg Cathedral', koenigsbourg: 'Haut-Kœnigsbourg Castle', stanislas: 'Place Stanislas', chantilly: 'Château de Chantilly',
     notredame: 'Notre-Dame de Paris', chateau: 'Château', castle: 'Old castle', cathedral: 'Cathedral', church: 'Village church', arena: 'Arena of Nîmes', bourse: 'Place de la Bourse', miroir: "Miroir d'eau", pontdepierre: 'Pont de Pierre',
     skistation: 'Ski resort', radar: 'Grand Ballon radar', alsace: 'Alsatian half-timbered houses', montblanc: 'Mont Blanc', chateaupau: 'Château de Pau', opera: 'Opéra Comédie', palace: 'Palace of the Dukes of Burgundy',
-    superarena: 'Saitama Super Arena', shintoshin: 'Saitama-Shintoshin towers', keyaki: 'Keyaki Hiroba', torii: 'Great torii of Hikawa Shrine', eiffel: 'Eiffel Tower', arc: 'Arc de Triomphe', sacrecoeur: 'Sacré-Cœur Basilica', louvre: 'The Louvre', cows: 'Normandy cows',
+    superarena: 'Saitama Super Arena', arenathru: 'Straight through the Saitama Super Arena!', devil: 'The devil fan!', shintoshin: 'Saitama-Shintoshin towers', keyaki: 'Keyaki Hiroba', torii: 'Great torii of Hikawa Shrine', eiffel: 'Eiffel Tower', arc: 'Arc de Triomphe', sacrecoeur: 'Sacré-Cœur Basilica', louvre: 'The Louvre', cows: 'Normandy cows',
   },
   fr: {
     stgermain: 'Château de Saint-Germain-en-Laye', caen: 'Abbaye aux Hommes', orleans: 'Cathédrale d’Orléans', blois: 'Château de Blois', amboise: 'Château d’Amboise', tours: 'Cathédrale de Tours', cognac: 'Château de Cognac', winechateau: 'Château viticole', castillet: 'Le Castillet', narbonne: 'Cathédrale de Narbonne', lyon: 'Cathédrale Saint-Jean de Lyon', annecy: 'Palais de l’Isle', closvougeot: 'Château du Clos de Vougeot', dijon: 'Palais des ducs de Bourgogne', reims: 'Cathédrale de Reims', metz: 'Cathédrale de Metz', soissons: 'Cathédrale de Soissons', compiegne: 'Château de Compiègne',
@@ -308,7 +308,7 @@ const LM = {
     champagnehouse: 'Maisons de Champagne', windmill: 'Moulin de Verzenay', strasbourg: 'Cathédrale de Strasbourg', koenigsbourg: 'Château du Haut-Kœnigsbourg', stanislas: 'Place Stanislas', chantilly: 'Château de Chantilly',
     notredame: 'Notre-Dame de Paris', chateau: 'Château', castle: 'Château fort', cathedral: 'Cathédrale', church: 'Église du village', arena: 'Arènes de Nîmes', bourse: 'Place de la Bourse', miroir: 'Miroir d’eau', pontdepierre: 'Pont de pierre',
     skistation: 'Station de ski', radar: 'Radar du Grand Ballon', alsace: 'Maisons à colombages', montblanc: 'Mont Blanc', chateaupau: 'Château de Pau', opera: 'Opéra Comédie', palace: 'Palais des ducs de Bourgogne',
-    superarena: 'Saitama Super Arena', shintoshin: 'Tours de Saitama-Shintoshin', keyaki: 'Place Keyaki', torii: 'Torii du sanctuaire Hikawa', eiffel: 'Tour Eiffel', arc: 'Arc de Triomphe', sacrecoeur: 'Basilique du Sacré-Cœur', louvre: 'Musée du Louvre', cows: 'Vaches normandes',
+    superarena: 'Saitama Super Arena', arenathru: 'À travers la Saitama Super Arena !', devil: 'Le supporter diable !', shintoshin: 'Tours de Saitama-Shintoshin', keyaki: 'Place Keyaki', torii: 'Torii du sanctuaire Hikawa', eiffel: 'Tour Eiffel', arc: 'Arc de Triomphe', sacrecoeur: 'Basilique du Sacré-Cœur', louvre: 'Musée du Louvre', cows: 'Vaches normandes',
   },
 };
 export const lmName = (k) => LM[lang][k];
@@ -338,7 +338,7 @@ const DESC = {
     'Through the forest of Compiègne to Chantilly, famous for its château and racecourse. Sprint in front of the château on its lake.',
     'The final day. Under the Arc de Triomphe, past the Louvre, the Seine and Notre-Dame, for one last sprint below the Eiffel Tower!',
     'A hill-climb time trial on the legendary climb alone. From Le Bourg-d’Oisans up the 21 numbered hairpins to the summit finish at Alpe d’Huez (13.8 km, avg 8.1%). Bend 7 is the famous Dutch Corner, painted orange right down to the road. Chase a record with your time converted to the real distance!',
-    'A criterium through the streets of Saitama-Shintoshin in Japan. Wide roads between the towers, passing the Super Arena again and again, and a bunch sprint in front of the arena!',
+    'A criterium through the streets of Saitama-Shintoshin in Japan. Wide roads between the towers, riding straight through the Saitama Super Arena, and a bunch sprint in front of the arena!',
   ],
   fr: [
     'Départ devant les grilles dorées du château de Versailles, puis les méandres de la Seine et une arrivée au sprint massif !',
@@ -363,7 +363,7 @@ const DESC = {
     'À travers la forêt de Compiègne jusqu’à Chantilly, célèbre pour son château et son hippodrome. Sprint devant le château sur l’eau.',
     'Le dernier jour. Sous l’Arc de Triomphe, devant le Louvre, la Seine et Notre-Dame, pour un ultime sprint au pied de la tour Eiffel !',
     'Un chrono en côte sur la seule montée mythique. Du Bourg-d’Oisans, par les 21 virages numérotés, jusqu’au sommet de l’Alpe d’Huez (13,8 km à 8,1 %). Le virage 7, c’est le célèbre virage des Hollandais, orange jusqu’au bitume. Visez un record avec le temps ramené à la distance réelle !',
-    'Un critérium dans les rues de Saitama-Shintoshin, au Japon. De larges avenues entre les tours, plusieurs passages devant la Super Arena et un sprint massif devant l’arène !',
+    'Un critérium dans les rues de Saitama-Shintoshin, au Japon. De larges avenues entre les tours, une traversée de la Saitama Super Arena et un sprint massif devant l’arène !',
   ],
 };
 export const descText = (st) => (lang === 'ja' ? st.desc : DESC[lang][st.no - 1]);
