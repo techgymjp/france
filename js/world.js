@@ -724,7 +724,7 @@ export class World {
   planHouses(okSpot, t) {
     const c = this.c, pr = this.pr, half = this.half, out = [];
     const city = (d) => c.inCity(d);
-    const noHouse = (c.stage.marks || []).filter((m) => !['sea', 'lake', 'river', 'forest', 'cows', 'flamingos'].includes(m[1]) && m[3] < 1200).map((m) => [m[0] * 1000 * SCALE, m[2]]);
+    const noHouse = (c.stage.marks || []).filter((m) => !['sea', 'lake', 'river', 'forest', 'cows', 'flamingos', 'devil'].includes(m[1]) && m[3] < 1200).map((m) => [m[0] * 1000 * SCALE, m[2]]);
     const paris = pr.houses === 'paris';
     for (const side of [-1, 1]) {
       for (let row = 0; row < (paris ? 5 : 2); row++) {

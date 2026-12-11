@@ -129,6 +129,8 @@ function facadeTexture(st, variant) {
     }
     if (opts.rail) { g.fillStyle = '#1d1d1d'; g.fillRect(x0 - 6 * S, y0 + wy + wh * 0.62, ww + 12 * S, 2 * S); for (let x = x0 - 6 * S; x < x0 + ww + 6 * S; x += 4 * S) g.fillRect(x, y0 + wy + wh * 0.62, 1.4 * S, wh * 0.38); for (let x = x0; x < x0 + ww; x += 8 * S) { g.beginPath(); g.arc(x + 4 * S, y0 + wy + wh * 0.8, 3 * S, 0, 7); g.strokeStyle = '#1d1d1d'; g.lineWidth = S; g.stroke(); } }
   };
+  if (st.modern) modernFacade(g, m, W, S, tileY, rnd, variant);
+  else {
   // ---- 上の階 (3 種類) ----
   ['open', 'closed', 'airy'].forEach((kind, k) => {
     const y0 = tileY(2 + k);
@@ -177,6 +179,7 @@ function facadeTexture(st, variant) {
       g.fillStyle = '#1d4fa3'; g.fillRect(x0 + dw + 9 * S, dy + 10 * S, 10 * S, 7 * S); g.fillStyle = '#fff'; g.fillRect(x0 + dw + 12 * S, dy + 12 * S, 4 * S, 3 * S);
     }
   }
+  }
   g.restore(); m.restore();
   // まとめる (色は RGB、マスクは A)。上下を反転して、v=0 が地面になるように
   const c = g.getImageData(0, 0, W, H).data, a = m.getImageData(0, 0, W, H).data;
@@ -191,6 +194,69 @@ function facadeTexture(st, variant) {
   tex.needsUpdate = true;
   return tex;
 }
+// 日本の街の建物 (タイル張りの壁・アルミサッシの窓・マンションのベランダ・オフィスの横長の窓・日本語の看板)
+// variant 0: マンション / 1: オフィスビル / 2: 小さな雑居ビル
+const JP_SHOPS = [['コンビニ', '#1f8a4c'], ['カフェ', '#6b4a2e'], ['ドラッグストア', '#1d5fb4'], ['ラーメン', '#c8202a'], ['不動産', '#2a6f9a'], ['銀行', '#1a3f7a'], ['書店', '#3c6e3c'], ['寿司', '#222222'], ['歯科', '#2b8fb8'], ['美容室', '#b0447a'], ['居酒屋', '#8a1c1c'], ['パン', '#c9822a']];
+function modernFacade(g, m, W, S, tileY, rnd, variant) {
+  const wall = (y0) => {
+    g.fillStyle = '#ffffff'; g.fillRect(0, y0, W, T); m.fillStyle = '#fff'; m.fillRect(0, y0, W, T);
+    // タイルの目地
+    g.fillStyle = 'rgba(0,0,0,0.07)';
+    for (let y = y0; y < y0 + T; y += 6 * S) g.fillRect(0, y, W, 0.8 * S);
+    for (let y = y0, r = 0; y < y0 + T; y += 6 * S, r++) for (let x = (r % 2) * 9 * S; x < W; x += 18 * S) g.fillRect(x, y, 0.8 * S, 6 * S);
+    for (let k = 0; k < 60; k++) { const v = 235 + Math.floor(rnd() * 20); g.fillStyle = `rgba(${v},${v},${v},0.4)`; g.fillRect(rnd() * W, y0 + rnd() * T, 8 * S, 5 * S); }
+  };
+  const fixed = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x, y, w, h); m.fillStyle = '#000'; m.fillRect(x, y, w, h); };
+  const glass = (x, y, w, h, dark) => {
+    const gl = g.createLinearGradient(x, y, x + w * 0.7, y + h);
+    gl.addColorStop(0, dark ? '#3e5266' : '#8fa9bf'); gl.addColorStop(0.45, dark ? '#5d7890' : '#b9cddc'); gl.addColorStop(0.5, dark ? '#2c3a48' : '#62809a'); gl.addColorStop(1, dark ? '#1f2a35' : '#3a4d5e');
+    g.fillStyle = gl; g.fillRect(x, y, w, h); m.fillStyle = '#000'; m.fillRect(x, y, w, h);
+  };
+  const sash = (x, y, w, h, n) => { g.fillStyle = '#b9bec4'; g.fillRect(x, y, w, 2 * S); g.fillRect(x, y + h - 2 * S, w, 2 * S); for (let k = 0; k <= n; k++) g.fillRect(x + (w - 2 * S) * k / n, y, 2 * S, h); };
+  for (let k = 0; k < 3; k++) {
+    const y0 = tileY(2 + k);
+    wall(y0);
+    if (variant === 0) {
+      // マンション: 掃き出し窓 + ベランダの手すり壁 (洗濯物・エアコンの室外機・植木)
+      glass(18 * S, y0 + 18 * S, W - 36 * S, 92 * S, false);
+      if (k !== 1) { fixed(20 * S, y0 + 20 * S, (W - 40 * S) * (0.3 + rnd() * 0.3), 50 * S, ['#efe8d8', '#dfe8ef', '#f2e4e4'][k % 3]); } // カーテン
+      sash(18 * S, y0 + 18 * S, W - 36 * S, 92 * S, 2);
+      fixed(0, y0 + 96 * S, W, 4 * S, '#9aa0a6');                   // ベランダの床
+      fixed(0, y0 + 100 * S, W, T - 100 * S, '#e9ebed');             // 手すり壁
+      g.fillStyle = 'rgba(0,0,0,0.12)'; g.fillRect(0, y0 + 100 * S, W, 3 * S);
+      for (let x = 0; x < W; x += 32 * S) g.fillRect(x, y0 + 100 * S, 1 * S, T - 100 * S);
+      if (k === 0) { for (let j = 0; j < 4; j++) fixed(30 * S + j * 18 * S, y0 + 74 * S, 12 * S, 22 * S, ['#ffffff', '#7fb2e0', '#f2c14e', '#e88a9a'][j]); fixed(26 * S, y0 + 72 * S, 80 * S, 2 * S, '#666'); } // 洗濯物
+      if (k === 2) { fixed(W - 46 * S, y0 + 78 * S, 30 * S, 20 * S, '#dcdcd6'); g.fillStyle = '#777'; g.beginPath(); g.arc(W - 31 * S, y0 + 88 * S, 7 * S, 0, 7); g.fill(); } // 室外機
+    } else if (variant === 1) {
+      // オフィスビル: 横長の窓 (帯のように連なる)
+      fixed(0, y0, W, 26 * S, '#d6d9dc');
+      glass(0, y0 + 26 * S, W, 128 * S, true);
+      g.fillStyle = '#9ea4aa'; for (let x = 0; x < W; x += W / 2) g.fillRect(x, y0 + 26 * S, 3 * S, 128 * S);
+      if (rnd() < 0.7) { g.fillStyle = 'rgba(255,250,230,0.18)'; g.fillRect(4 * S, y0 + 30 * S, W - 8 * S, 12 * S); } // 天井の明かり
+      g.fillStyle = 'rgba(255,255,255,0.18)'; g.fillRect(10 * S, y0 + 30 * S, 20 * S, 120 * S);
+    } else {
+      // 雑居ビル: 小さな窓が 2 つ + 縦の袖看板
+      for (const x of [16 * S, W / 2 + 6 * S]) { glass(x, y0 + 40 * S, W / 2 - 22 * S, 80 * S, k === 1); sash(x, y0 + 40 * S, W / 2 - 22 * S, 80 * S, 2); }
+      if (k === 0) { const [txt, col] = JP_SHOPS[(variant * 5 + 3) % JP_SHOPS.length]; fixed(W - 22 * S, y0 + 10 * S, 18 * S, T - 20 * S, col); g.fillStyle = '#fff'; g.font = `bold ${13 * S}px "Noto Sans JP","Hiragino Kaku Gothic ProN",sans-serif`; g.textAlign = 'center'; [...txt].slice(0, 5).forEach((ch, i) => g.fillText(ch, W - 13 * S, y0 + (32 + i * 30) * S)); }
+    }
+  }
+  // 1 階: 0 = ガラスの入口・ショーウインドー / 1 = お店 (看板つき)
+  for (let k = 0; k < 2; k++) {
+    const y0 = tileY(k);
+    wall(y0);
+    const [txt, col] = JP_SHOPS[(variant * 4 + k * 7 + Math.floor(rnd() * 3)) % JP_SHOPS.length];
+    fixed(0, y0, W, 34 * S, col);                                       // 看板の帯
+    g.fillStyle = '#ffffff'; g.font = `bold ${20 * S}px "Noto Sans JP","Hiragino Kaku Gothic ProN",sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(txt, W / 2, y0 + 18 * S, W - 12 * S);
+    g.textBaseline = 'alphabetic';
+    glass(8 * S, y0 + 42 * S, W - 16 * S, T - 46 * S, false);
+    g.fillStyle = 'rgba(255,240,200,0.35)'; g.fillRect(8 * S, y0 + 42 * S, W - 16 * S, 18 * S); // 店の中の明かり
+    if (k === 1) for (let r = 0; r < 2; r++) for (let j = 0; j < 8; j++) { g.fillStyle = ['#e8c070', '#d9534f', '#f0e0b0', '#7ab07a', '#4a7ac8', '#f4f4f4'][(j + r) % 6]; g.fillRect((14 + j * 20) * S, y0 + (96 + r * 34) * S, 14 * S, 20 * S); }
+    sash(8 * S, y0 + 42 * S, W - 16 * S, T - 46 * S, k === 0 ? 2 : 3);
+    fixed(0, y0 + T - 4 * S, W, 4 * S, '#8f949a');
+  }
+}
+
 // お店の正面 (ショーウインドー・看板)。日よけは 3D で別に置く
 function shop(g, m, y0, sign, v, S) {
   const W = T;
@@ -497,7 +563,7 @@ export class Town {
       }
     }
     // お店の日よけ (町の 1 階のお店の上)
-    if (city) {
+    if (city && !st.modern) {
       const shopAll = !!st.haussmann || wi === 2, shopDoor = wi === 1;
       if (shopAll || shopDoor) {
         const doorEvery = wi === 2 ? 2 : 3;
