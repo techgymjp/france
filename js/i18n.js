@@ -31,7 +31,9 @@ export function matchLang(s) {
   return BY[base] ? base : null;
 }
 let lang = (() => {
+  // web-only:start  URL の ?lang=xx で言語を指定 (Web 版だけ)
   try { const q = new URLSearchParams(location.search).get('lang'); const m = matchLang(q); if (m) return m; } catch (e) { /* なし */ }
+  // web-only:end
   try { const v = JSON.parse(localStorage.getItem('pafr.lang')); if (BY[v]) return v; } catch (e) { /* なし */ }
   try { for (const n of navigator.languages || [navigator.language]) { const m = matchLang(n); if (m) return m; } } catch (e) { /* なし */ }
   return 'en';
