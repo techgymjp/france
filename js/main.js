@@ -1,7 +1,7 @@
 // フランス自転車大冒険: 画面・操作・セーブ・ゲームの流れ
 import * as THREE from '../vendor/three.module.min.js';
 import { STAGES, MAIN_STAGES } from './stages.js';
-import { t, getLang, setLang, catName, kindName, regionName, fromName, toName, climbName, lmName, descText, rankStr, stageLabel } from './i18n.js';
+import { t, getLang, setLang, langDir, LANGS, LANG_NAMES, catName, kindName, regionName, fromName, toName, climbName, lmName, descText, rankStr, stageLabel } from './i18n.js';
 import { Course, SCALE } from './course.js';
 import { Race, V_CRUISE, FINISH_PTS } from './race.js';
 import { World } from './world.js';
@@ -658,21 +658,26 @@ function loop(now) {
 // ---------- 言語 ----------
 function applyStatic() {
   document.documentElement.lang = getLang();
+  document.documentElement.dir = langDir();
   document.title = t('docTitle');
   for (const el of document.querySelectorAll('[data-i18n]')) el.textContent = t(el.dataset.i18n);
   for (const el of document.querySelectorAll('[data-i18n-html]')) el.innerHTML = t(el.dataset.i18nHtml);
-  for (const b of $('langSel').querySelectorAll('button')) b.classList.toggle('on', b.dataset.v === getLang());
+  $('langSel').value = getLang();
 }
-for (const b of $('langSel').querySelectorAll('button')) {
-  b.onclick = () => {
-    if (b.dataset.v === getLang()) return;
-    setLang(b.dataset.v);
-    applyStatic();
-    // 3D の看板の文字も作り直す
-    loadStage(game.stage);
-    toTitle();
-  };
+for (const code of LANGS) {
+  const o = document.createElement('option');
+  o.value = code; o.textContent = LANG_NAMES[code];
+  $('langSel').appendChild(o);
 }
+$('langSel').onchange = () => {
+  const v = $('langSel').value;
+  if (v === getLang()) return;
+  setLang(v);
+  applyStatic();
+  // 3D の看板の文字も作り直す
+  loadStage(game.stage);
+  toTitle();
+};
 applyStatic();
 
 // ---------- はじめ ----------

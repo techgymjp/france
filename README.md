@@ -3,7 +3,12 @@
 パリ郊外からノルマンディー、ピレネー、アルプスを回ってパリへ。フランスを一周するオリジナルの全21ステージを、**距離1/10**で走るブラウザ3Dゲームです（three.js）。
 前を走る大集団（逃げ・追走・メイン集団・グルペット…）を **何人抜けるか** がスコア。
 
-日本語 / English / Français に対応（ブラウザの言語で自動選択、タイトル画面で切り替え）。
+15言語に対応: 日本語 / English / Español / Português (BR) / Deutsch / Français / Italiano / 한국어 / 繁體中文 / Bahasa Indonesia / Русский / Tiếng Việt / Türkçe / ไทย / العربية。端末（ブラウザ）の言語で自動選択し、タイトル画面で切り替え。URL の `?lang=de` などでも指定できる。アラビア語は右から左の表示（走行画面と操作ボタンの並びはそのまま）。
+
+### 文言の追加・修正
+- 画面の文言はすべて `lang/<言語コード>.js` にある（コードの中には書かない）。基準は `lang/en.js`。
+- 文言を直したら `node scripts/check-lang.mjs` で、キーの抜け・`{置き換え}`・HTML タグ・ステージ説明の数をチェックする。
+- Android のアプリ名（ホーム画面）は各言語ファイルの `appName`。変えたら `node scripts/gen-android-strings.mjs` で `android/app/src/main/res/values-*/strings.xml` を作り直す（日本語は `values/`）。
 
 ## 遊ぶ
 
@@ -68,7 +73,7 @@ npm run android:open
 ## ファイル
 
 - `js/stages.js` 21ステージのデータ ／ `js/course.js` 高低図と道の形 ／ `js/race.js` 選手・当たり判定・セーブ（描画なし、node でも動く）
-- `js/world.js` 3D の景色 ／ `js/models.js` 選手・名所のモデル ／ `js/main.js` 画面・操作・セーブ ／ `js/audio.js` 効果音・BGM ／ `js/people.js` 選手と観客のモデル ／ `js/buildings.js` 町並み ／ `js/trees.js` 木 ／ `js/i18n.js` 日本語・英語・フランス語の文言
+- `js/world.js` 3D の景色 ／ `js/models.js` 選手・名所のモデル ／ `js/main.js` 画面・操作・セーブ ／ `js/audio.js` 効果音・BGM ／ `js/people.js` 選手と観客のモデル ／ `js/buildings.js` 町並み ／ `js/trees.js` 木 ／ `js/i18n.js` 言語の選択と文言の取り出し ／ `lang/*.js` 15言語の文言
 
 チーム・選手は架空です。本作はオリジナル作品で、実在の自転車レース大会やその主催者とは関係ありません。大会名・ロゴなどの商標は使っていません。three.js は MIT ライセンス（`vendor/three.LICENSE`）。
 

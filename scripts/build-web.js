@@ -8,7 +8,7 @@ const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const out = path.join(root, 'www');
 fs.rmSync(out, { recursive: true, force: true });
 fs.mkdirSync(out);
-for (const item of ['index.html', 'css', 'js', 'vendor', 'audio', 'ads-config.js', 'build-info.js']) {
+for (const item of ['index.html', 'css', 'js', 'lang', 'vendor', 'audio', 'ads-config.js', 'build-info.js']) {
   const src = path.join(root, item);
   if (fs.existsSync(src)) fs.cpSync(src, path.join(out, item), { recursive: true });
 }

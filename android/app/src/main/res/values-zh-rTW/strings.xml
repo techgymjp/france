@@ -1,0 +1,6 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <!-- scripts/gen-android-strings.mjs が lang/zh-TW.js から作るファイル。直接書き換えない -->
+    <string name="app_name">單車大冒險</string>
+    <string name="title_activity_main">法國單車大冒險</string>
+</resources>

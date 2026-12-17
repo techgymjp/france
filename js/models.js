@@ -1,5 +1,6 @@
 // 3D モデル (選手・名所・バナー)。単純な形を組み合わせて、色は頂点カラーで 1 つのメッシュにまとめる
 import * as THREE from '../vendor/three.module.min.js';
+import { signFont } from './i18n.js';
 import { LM_PARIS } from './lm/paris.js';
 import { LM_WEST } from './lm/west.js';
 import { LM_SOUTH } from './lm/south.js';
@@ -146,7 +147,7 @@ export function bannerTex(text, bg, fg, style = '') {
     g.fillStyle = bg; g.fillRect(0, 0, w, h);
     if (style === 'polka') { g.fillStyle = '#d6001c'; for (let y = 10; y < h; y += 26) for (let x = (y / 26) % 2 ? 22 : 8; x < w; x += 30) { g.beginPath(); g.arc(x, y, 7, 0, 7); g.fill(); } }
     if (style === 'checker') { const s = 16; for (let y = 0; y < h; y += s) for (let x = 0; x < w; x += s) { g.fillStyle = ((x + y) / s) % 2 ? '#111' : '#fff'; g.fillRect(x, y, s, s); } g.fillStyle = 'rgba(255,255,255,0.88)'; g.fillRect(70, 18, w - 140, h - 36); }
-    g.fillStyle = fg; g.font = 'bold 54px "Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillStyle = fg; g.font = 'bold 54px ' + signFont(); g.textAlign = 'center'; g.textBaseline = 'middle';
     if (style === 'polka') { g.strokeStyle = '#fff'; g.lineWidth = 8; g.strokeText(text, w / 2, h / 2 + 3, w - 24); }
     g.fillText(text, w / 2, h / 2 + 3, w - 24);
   });
@@ -183,7 +184,7 @@ export function makeSign(text, bg = '#ffffff', fg = '#111', w = 2.2, h = 1.1, po
   g.add(p);
   const tex = canvasTex(256, 128, (c, W, H) => {
     c.fillStyle = bg; c.fillRect(0, 0, W, H); c.strokeStyle = fg; c.lineWidth = 8; c.strokeRect(6, 6, W - 12, H - 12);
-    c.fillStyle = fg; c.font = 'bold 44px "Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillStyle = fg; c.font = 'bold 44px ' + signFont(); c.textAlign = 'center'; c.textBaseline = 'middle';
     const lines = String(text).split('\n');
     lines.forEach((ln, i) => c.fillText(ln, W / 2, H / 2 + (i - (lines.length - 1) / 2) * 46, W - 20));
   });

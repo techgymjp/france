@@ -1,0 +1,6 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <!-- scripts/gen-android-strings.mjs が lang/th.js から作るファイル。直接書き換えない -->
+    <string name="app_name">ปั่นผจญภัย</string>
+    <string name="title_activity_main">ปั่นรอบฝรั่งเศส</string>
+</resources>

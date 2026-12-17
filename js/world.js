@@ -6,7 +6,7 @@ import { RiderModel, makeKit, SKINS, Crowd, personMesh } from './people.js';
 import { Town } from './buildings.js';
 import { Trees } from './trees.js';
 import { TEAMS, PLAYER_TEAM } from './race.js';
-import { t, catName, climbName } from './i18n.js';
+import { t, catName, climbName, signFont, langDir } from './i18n.js';
 
 // ---------- 景色のプリセット ----------
 // amp: 道のまわりの起伏 (m)、lift: 道から離れるほど上がる割合、peaks: 遠くの山 [高さの最小, 最大, 雪, 色, 数の多さ]
@@ -243,7 +243,7 @@ export class World {
     }
     // 坂の路面のペイント (応援の文字)
     const words = ['ALLEZ !', 'VAS-Y !', 'GO GO !', 'BRAVO', 'ALLEZ ALLEZ', 'FORZA !', 'VAMOS !', ...t('painted')];
-    const texs = words.map((w) => canvasTex(512, 128, (g, W, H) => { g.clearRect(0, 0, W, H); g.fillStyle = 'rgba(255,255,255,0.85)'; g.font = 'bold 84px "Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(w, W / 2, H / 2); }));
+    const texs = words.map((w) => canvasTex(512, 128, (g, W, H) => { g.clearRect(0, 0, W, H); g.fillStyle = 'rgba(255,255,255,0.85)'; g.font = 'bold 84px ' + signFont(); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(w, W / 2, H / 2); }));
     const mats = texs.map((t) => new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -6 }));
     for (const cl of c.climbs) {
       for (let d = cl.start + 30; d < cl.top - 5; d += 18) {
@@ -269,7 +269,7 @@ export class World {
         this.root.add(m);
       }
       const dw = ['HUP HOLLAND', 'ORANJE !', 'HOP HOP HOP', 'NL ♥ ALPE', 'HUP HOLLAND HUP'];
-      const dt = dw.map((w) => new THREE.MeshBasicMaterial({ map: canvasTex(512, 128, (g, W, H) => { g.clearRect(0, 0, W, H); g.fillStyle = 'rgba(255,255,255,0.92)'; g.font = 'bold 80px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(w, W / 2, H / 2, W - 16); }), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -7 }));
+      const dt = dw.map((w) => new THREE.MeshBasicMaterial({ map: canvasTex(512, 128, (g, W, H) => { g.clearRect(0, 0, W, H); g.fillStyle = 'rgba(255,255,255,0.92)'; g.font = 'bold 80px ' + signFont(); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(w, W / 2, H / 2, W - 16); }), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -7 }));
       let k = 0;
       for (let d = dz[0] + 4; d < dz[2] - 2; d += 7) {
         const u = (k % 2 ? 1 : -1) * half * 0.35;
@@ -529,7 +529,7 @@ export class World {
     { const dz = this.dutchZone(); if (dz) { place(makeArch(half * 2, t('dutchSign'), '#ff7a00', '#fff', '', 5.0), dz[0] - 3); place(makeSign('NL', '#ff7a00', '#fff', 1.6, 1.0, 1.8), dz[0] + 10, half + 1.2, Math.PI); } }
     for (const cl of c.climbs) {
       const isKomFinish = cl.top >= L - 1;
-      if (!isKomFinish) place(makeArch(half * 2, t('signKom', { cat: catName(cl.cat) }), '#fff', '#c00018', 'polka', 5.0), cl.top);
+      if (!isKomFinish) place(makeArch(half * 2, t('signKom', { cat: langDir() === 'rtl' ? String(cl.cat) : catName(cl.cat) }), '#fff', '#c00018', 'polka', 5.0), cl.top);
       place(makeSign(`${climbName(cl.name)}\n${(cl.len / 1000 / SCALE).toFixed(1)}km  ${cl.avg.toFixed(1)}%`, '#6b3f22', '#fff', 3.4, 1.4, 1.6), cl.start + 6, -(half + 1.6), Math.PI);
       // フランスの峠の名物: 1km ごとの「頂上まで」看板
       for (let k = Math.floor(cl.len / (1000 * SCALE)); k >= 1; k--) {

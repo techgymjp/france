@@ -12,11 +12,11 @@
 <body>
 <div id="app"></div>
 
-<div id="loading"><div class="logo">フランス自転車大冒険</div><div id="loadMsg" data-i18n="loading">読み込んでいます…</div></div>
+<div id="loading"><div class="logo" data-i18n="docTitle">フランス自転車大冒険</div><div id="loadMsg" data-i18n="loading">読み込んでいます…</div></div>
 
 <div id="hud" class="hidden">
   <div id="hTop">
-    <div class="box"><div class="lbl">TIME</div><div id="hTime">0:00.0</div></div>
+    <div class="box"><div class="lbl" data-i18n="lblTime">TIME</div><div id="hTime">0:00.0</div></div>
     <div class="box wide"><div id="hDist">0.0 / 0.0 km</div><div class="bar"><div id="hBar"></div></div><div id="hNext"></div></div>
     <div class="box"><div class="lbl" data-i18n="lblPassed">抜いた人</div><div id="hPassed">0</div></div>
     <div class="box"><div class="lbl" data-i18n="lblRank">順位</div><div id="hRank">-</div></div>
@@ -48,7 +48,7 @@
   <div id="tour"></div>
   <!-- web-only --><a class="store-link" href="https://play.google.com/store/apps/details?id=jp.techgym.france" target="_blank" rel="noopener"><span class="gp">▶</span><span data-i18n="getPlay">Google Play でダウンロード</span></a><!-- /web-only -->
   <div class="row"><button id="howtoBtn" data-i18n="howto">遊び方</button><button id="resetBtn" class="small" data-i18n="reset">記録を消す</button></div>
-  <div class="row"><span data-i18n="lang">言語 / Language</span><div id="langSel" class="seg"><button data-v="ja">日本語</button><button data-v="en">English</button><button data-v="fr">Français</button></div></div>
+  <div class="row"><span data-i18n="lang">言語 / Language</span><select id="langSel" aria-label="Language"></select></div>
   <p id="legal" class="credit"><span id="buildInfo"></span> <a id="privacyLink" href="https://techgym.jp/privacy-policy/" target="_blank" rel="noopener" data-i18n="privacy">プライバシーポリシー</a><span id="adPrivacy" hidden> | <a href="#" id="adPrivacyLink" data-i18n="adSettings">広告の設定</a></span></p>
   <p class="credit" data-i18n-html="credit"></p>
 </div>
