@@ -209,11 +209,13 @@ $('resetBtn').onclick = () => { if (confirm(t('confirmReset'))) { store.del('pro
 $('nextBtn').onclick = () => withInterstitial(() => { const n = Math.min(20, game.stage + 1); openIntro(n); });
 $('retryBtn').onclick = () => withInterstitial(() => startStage(game.stage, null));
 // 結果のシェア: スマホは共有シート、パソコンはクリップボードへコピー。𝕏 ボタンは投稿画面を開く
-const SHARE_URL = 'https://techgym.jp/column/claude-code-game-france/';
+// シェアする URL は Web 版 (GitHub Pages)。共有文の最後に、どの言語でも #techgym を付ける
+const SHARE_URL = 'https://techgymjp.github.io/france/';
+const SHARE_TAG = '#techgym';
 function shareText() {
   const st = STAGES[game.stage], r = game.result || {};
   const rd = r.redo ? t('shareRedo', { n: r.redo }) : '';
-  return t('shareText', { game: t('docTitle'), stage: stageLabel(st), route: `${fromName(st)} → ${toName(st)}`, rank: rankStr(r.rank || 0), passed: r.passes || 0, total: game.race ? game.race.total : 0, time: fmtTime(r.time), stars: '★'.repeat(r.stars || 0) + '☆'.repeat(3 - (r.stars || 0)) }) + (st.special === 'alpe' && r.time ? t('shareReal', { t: fmtTime(r.time * 10) }) : '') + rd + (game.stage === 20 ? t('shareFinal') : '');
+  return t('shareText', { game: t('docTitle'), stage: stageLabel(st), route: `${fromName(st)} → ${toName(st)}`, rank: rankStr(r.rank || 0), passed: r.passes || 0, total: game.race ? game.race.total : 0, time: fmtTime(r.time), stars: '★'.repeat(r.stars || 0) + '☆'.repeat(3 - (r.stars || 0)) }) + (st.special === 'alpe' && r.time ? t('shareReal', { t: fmtTime(r.time * 10) }) : '') + rd + (game.stage === 20 ? t('shareFinal') : '') + '\n' + SHARE_TAG;
 }
 $('shareBtn').onclick = async () => {
   const text = shareText();
