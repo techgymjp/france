@@ -27,8 +27,8 @@ Capacitor で Web 版のファイルをアプリに同梱しています（オ�
 - ビルドは GitHub Actions（`.github/workflows/android.yml`）。`main` に push すると、上のリリース画面の APK が差し替わります
 - GitHub Secrets（`ANDROID_KEYSTORE_BASE64`・`ANDROID_KEYSTORE_PASSWORD`・`ANDROID_KEY_ALIAS`・`ANDROID_KEY_PASSWORD`）を登録すると、Google Play 用の署名付き AAB（本番広告）も Artifacts に出ます
 - 広告（`js/ads.js`）
-  - バナー: タイトル・遊び方・ポーズ・結果画面だけ（プレイ中は出さない）
-  - 全画面広告: ステージを始めるとき・つづきから・タイトルに戻るとき・ポーズからの再開・もう一度 / 次のステージのたび
+  - バナー: タイトル画面と結果画面だけ（プレイ中・ポーズ・遊び方・ステージ選択には出さない）
+  - 全画面広告: ステージを走り終えたあと、結果画面から「次へ」「もう一度」「タイトルへ」に進むときだけ。起動直後と、前の全画面広告から4分たっていないときは出さない（AdMob の「コンテンツより広告が多い」警告への対応）
   - リワード広告: 落車したときに見ると、落車の約3秒前から走り直せる（1 ステージ 5 回まで。結果とシェア文に「やり直し」の回数）
 - 本番の広告ユニット ID は `js/ads.js` の `production`、AdMob のアプリ ID は `android/app/src/main/res/values/strings.xml` の `admob_app_id`（今はどちらも Google のテスト用）
 - Android の戻るボタン: プレイ中はポーズ（ポーズ中なら再開）、各画面では一つ前へ、タイトル・結果画面ではアプリを閉じる

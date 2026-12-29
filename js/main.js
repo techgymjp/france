@@ -132,7 +132,7 @@ function openIntro(i) {
   drawProfile($('introProfile'), c, null, true);
   $('introClimbs').innerHTML = c.climbs.map((k) => `<span>${t('climbInfo', { cat: catName(k.cat), name: climbName(k.name), at: realKm(k.top).toFixed(1), len: realKm(k.len).toFixed(1), avg: k.avg.toFixed(1) })}</span>`).join('') + (c.sprint ? `<span>${t('sprintAt', { at: realKm(c.sprint).toFixed(0) })}</span>` : '');
   $('introDesc').textContent = descText(st);
-  $('goBtn').onclick = () => withInterstitial(() => startStage(i, null));
+  $('goBtn').onclick = () => startStage(i, null);
 }
 
 function startStage(i, saveData) {
@@ -196,15 +196,15 @@ addEventListener('pagehide', saveNow);
 $('pauseBtn').onclick = (e) => { e.stopPropagation(); togglePause(); };
 $('pauseBtn').addEventListener('pointerdown', (e) => e.stopPropagation());
 $('muteBtn').onclick = () => toggleMute();
-$('resumeBtn').onclick = () => withInterstitial(() => { if (game.state === 'pause') togglePause(); });
-$('restartBtn').onclick = () => withInterstitial(() => { store.del('save'); startStage(game.stage, null); });
-$('quitBtn').onclick = () => withInterstitial(() => { saveNow(); toTitle(); });
-$('contBtn').onclick = () => withInterstitial(() => { const sv = store.get('save', null); if (sv) startStage(sv.stage, sv.race); });
+$('resumeBtn').onclick = () => { if (game.state === 'pause') togglePause(); };
+$('restartBtn').onclick = () => { store.del('save'); startStage(game.stage, null); };
+$('quitBtn').onclick = () => { saveNow(); toTitle(); };
+$('contBtn').onclick = () => { const sv = store.get('save', null); if (sv) startStage(sv.stage, sv.race); };
 $('newBtn').onclick = () => openSelect();
 $('selBack').onclick = () => toTitle();
 $('introBack').onclick = () => openSelect();
 $('howtoBtn').onclick = () => show('howto');
-$('howtoBack').onclick = () => withInterstitial(() => { show('title'); $('hud').classList.add('hidden'); });
+$('howtoBack').onclick = () => { show('title'); $('hud').classList.add('hidden'); };
 $('resetBtn').onclick = () => { if (confirm(t('confirmReset'))) { store.del('progress'); store.del('save'); progress.cleared = 0; progress.stages = {}; toTitle(); } };
 $('nextBtn').onclick = () => withInterstitial(() => { const n = Math.min(20, game.stage + 1); openIntro(n); });
 $('retryBtn').onclick = () => withInterstitial(() => startStage(game.stage, null));
@@ -240,11 +240,18 @@ function plugin(name) { return NATIVE && window.Capacitor.Plugins ? window.Capac
 const Ads = window.Ads || { available: false, canReward: false, showing: false, privacyOptionsRequired: false, initDone: Promise.resolve(), showInterstitial: async () => {}, showRewarded: async () => 'unavailable', setBanner() {}, showPrivacyOptions: async () => {} };
 // 広告を出している間は音を止める (ポーズ中は止めたまま)
 window.AdsAudio = { suspend() { try { if (sfx.ctx) sfx.ctx.suspend(); } catch (e) { /* なし */ } }, resume() { try { if (sfx.ctx && !sfx.paused) sfx.ctx.resume(); } catch (e) { /* なし */ } } };
-// 全画面広告: 「プレイを始める」「タイトルへ戻る」「ポーズからの再開」「もう一度 / 次のステージ」のたびに出してから進む
+// 全画面広告: ステージを走り終えた区切り (結果画面から「次へ」「もう一度」「タイトルへ」) にだけ出す。
+// AdMob のポリシー (コンテンツより広告が多い・操作のたびに広告) に引っかからないよう、
+// 起動直後と、前の全画面広告から INTER_GAP ミリ秒たっていないときは出さない
+const INTER_GAP = 4 * 60 * 1000;
 let adBusy = false;
+let lastInter = Date.now();
 async function withInterstitial(next) {
   if (adBusy) return;
-  if (Ads.available) { adBusy = true; await Ads.showInterstitial(3000); adBusy = false; }
+  if (Ads.available && Date.now() - lastInter >= INTER_GAP) {
+    adBusy = true; await Ads.showInterstitial(3000); adBusy = false;
+    lastInter = Date.now();
+  }
   next();
 }
 // Android の戻るボタン: プレイ中はポーズ (ポーズ中なら再開)、各画面では一つ前へ、タイトル・結果画面ではアプリを閉じる
@@ -261,10 +268,10 @@ if (plugin('App')) {
     else if (open('title') || open('result')) plugin('App').exitApp();
   });
 }
-// バナー: タイトル・遊び方・ポーズ・結果画面だけ (プレイ中は操作ボタンと重なるので出さない)
+// バナー: タイトル・結果画面だけ (中身の多い画面)。プレイ中・ポーズ・遊び方・ステージ選択などには出さない
 let bannerOn = null;
 function updateBanner() {
-  const want = ['title', 'howto', 'pause', 'result'].some((id) => !$(id).classList.contains('hidden')) && $('loading').classList.contains('hidden');
+  const want = ['title', 'result'].some((id) => !$(id).classList.contains('hidden')) && $('loading').classList.contains('hidden');
   if (want === bannerOn) return;
   bannerOn = want;
   Ads.setBanner(want);
