@@ -179,7 +179,9 @@ body.touch #pauseBtn, body.touch #muteBtn { width: 40px; height: 40px; font-size
 #redo { top: 62%; z-index: 30; }
 #redo .note { margin: 8px 0; }
 /* アプリ版: バナー広告 (画面の下、高さ 50) が出ているときは、パネルを上に寄せてボタンが隠れないように */
-body.banner .panel { top: calc(50% - 30px); max-height: calc(100vh - 84px); max-height: calc(100dvh - 84px); }
+/* バナー広告が出ている画面: 下にバナーの高さ (+ 画面下の安全領域) を空け、パネルはその上の範囲に収める */
+body.banner .panel { top: calc((100vh - var(--banner-h, 50px) - env(safe-area-inset-bottom, 0px)) / 2); max-height: calc(100vh - var(--banner-h, 50px) - env(safe-area-inset-bottom, 0px) - 16px); }
+@supports (height: 100dvh) { body.banner .panel { top: calc((100dvh - var(--banner-h, 50px) - env(safe-area-inset-bottom, 0px)) / 2); max-height: calc(100dvh - var(--banner-h, 50px) - env(safe-area-inset-bottom, 0px) - 16px); } }
 /* Web 版だけの Google Play へのリンク (アプリ用のビルドでは HTML ごと取り除く) */
 .store-link { display: inline-flex; align-items: center; gap: 8px; margin: 10px auto 4px; padding: 8px 18px; border-radius: 10px; background: #000; border: 1px solid rgba(255, 255, 255, 0.55); color: #fff; font-size: 14px; font-weight: bold; text-decoration: none; }
 .store-link .gp { color: #3ddc84; font-size: 13px; }

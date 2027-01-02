@@ -269,14 +269,22 @@ if (plugin('App')) {
   });
 }
 // バナー: タイトル・結果画面だけ (中身の多い画面)。プレイ中・ポーズ・遊び方・ステージ選択などには出さない
+// バナーを出す画面では、読み込み前から画面の下に場所を空けておき (最低 50)、実際の高さが分かったらそれに合わせる。
+// パネル・文字・ボタンがバナーの下に隠れないようにするため (AdMob のポリシー)
 let bannerOn = null;
+let bannerH = 0;
+function applyBannerSpace() {
+  const h = bannerOn && Ads.available ? Math.max(50, bannerH) : 0;
+  document.body.classList.toggle('banner', h > 0);
+  document.documentElement.style.setProperty('--banner-h', h + 'px');
+}
+window.addEventListener('adbanner', (e) => { bannerH = (e.detail && e.detail.height) || 0; applyBannerSpace(); });
 function updateBanner() {
   const want = ['title', 'result'].some((id) => !$(id).classList.contains('hidden')) && $('loading').classList.contains('hidden');
   if (want === bannerOn) return;
   bannerOn = want;
+  applyBannerSpace();
   Ads.setBanner(want);
-  // バナー (画面の下、高さ 50) が出ているときは、パネルを上に寄せてボタンが隠れないように
-  document.body.classList.toggle('banner', want && Ads.available);
 }
 // タイトル画面の下: バージョン (アプリ版)・プライバシーポリシー・広告の設定 (EU など)
 if (window.APP_VERSION && window.APP_VERSION !== 'dev') $('buildInfo').textContent = 'v' + window.APP_VERSION;

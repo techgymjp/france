@@ -113,6 +113,7 @@ window.Ads = (() => {
     AdMob.addListener('onRewardedVideoAdReward', () => { rewarded = true; });
     AdMob.addListener('onRewardedVideoAdDismissed', () => finish('reward', rewarded));
     AdMob.addListener('onRewardedVideoAdFailedToShow', () => finish('reward', false));
+    bannerListeners();
     prepare('inter');
     prepare('reward');
     syncBanner();
@@ -147,8 +148,11 @@ window.Ads = (() => {
   }
 
   // ---------- バナー ----------
-  // 操作ボタンと重ならないよう、タイトル画面と結果画面の下中央にだけ出す(プレイ中は隠す)
-  const banner = { want: false, state: 'none', busy: false }; // state: none | shown | hidden
+  // タイトル画面と結果画面の下中央にだけ出す。AdMob のポリシー (広告がコンテンツに重なる) に従い、
+  // - 出ている間は、その高さを main.js に知らせて、画面の下にバナーの分の場所を空ける (パネルやボタンと重ならない)
+  // - 出さない画面になったら、隠すのではなく取り除く。読み込みが終わったときにもう不要なら、その場で取り除く
+  const banner = { want: false, state: 'none', busy: false }; // state: none | shown
+  const bannerHeight = (h) => { try { window.dispatchEvent(new CustomEvent('adbanner', { detail: { height: h } })); } catch (e) { /* なし */ } };
   function setBanner(want) {
     if (banner.want === want) return;
     banner.want = want;
@@ -156,29 +160,36 @@ window.Ads = (() => {
   }
   async function syncBanner() {
     if (!AdMob || !ready || banner.busy || !has('banner')) return;
-    const target = banner.want && !showing ? 'shown' : 'hidden';
-    if (target === banner.state || (target === 'hidden' && banner.state === 'none')) return;
+    const target = banner.want && !showing ? 'shown' : 'none';
+    if (target === banner.state) return;
     banner.busy = true;
     try {
       if (target === 'shown') {
-        if (banner.state === 'none') {
-          await AdMob.showBanner({ adId: ids.banner, adSize: 'BANNER', position: 'BOTTOM_CENTER', margin: 0, isTesting: testing });
-        } else {
-          await AdMob.resumeBanner();
-        }
+        await AdMob.showBanner({ adId: ids.banner, adSize: 'BANNER', position: 'BOTTOM_CENTER', margin: 0, isTesting: testing });
         banner.state = 'shown';
       } else {
-        await AdMob.hideBanner();
-        banner.state = 'hidden';
+        banner.state = 'none';
+        bannerHeight(0);
+        await AdMob.removeBanner();
       }
     } catch (e) {
-      // 読み込めなかったときは次の機会にやり直す
-      if (target === 'shown') banner.state = 'none';
+      // 読み込めなかったときは出ていない扱いにして、次の機会にやり直す
+      banner.state = 'none';
+      if (target === 'shown') { bannerHeight(0); AdMob.removeBanner().catch(() => {}); }
     }
     banner.busy = false;
     // 待っている間に状態が変わっていたら追いかける
-    const again = banner.want && !showing ? 'shown' : 'hidden';
-    if (again !== banner.state && !(again === 'hidden' && banner.state === 'none')) syncBanner();
+    if ((banner.want && !showing ? 'shown' : 'none') !== banner.state) syncBanner();
+  }
+  function bannerListeners() {
+    AdMob.addListener('bannerAdSizeChanged', (info) => {
+      const h = info && info.height > 0 ? info.height : 0;
+      if (h && !(banner.want && !showing)) { AdMob.removeBanner().catch(() => {}); bannerHeight(0); return; }
+      bannerHeight(h);
+    });
+    // 画面が変わったあとに読み込みが終わったバナーは、表示させずに取り除く
+    AdMob.addListener('bannerAdLoaded', () => { if (!(banner.want && !showing)) { AdMob.removeBanner().catch(() => {}); bannerHeight(0); banner.state = 'none'; } });
+    AdMob.addListener('bannerAdFailedToLoad', () => { bannerHeight(0); banner.state = 'none'; });
   }
 
   // 同意した内容をあとから変更するための Google のフォームを開く
